@@ -100,7 +100,7 @@
     if (SIMPLE_CATS.includes(d.cat) && (mode === 'type' || (mode !== 'balance' && Math.random() < 0.5))) {
       const burn = d.cat === 'Combination' && d.r.includes('O2');   // element + O2 is also a combustion: never offer Combustion as a 'wrong' choice
       const choices = [d.cat].concat(shuffle(SIMPLE_CATS.filter(x => x !== d.cat && !(burn && x === 'Combustion'))).slice(0, 3));
-      return {...q, type: 'mc', prompt: 'What type of reaction is this?<br><b>' + right + '</b>', choices, answer: d.cat, explain: q.hint || ''};
+      return {...q, type: 'mc', form: 'type', prompt: 'What type of reaction is this?<br><b>' + right + '</b>', choices, answer: d.cat, explain: q.hint || ''};
     }
     if (mode === 'type') return null;   // asked for name-the-type only, and this one isn't a simple type
     const wrong = new Set(), key = co => co.join(',');
@@ -108,7 +108,7 @@
     for (let t = 0; t < 40 && wrong.size < 3; t++) { const co = d.coef.slice(), i = Math.floor(Math.random() * co.length); co[i] = Math.max(1, co[i] + (Math.random() < .5 ? 1 : -1)); if (key(co) !== key(d.coef)) wrong.add(key(co)); }
     if (wrong.size < 3) return null;
     const choices = [right].concat([...wrong].slice(0, 3).map(k => eq(k.split(',').map(Number), true)));
-    return {...q, type: 'mc', prompt: 'Predict the products. Which equation is correct <b>and</b> balanced?<br>' + d.r.map(fmtF).join(' + ') + ' → ?', choices, answer: right, explain: q.hint || ''};
+    return {...q, type: 'mc', form: 'bal', prompt: 'Predict the products. Which equation is correct <b>and</b> balanced?<br>' + d.r.map(fmtF).join(' + ') + ' → ?', choices, answer: right, explain: q.hint || ''};
   }
   /* simple molarity (M = mol ÷ L), made fresh each time */
   const SOLUTES = [['NaCl', 58.44], ['NaOH', 40.00], ['KCl', 74.55], ['C6H12O6', 180.16], ['CaCl2', 110.98], ['KNO3', 101.10], ['MgCl2', 95.21]];
@@ -117,11 +117,11 @@
     const [f, mm] = pick(SOLUTES), F = fmtF(f), id = 'gen-molarity-' + Math.random().toString(36).slice(2, 8), chart = `<br><small>Molar mass of ${F} = ${mm} g mol⁻¹</small>`;
     const kind = Math.floor(Math.random() * 3);
     if (kind === 0) { const mol = r3(0.05 + Math.random() * 0.9), L = r3(0.1 + Math.random() * 1.9);
-      return {id, type: 'number', unit: 'M', prompt: `${mol} mol of ${F} is dissolved in enough water to make ${L} L of solution. What is the molarity?`, answer: mol / L, tolerance: .015, hint: 'Molarity = moles of solute ÷ liters of solution.', explain: `M = ${mol} mol ÷ ${L} L`}; }
+      return {id, gen: 'molarity.molToM', type: 'number', unit: 'M', prompt: `${mol} mol of ${F} is dissolved in enough water to make ${L} L of solution. What is the molarity?`, answer: mol / L, tolerance: .015, hint: 'Molarity = moles of solute ÷ liters of solution.', explain: `M = ${mol} mol ÷ ${L} L`}; }
     if (kind === 1) { const g = r3(1 + Math.random() * 40), mL = Math.round(100 + Math.random() * 400) / 1;
-      return {id, type: 'number', unit: 'M', prompt: `${g} g of ${F} is dissolved in enough water to make ${mL}. mL of solution. What is the molarity?${chart}`, answer: (g / mm) / (mL / 1000), tolerance: .015, hint: 'Grams → moles (÷ molar mass), mL → L (÷ 1000), then moles ÷ liters.', explain: `(${g} g ÷ ${mm} g mol⁻¹) ÷ ${mL / 1000} L`}; }
+      return {id, gen: 'molarity.gToM', type: 'number', unit: 'M', prompt: `${g} g of ${F} is dissolved in enough water to make ${mL}. mL of solution. What is the molarity?${chart}`, answer: (g / mm) / (mL / 1000), tolerance: .015, hint: 'Grams → moles (÷ molar mass), mL → L (÷ 1000), then moles ÷ liters.', explain: `(${g} g ÷ ${mm} g mol⁻¹) ÷ ${mL / 1000} L`}; }
     const M = r3(0.05 + Math.random() * 1.45), mL = Math.round(50 + Math.random() * 450);
-    return {id, type: 'number', unit: 'g', prompt: `How many grams of ${F} are needed to make ${mL}. mL of a ${M} M ${F} solution?${chart}`, answer: M * (mL / 1000) * mm, tolerance: .015, hint: 'Moles = M × L, then grams = moles × molar mass.', explain: `${M} mol/L × ${mL / 1000} L × ${mm} g mol⁻¹`};
+    return {id, gen: 'molarity.MtoG', type: 'number', unit: 'g', prompt: `How many grams of ${F} are needed to make ${mL}. mL of a ${M} M ${F} solution?${chart}`, answer: M * (mL / 1000) * mm, tolerance: .015, hint: 'Moles = M × L, then grams = moles × molar mass.', explain: `${M} mol/L × ${mL / 1000} L × ${mm} g mol⁻¹`};
   }
   /* name-that-noble-gas (PV = nRT, then g ÷ mol), made fresh each time; numbers chosen so the gas is clear */
   const NOBLE = [['He', 4.003, 'helium'], ['Ne', 20.18, 'neon'], ['Ar', 39.95, 'argon'], ['Kr', 83.80, 'krypton'], ['Xe', 131.29, 'xenon']];
@@ -130,7 +130,7 @@
     const P = r3(0.5 + Math.random() * 2.5), V = r3(1 + Math.random() * 4), tC = Math.round(10 + Math.random() * 30), T = tC + 273.15;
     const n = P * V / (0.08206 * T), g = r3(n * mm);
     const choices = NOBLE.map(x => x[2][0].toUpperCase() + x[2].slice(1) + ' (' + x[0] + ')');
-    return {id, type: 'mc', prompt: `A ${V} L sealed container holds ${g} g of a noble gas at ${tC} °C and ${P} atm. Which noble gas is it?<br><small>R = 0.08206 L·atm·mol⁻¹·K⁻¹ · K = °C + 273.15</small>`,
+    return {id, gen: 'noblegas.findGas', type: 'mc', prompt: `A ${V} L sealed container holds ${g} g of a noble gas at ${tC} °C and ${P} atm. Which noble gas is it?<br><small>R = 0.08206 L·atm·mol⁻¹·K⁻¹ · K = °C + 273.15</small>`,
       choices, answer: choices[NOBLE.findIndex(x => x[0] === sym)], hint: 'Find moles with n = PV ÷ RT (temperature in K), then molar mass = grams ÷ moles. Match it on the periodic table.',
       explain: `n = (${P} atm)(${V} L) ÷ [(0.08206)(${T.toFixed(2)} K)] = ${n.toPrecision(3)} mol; ${g} g ÷ ${n.toPrecision(3)} mol = ${(g / n).toPrecision(3)} g mol⁻¹ → ${name}`};
   }
@@ -350,7 +350,7 @@
       root.append(wait);
       let qs = null; try { qs = await pickQuestions(cid, st.only, st.week && st.week.focus, st.week && st.week.mix); } catch (e) { qs = null; }
       if (!qs) { wait.replaceChildren(h('p', {}, 'The question bank can’t be reached right now. Try again in a minute, or open a game below.'), h('a', {class: 'btn secondary', ...hubLink('#/games?course=' + cid, cid)}, 'All CHEM ' + cid + ' games →')); return; }
-      st.qs = qs.map(q => { if (!q.choices) return {...q, choices: undefined}; const idx = shuffle(q.choices.map((c, i) => i)); return {...q, choices: idx.map(i => q.choices[i]), why: Array.isArray(q.why) ? idx.map(i => q.why[i]) : undefined}; });  // keep each choice's 'why' with it
+      st.qs = qs.map(q => { if (!q.choices) return {...q, choices: undefined}; const idx = shuffle(q.choices.map((c, i) => i)); return {...q, ord: idx, choices: idx.map(i => q.choices[i]), why: Array.isArray(q.why) ? idx.map(i => q.why[i]) : undefined}; });  // keep each choice's 'why' with it
       st.done = 0; st.results = []; save(st.key || STATE_KEY, st);
       const seen = loadSeen(); save(SEEN_KEY, seen.concat(qs.map(q => q.id)).slice(-80));
       return render(root, cid, st);
@@ -405,7 +405,7 @@
       if (q.type === 'mc' && QB.why) { const w = QB.why(q, resp); if (w) { msg = w; slip = slip || 'choice'; } }
       if (tries === 1) firstSlip = slip;
       fb.className = 'daily-fb bad'; fb.innerHTML = '<b>Not yet.</b> ' + msg + (tries >= 2 ? ' Tap <b>Show answer</b> if you’re stuck.' : '');
-      ddTrackSafe(cid, q, false, firstSlip);
+      ddTrackSafe(cid, q, false, firstSlip, firstPick);
     }
     function finish(ok, revealed) {
       answered = true; nextBtn.hidden = false; showBtn.hidden = true; hintBtn.hidden = true; if (input) input.disabled = true;
@@ -419,7 +419,7 @@
         fb.insertAdjacentHTML('beforeend', '<details class="daily-why"' + (ok && !(mine && mine !== q.answer) ? '' : ' open') + '><summary>Why the other choices are wrong</summary><ul>' + q.choices.map((c, i) => c === q.answer || !q.why[i] ? '' : '<li' + (c === mine ? ' class="mine"' : '') + '><b>' + stack(c) + ':</b> ' + stack(q.why[i]) + (c === mine ? ' <i>(your first pick)</i>' : '') + '</li>').join('') + '</ul></details>'); }
       const hist = load(CH_KEY, {}), k = cid + '-' + q.ch, p = hist[k] || {}; p.seen = Date.now(); if (!firstTry) p.miss = Date.now(); hist[k] = p; save(CH_KEY, hist);
       st.results[st.done] = {id: q.id, ch: q.ch, chLabel: q.chLabel, chTitle: q.chTitle, firstTry, ok, revealed, slip: firstSlip}; save(st.key || STATE_KEY, st);
-      if (tries === 0) ddTrackSafe(cid, q, false, 'revealed'); else if (ok && tries === 1) ddTrackSafe(cid, q, true, sfClose != null ? 'sigfigs' : '');
+      if (tries === 0) ddTrackSafe(cid, q, false, 'revealed'); else if (ok && tries === 1) ddTrackSafe(cid, q, true, sfClose != null ? 'sigfigs' : '', firstPick);
       // missed it? point straight at where to relearn it
       if (!firstTry) { const cc = courseById[cid], chap = cc && cc.chapters.find(x => x.id === q.ch), vid = chap && typeof videos !== 'undefined' && typeof openVideo === 'function' && !document.body.classList.contains('embed') ? chap.videos.map(v => videos.get(v)).find(Boolean) : null;
         fb.append(h('p', {class: 'daily-review'}, h('b', {}, 'Review this:'), h('a', {class: 'btn secondary small', ...hubLink(`#/course/${cid}/${q.ch}`, cid)}, `📖 ${q.chLabel} study guide`), vid ? h('button', {type: 'button', class: 'btn secondary small', onclick: () => openVideo(vid.id, 0)}, '▶ Watch a lesson') : null)); }
@@ -432,7 +432,25 @@
   }
   function answerText(q) { if (q.type === 'number') { const a = Number(q.answer); /* show the answer the checker accepts: the item's own sig figs when it has them, otherwise the stored value (not a 3-sig-fig rounding of it) */ const big = Math.abs(a) >= 1e6 || (Math.abs(a) < 1e-3 && a !== 0); return '<b>' + stack(Number.isFinite(a) ? (q.sigfigs ? fmtSig(a, q.sigfigs) : big ? Number(a.toPrecision(6)).toExponential().replace(/e([+-]?)(\d+)/, (m, sg, d) => ' × 10^' + (sg === '-' ? '-' : '') + d) : String(Number(a.toPrecision(8)))) : esc(q.answer)) + (q.unit ? ' ' + stack(q.unit) : '') + '</b>'; } return '<b>' + stack(q.answer) + '</b>'; }
   let logged = {};
-  function ddTrackSafe(cid, q, correct, slip) { try { if (!window.ddTrack || logged[q.id]) return; logged[q.id] = 1; ddTrack({game: 'hub', course: cid, mode: 'Daily 5', topic: q.chLabel + ' ' + q.chTitle, correct, tries: slip ? 'slip:' + slip : '', slip}); } catch {} }
+  /* which question this was, for the class report's "Questions to check": bank items send their bank id; made-fresh items send their template.
+     Bank multiple choice (fixed wording) sends pick/key in the bank's stored choice order + a wording fingerprint (ver);
+     everything else sends an outcome bucket (key 0, ver 'out1'; pick 0 right first try, 1 wrong, 2 sig figs/rounding only, 3 shown without a try). */
+  function qver(stem, choices) { let h = 2166136261 >>> 0; const t = String(stem) + '|' + choices.join('|'); for (const ch of t) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+  function itemInfo(q, correct, slip, firstPick) {
+    try {
+      const item = q.gen ? 'gen.' + q.gen : q.form ? q.id + '.' + q.form : q.id;
+      if (!item) return {};
+      const ord = q.ord;
+      if (q.type === 'mc' && !q.gen && !q.form && Array.isArray(ord) && Array.isArray(q.choices) && ord.length === q.choices.length) {
+        const stored = []; ord.forEach((o, i) => { stored[o] = q.choices[i]; });
+        const key = stored.indexOf(q.answer), p = firstPick == null ? -1 : stored.indexOf(firstPick);
+        if (key >= 0) return {item, pick: p >= 0 ? p : null, key, ver: qver(q.prompt, stored)};
+      }
+      const pick = slip === 'revealed' ? 3 : correct ? (slip === 'sigfigs' ? 2 : 0) : (slip === 'sigfigs' || slip === 'close') ? 2 : 1;
+      return {item, pick, key: 0, ver: 'out1'};
+    } catch { return {}; }
+  }
+  function ddTrackSafe(cid, q, correct, slip, firstPick) { try { if (!window.ddTrack || logged[q.id]) return; logged[q.id] = 1; ddTrack({game: 'hub', course: cid, mode: 'Daily 5', topic: q.chLabel + ' ' + q.chTitle, correct, tries: slip ? 'slip:' + slip : '', slip, ...itemInfo(q, correct, slip, firstPick)}); } catch {} }
 
   const sub = st => (st.week && st.week.plan ? '&plan=' + encodeURIComponent(st.week.plan) : st.week ? '&ch=now' : st.only && st.only.length ? '&ch=' + st.only.join(',') : '') + (st.label ? '&label=' + encodeURIComponent(st.label) : '') + (st.back ? '&back=' + encodeURIComponent(st.back) + (st.backname ? '&backname=' + encodeURIComponent(st.backname) : '') : '');
   function summary(cid, st) {
