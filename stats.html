@@ -112,7 +112,9 @@ const ALIAS={finalboss:'finalexam',phcharge:'pHcharge',imf:'IMF',mcat:'MCAT',ret
 const NAMES={hub:'Study Hub · Daily 5',finalboss:'Final Boss',labpractical:'Lab Practical Prep',teas:'TEAS Study Hub (Scrub In)',mcat:'MCAT Prep',retakeprep:'CHEM 3A Retake Prep',retakeprep1a:'CHEM 1A Retake Prep',textbook:'CHEM 3B textbook (Try It)',textbook3a:'CHEM 3A textbook (Try It)',chem1bready:'Bridge to 1B'};
 try{(window.HUB_DATA&&HUB_DATA.games||[]).forEach(g=>{const id=String(g.id).toLowerCase();if(!NAMES[id])NAMES[id]=g.title;Object.keys(ALIAS).forEach(k=>{if(ALIAS[k]===g.id&&!NAMES[k])NAMES[k]=g.title})})}catch(e){}
 /* games that send a question code with each answer; kind 'mc' = picks are answer choices, 'lp' = picks are outcome kinds */
-const ITEM_GAMES={labpractical:'lp',finalboss:'mc',teas:'mc',mcat:'mc',carbohydrates:'mc',aminoacids:'mc',enzymes:'mc',phcharge:'mc',stereochemistry:'mc',organicreactions:'mc',functionalgroups:'mc',metabolism:'mc'};
+const ITEM_GAMES={labpractical:'lp',finalboss:'mc',teas:'mc',mcat:'mc',carbohydrates:'mc',aminoacids:'mc',enzymes:'mc',phcharge:'mc',stereochemistry:'mc',organicreactions:'mc',functionalgroups:'mc',metabolism:'mc',gaslaws:'mix',equilibrium:'mix',reactions:'mix',stoichiometry:'mix',redox:'mix',quantumchemistry:'mix',polyatomic:'mix',acidbase:'mix',nuclear:'mix',dosage:'mix'};
+/* 'mix' games send fixed multiple choice as choices, and typed or generated questions as outcomes (ver 'out1') */
+const kindOf=(kind,x)=>kind==='lp'||x.ver==='out1'?'lp':'mc';
 const LP_PICKS=['Right','Wrong value','Sig figs or units','Blank or answer shown'];
 const PICK_COLORS=['#1f8a5b','#e05a52','#f0a23b','#8a84a8','#5b8def','#c2185b'];
 const $=id=>document.getElementById(id);
@@ -180,9 +182,11 @@ async function loadItems(){
 }
 function itemCourse(g,id){if(ITEM_GAMES[g]==='lp')return '3A';if(g==='teas')return 'TEAS';if(g==='mcat')return 'MCAT';const m=/^(?:fb-)?(1A|1B|3A|3B|28A|28B)-\d+$/.exec(id);return m?m[1]:''}
 function bankRef(g,id){const m=/^(?:fb-)?(1A|1B|3A|3B|28A|28B)-0*(\d+)$/.exec(id);return m&&ITEM_GAMES[g]==='mc'&&g!=='teas'&&g!=='mcat'?{c:m[1],i:+m[2]}:null}
+/* the stats sheet counts choices 1-4 only; a key in choice 5 (Polyatomic Charge Check, +2) uses the right-answer count */
+function fixKey(x){const k=+x.key;if(!(k>3))return x;const p=x.picks.slice(0,4);while(p.length<k)p.push(0);p[k]=x.correct;return {...x,picks:p}}
 function flagsOf(x,kind){
  const n=x.n,right=x.correct/n,f=[];if(n<5)return f;   /* too few answers to judge */
- if(kind==='mc'&&x.key!==''&&x.key!=null){const k=+x.key,w=x.picks.map((p,i)=>i===k?-1:p),top=Math.max(...w),ti=w.indexOf(top),wrongPicked=x.picks.reduce((s,p,i)=>s+(i===k?0:p),0);
+ if(kind==='mc'&&x.key!==''&&x.key!=null){const k=+x.key;x=fixKey(x);const w=x.picks.map((p,i)=>i===k?-1:p),top=Math.max(...w),ti=w.indexOf(top),wrongPicked=x.picks.reduce((s,p,i)=>s+(i===k?0:p),0);
   if(top>=3&&top>(x.picks[k]||0))f.push(['key','Check the key or wording','Choice '+(ti+1)+' was picked more than the key']);
   else if(wrongPicked>=5&&top/wrongPicked>=.6)f.push(['trap','One trap answer','Choice '+(ti+1)+' drew '+Math.round(100*top/wrongPicked)+'% of the wrong picks'])}
  if(right<.4)f.push(['hard','Hard: '+Math.round(right*100)+'% right','']);
@@ -191,29 +195,29 @@ function flagsOf(x,kind){
 function renderItems(){
  const g=iGame,kind=ITEM_GAMES[g],c=$('fCourse').value,min=+$('fMin').value,list=ITEMS[g+'|'+days];if(!list)return;
  const q=$('fSearch').value.trim().toLowerCase();
- let rows=list.filter(x=>x.n>=min&&(!c||itemCourse(g,x.item)===c)&&(!q||String(x.item).toLowerCase().includes(q))).map(x=>({...x,miss:1-x.correct/x.n,flags:flagsOf(x,kind)}));
+ let rows=list.filter(x=>x.n>=min&&(!c||!itemCourse(g,x.item)||itemCourse(g,x.item)===c)&&(!q||String(x.item).toLowerCase().includes(q))).map(x=>({...x,miss:1-x.correct/x.n,flags:flagsOf(x,kindOf(kind,x))}));
  const rank=x=>x.flags.some(f=>f[0]==='key')?3:x.flags.some(f=>f[0]==='hard')?2:x.flags.length?1:0;
  rows.sort(iview==='n'?(a,b)=>b.n-a.n:iview==='miss'?(a,b)=>b.miss-a.miss||b.n-a.n:(a,b)=>rank(b)-rank(a)||b.miss-a.miss||b.n-a.n);IROWS=rows;
  const flagged=rows.filter(x=>x.flags.length).length;
  $('itemsCount').textContent=rows.length?rows.length+' questions · '+flagged+' flagged':'';
  const more=list.filter(x=>x.n<min).length;
  if(!rows.length&&c&&list.some(x=>x.n>=min)){$('items').innerHTML='<div class="empty">'+esc(gname(g))+' has no questions for '+(/^\d/.test(c)?'CHEM ':'')+esc(c)+' in this time range. Pick another game above, or set Course to All courses.</div>';return}
- if(!rows.length){$('items').innerHTML='<div class="empty">'+(list.length?'No question in '+esc(gname(g))+' has '+min+' answers yet'+(more?' ('+more+' have fewer). Lower “At least” to see them.':'.'):esc(gname(g))+' has no question-level answers in this time range'+(['carbohydrates','aminoacids','enzymes','phcharge','stereochemistry','organicreactions','functionalgroups','metabolism'].includes(g)?' yet. It started sending question codes from its Exam Practice on 2026-11-28.':'.'))+'</div>';return}
+ if(!rows.length){$('items').innerHTML='<div class="empty">'+(list.length?'No question in '+esc(gname(g))+' has '+min+' answers yet'+(more?' ('+more+' have fewer). Lower “At least” to see them.':'.'):esc(gname(g))+' has no question-level answers in this time range'+(['carbohydrates','aminoacids','enzymes','phcharge','stereochemistry','organicreactions','functionalgroups','metabolism'].includes(g)?' yet. It started sending question codes from its Exam Practice on 2026-11-28.':ITEM_GAMES[g]==='mix'?' yet. It started sending question codes on 2026-11-28.':'.'))+'</div>';return}
  const show=$('items').dataset.all==='1'?rows:rows.slice(0,25);
- $('items').innerHTML='<table><thead><tr><th>Question</th><th class="n">Answers</th><th class="n">Right</th><th>'+(kind==='lp'?'What happened':'Choices picked (bank order)')+'</th><th>Flags</th></tr></thead><tbody>'+show.map(x=>itemRow(g,kind,x)).join('')+'</tbody></table>'+
+ $('items').innerHTML='<table><thead><tr><th>Question</th><th class="n">Answers</th><th class="n">Right</th><th>'+(kind==='lp'?'What happened':kind==='mix'?'Choices picked, or what happened':'Choices picked (bank order)')+'</th><th>Flags</th></tr></thead><tbody>'+show.map(x=>itemRow(g,kindOf(kind,x),x)).join('')+'</tbody></table>'+
   (rows.length>25?`<div class="more"><button class="btn" type="button" id="moreItems">${$('items').dataset.all==='1'?'Show top 25':'Show all '+rows.length}</button></div>`:'')+
   (more?'<p class="lead" style="margin-top:8px">'+more+' more questions have fewer than '+min+' answers.</p>':'');
  const mi=$('moreItems');if(mi)mi.onclick=()=>{$('items').dataset.all=$('items').dataset.all==='1'?'':'1';renderItems()};
  $('items').querySelectorAll('details.q').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.done)showQuestion(d)}));
 }
-function itemRow(g,kind,x){
+function itemRow(g,kind,x){if(kind==='mc')x=fixKey(x);
  const k=kind==='lp'?0:+x.key,tot=x.picks.reduce((s,p)=>s+p,0),none=Math.max(0,x.n-tot);
  const lab=i=>kind==='lp'?LP_PICKS[i]||('Outcome '+(i+1)):(i===k?'Key':'Choice '+(i+1));
  const col=i=>i===k?PICK_COLORS[0]:PICK_COLORS[1+((i>k?i-1:i)%4)];
  const segs=x.picks.map((p,i)=>p?`<i style="width:${100*p/x.n}%;background:${col(i)}" title="${esc(lab(i))}: ${p}"></i>`:'').join('')+(none?`<i style="width:${100*none/x.n}%;background:#d9d5e6" title="No choice recorded: ${none}"></i>`:'');
  const txt=x.picks.map((p,i)=>p?(i===k?'<b>'+esc(lab(i))+' '+p+'</b>':esc(lab(i))+' '+p):'').filter(Boolean).join(' · ')+(none?' · none '+none:'');
  const ref=bankRef(g,x.item),id=esc(x.item);
- let label=id;if(kind==='lp'){const m=/^([0-9]+[a-z]?)\.(.+)$/.exec(x.item);if(m)label='Exp '+esc(m[1])+' · '+esc(m[2].replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase())}
+ let label=id;if(g==='labpractical'){const m=/^([0-9]+[a-z]?)\.(.+)$/.exec(x.item);if(m)label='Exp '+esc(m[1])+' · '+esc(m[2].replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase())}
  const c=itemCourse(g,x.item);
  return '<tr><td class="first"><b>'+label+'</b>'+(c&&kind!=='lp'&&g!=='teas'&&g!=='mcat'?'<span class="chip">'+esc(c)+'</span>':'')+(x.sessions?'<div class="pk">'+x.sessions+' sessions</div>':'')+
   (ref?`<details class="q" data-c="${ref.c}" data-i="${ref.i}" data-ver="${esc(x.ver||'')}" data-g="${esc(g)}" data-picks="${esc(x.picks.join(','))}"><summary>Show question</summary><div class="qt">Loading…</div></details>`:'')+'</td>'+
@@ -248,7 +252,7 @@ function renderDaily(){
 function csv(name,head,rows){const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const blob=new Blob([[head,...rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode','Game','Course','Answers','Missed','Miss rate %'],TOPROWS.map(x=>[x.topic,x.mode,gname(x.game),courseOf(x),x.answers,x.wrong,Math.round(100*x.miss)]));
-$('csvItems').onclick=()=>csv('game-stats-questions-'+iGame+'-'+days+'d.csv',['Question','Game','Answers','Right %','Key','Picks (bank order)','Flags'],IROWS.map(x=>[x.item,gname(iGame),x.n,Math.round(100*x.correct/x.n),ITEM_GAMES[iGame]==='lp'?'':x.key,x.picks.join(' / '),x.flags.map(f=>f[1]).join('; ')]));
+$('csvItems').onclick=()=>csv('game-stats-questions-'+iGame+'-'+days+'d.csv',['Question','Game','Answers','Right %','Key','Picks (bank order)','Flags'],IROWS.map(x=>[x.item,gname(iGame),x.n,Math.round(100*x.correct/x.n),kindOf(ITEM_GAMES[iGame],x)==='lp'?'':x.key,x.picks.join(' / '),x.flags.map(f=>f[1]).join('; ')]));
 /* ---------- events ---------- */
 function syncURL(){const p=new URLSearchParams();if($('fCourse').value)p.set('course',$('fCourse').value);if($('fGame').value)p.set('game',$('fGame').value);try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
 function onFilter(){if(!SUM)return;$('topics').dataset.all='';$('items').dataset.all='';syncURL();render();const g=$('fGame').value;if(ITEM_GAMES[g]&&g!==iGame){iGame=g;$('iGame').value=g;loadItems()}else renderItems()}
