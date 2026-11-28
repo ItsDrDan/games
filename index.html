@@ -770,6 +770,7 @@ body.is-home .topsearch{visibility:hidden}
       <a href="#/search" class="only-sm" aria-label="Search"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg?v=2#i-search"/></svg></a>
       <a href="#/daily" data-nav="daily">Daily 5</a>
       <a href="#/games" data-nav="games">All games</a>
+      <a href="progress.html" class="hide-sm">Progress</a>
       <a href="https://www.youtube.com/@itsdrdan" target="_blank" rel="noopener" class="hide-sm">YouTube ↗</a>
     </nav>
   </div>
@@ -778,7 +779,7 @@ body.is-home .topsearch{visibility:hidden}
 <main id="app" tabindex="-1"></main>
 <footer class="footer footer2"><div class="wrap">
   <div class="fbrand"><img src="assets/logo.svg" alt="" width="40" height="40"><span><b>ItsDrDan Study Hub</b><small>Free chemistry practice for Fresno City College students, and anyone learning chemistry.</small></span></div>
-  <nav class="flinks" aria-label="Footer"><a href="#/">Courses</a><a href="#/daily">Daily 5</a><a href="#/games">All games</a><a href="https://www.youtube.com/@itsdrdan" target="_blank" rel="noopener">YouTube ↗</a><a href="https://itsdrdan.github.io/MCAT/" target="_blank" rel="noopener">MCAT Hub ↗</a><a href="https://itsdrdan.github.io/teas/" target="_blank" rel="noopener">TEAS Hub ↗</a><a href="study-privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+  <nav class="flinks" aria-label="Footer"><a href="#/">Courses</a><a href="#/daily">Daily 5</a><a href="#/games">All games</a><a href="progress.html">My progress</a><a href="https://www.youtube.com/@itsdrdan" target="_blank" rel="noopener">YouTube ↗</a><a href="https://itsdrdan.github.io/MCAT/" target="_blank" rel="noopener">MCAT Hub ↗</a><a href="https://itsdrdan.github.io/teas/" target="_blank" rel="noopener">TEAS Hub ↗</a><a href="study-privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
   <small class="fnote">Games send anonymous practice stats (no names or student IDs) to help plan new lessons. <a href="study-privacy.html">What is collected</a></small><span class="status" id="status"></span>
 </div></footer>
 
@@ -1023,13 +1024,16 @@ function continueRow() {
     missed = Object.entries(m && typeof m === 'object' ? m : {}).map(([k, v]) => { const i = k.indexOf('-'), c = courseById[k.slice(0, i)], ch = c?.chapters.find(x => x.id === k.slice(i + 1)); return ch && v && v.miss && Date.now() - v.miss < 14 * 864e5 ? {c, ch, at: v.miss} : null; })
       .filter(Boolean).sort((a, b) => b.at - a.at).slice(0, 3);
   } catch {}
-  if (!items.length && !missed.length) return null;
+  let hasP = false;
+  try { const P = JSON.parse(localStorage.getItem('ddProgress.v1') || 'null'); hasP = !!(P && P.g && Object.keys(P.g).length); } catch {}
+  if (!items.length && !missed.length && !hasP) return null;
   const sec = h('section', {class: 'section wrap contsec', 'aria-label': 'Pick up where you left off'},
     items.length ? [h('div', {class: 'conthead'}, h('h2', {}, 'Pick up where you left off'),
       h('button', {class: 'linkbtn', type: 'button', onclick: () => { try { localStorage.removeItem('hub-recent'); } catch {} sec.remove(); }}, 'Clear this list')),
       h('div', {class: 'recents'}, items)] : null,
     missed.length ? h('p', {class: 'missed'}, h('b', {}, ic('repeat'), ' Worth another look: '), 'you missed a Daily 5 question from ',
-      missed.flatMap((x, i) => [i ? (i === missed.length - 1 ? ' and ' : ', ') : '', h('a', {href: `#/course/${x.c.id}/${x.ch.id}`}, `${x.c.name} ${x.ch.label}: ${x.ch.title}`)]), ' in the last two weeks.') : null);
+      missed.flatMap((x, i) => [i ? (i === missed.length - 1 ? ' and ' : ', ') : '', h('a', {href: `#/course/${x.c.id}/${x.ch.id}`}, `${x.c.name} ${x.ch.label}: ${x.ch.title}`)]), ' in the last two weeks.') : null,
+    hasP ? h('p', {class: 'missed'}, h('a', {href: 'progress.html'}, '📈 My progress'), ': what you have practiced in every game, and what to practice next.') : null);
   return sec;
 }
 function viewHome() {

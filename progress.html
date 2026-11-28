@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My progress · Dr. Dan’s Chemistry Study Hub</title>
+<meta name="description" content="See what you have practiced in Dr. Dan’s chemistry games on this device, and what to practice next.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-32.png">
+<link rel="apple-touch-icon" href="assets/logo-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f3a40;--muted:#5a6f73;--line:#dde8e3;--bg:#f6faf7;--card:#fff;--brand:#23776c;--brand-ink:#17544c;--gold:#d39b28;--good:#1f7a55;--warn:#9a5b00;--bad:#b3332e;--r:18px}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(180deg,#e9f5ef,var(--bg) 260px)}
+a{color:var(--brand-ink)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;text-decoration:none;color:var(--ink);font-size:1.05rem}
+.brand small{color:var(--muted);font-weight:700}
+.top nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.top nav a{text-decoration:none;font-weight:800;padding:10px 12px;border-radius:12px;min-height:44px;display:inline-flex;align-items:center}
+.top nav a[aria-current]{background:#e4f3ec}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:22px 0 2px;font-weight:900}
+.lede{color:var(--muted);margin:0 0 14px;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.chips button{font:inherit;font-weight:800;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}
+.kpi,.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 6px 18px #23776c10}
+.kpi b{display:block;font-size:1.9rem;line-height:1.1;font-weight:900}
+.kpi span{color:var(--muted);font-weight:700;font-size:.9rem}
+.panel{margin-bottom:16px}
+.panel h2{font-size:1.15rem;margin:0 0 4px;font-weight:900}
+.panel .sub{color:var(--muted);margin:0 0 10px;font-size:.92rem;font-weight:600}
+.next{display:grid;gap:10px}
+.nx{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fbfdfc}
+.nx img,.gc img{width:48px;height:48px;border-radius:12px;flex:none;object-fit:cover;background:#eef4f1}
+.nx .t{flex:1;min-width:0}
+.nx b{display:block;font-weight:900}
+.nx small{color:var(--muted);font-weight:700}
+.go{font:inherit;font-weight:900;text-decoration:none;background:var(--brand);color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.gc{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;text-decoration:none;color:var(--ink);min-height:44px}
+.gc:hover{border-color:#b9d6cc}
+.gc .t{flex:1;min-width:0}
+.gc b{display:block;font-weight:900;line-height:1.25}
+.gc .meta{color:var(--muted);font-weight:700;font-size:.88rem}
+.bar{height:8px;border-radius:6px;background:#e6eeea;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:6px}
+.days{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:6px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;min-width:0}
+.days i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:#8fd3bd}
+.days i.miss{background:#f4a69f;border-radius:2px}
+.days small{font-size:.68rem;color:var(--muted);font-weight:700}
+.empty{text-align:center;padding:26px 10px;color:var(--muted);font-weight:700}
+.empty a{font-weight:900}
+.note{color:var(--muted);font-size:.88rem;font-weight:600;margin:6px 0 30px}
+.note button{font:inherit;font-weight:800;color:var(--bad);background:none;border:0;text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:520px){.top nav a.hide-sm{display:none}.nx{flex-wrap:wrap}.nx .t{flex:1 1 calc(100% - 64px)}.nx .go{margin-left:60px}}
+@media print{.top,.chips,.go,.note button{display:none}body{background:#fff}.kpi,.panel{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <a class="brand" href="./#/"><img src="assets/logo.svg" alt="" width="36" height="36">ItsDrDan <small>/ Study Hub</small></a>
+ <nav aria-label="Main"><a href="./#/" class="hide-sm">Courses</a><a href="./#/daily">Daily 5</a><a href="./#/games">All games</a><a href="progress.html" aria-current="page">Progress</a></nav>
+</div></header>
+<main class="wrap" id="main">
+ <h1>My progress</h1>
+ <p class="lede">What you have practiced in Dr. Dan’s games on this device, and what to practice next.</p>
+ <div class="chips" role="group" aria-label="Course" id="courses"></div>
+ <div id="app"></div>
+ <p class="note" id="note"></p>
+</main>
+<script src="data/hub.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* tracking ids that differ from the hub's game ids, and games the hub does not list */
+const ALIAS={finalboss:'finalexam',phcharge:'pHcharge',imf:'IMF',mcat:'MCAT',retakeprep:'retakeprepCHEM3A',retakeprep1a:'retakeprepCHEM1A'};
+const EXTRA={hub:['Daily 5','./#/daily'],finalboss:['Final Boss','https://itsdrdan.github.io/finalexam/'],labpractical:['Lab Practical Prep','https://itsdrdan.github.io/labpractical/'],
+ teas:['TEAS Study Hub','https://itsdrdan.github.io/teas/'],mcat:['MCAT Hub','https://itsdrdan.github.io/MCAT/'],retakeprep:['CHEM 3A Retake Prep','https://itsdrdan.github.io/retakeprepCHEM3A/'],
+ retakeprep1a:['CHEM 1A Retake Prep','https://itsdrdan.github.io/retakeprepCHEM1A/'],textbook:['CHEM 3B textbook Try It',''],textbook3a:['CHEM 3A textbook Try It','']};
+const GAMES={};try{(window.HUB_DATA&&HUB_DATA.games||[]).forEach(g=>{GAMES[String(g.id).toLowerCase()]=g})}catch(e){}
+function info(id){const g=GAMES[(ALIAS[id]||id).toLowerCase()];const x=EXTRA[id];
+ return {name:g?String(g.title).replace(/\s*\(.*\)\s*$/,''):x?x[0]:id,full:g?g.title:x?x[0]:id,url:g?g.url:x?x[1]:'',logo:g&&g.logo?g.logo:'assets/logo-mark.svg'}}
+const COURSE_NAME=c=>/^\d/.test(c)?'CHEM '+c:c;
+function load(){try{return JSON.parse(localStorage.getItem('ddProgress.v1')||'null')}catch(e){return null}}
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function ago(day){const t=new Date(day+'T12:00:00'),n=new Date();const d=Math.round((new Date(ymd(n)+'T12:00:00')-t)/864e5);return d<=0?'today':d===1?'yesterday':d<7?d+' days ago':t.toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function pct(r,n){return n?Math.round(100*r/n):0}
+function color(p){return p>=80?'var(--good)':p>=60?'#3c9a7d':p>=40?'var(--gold)':'var(--bad)'}
+let course=new URLSearchParams(location.search).get('course')||'';
+function render(){
+ const P=load();
+ if(!P||!P.g||!Object.keys(P.g).length){$('courses').innerHTML='';
+  $('app').innerHTML='<div class="panel empty">Nothing here yet on this device.<br>Play any game from the <a href="./#/games">Study Hub</a> and your progress shows up here.</div>';note(false);return}
+ const ids=Object.keys(P.g);
+ const courses=[...new Set(ids.flatMap(id=>Object.keys(P.g[id].c||{})))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ if(course&&!courses.includes(course))course='';
+ $('courses').innerHTML=courses.length>1?['',...courses].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===course}">${c?esc(COURSE_NAME(c)):'All courses'}</button>`).join(''):'';
+ $('courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{course=b.dataset.c;try{history.replaceState(null,'',course?'?course='+encodeURIComponent(course):location.pathname)}catch(e){}render()});
+ const list=ids.filter(id=>!course||(P.g[id].c||{})[course]).map(id=>({id,...P.g[id],...info(id)}));
+ const n=list.reduce((s,g)=>s+g.n,0),r=list.reduce((s,g)=>s+g.r,0);
+ /* days and streak (all courses: a day counts if any game was played) */
+ const days=Object.keys(P.d||{}).sort();let streak=0;const d=new Date();
+ if(!(P.d||{})[ymd(d)])d.setDate(d.getDate()-1);
+ while((P.d||{})[ymd(d)]){streak++;d.setDate(d.getDate()-1)}
+ /* practice next: topics with 5+ answers, lowest first-try rate, more recent first on ties */
+ const topics=[];list.forEach(g=>Object.entries(g.t||{}).forEach(([t,v])=>{if(v[0]>=5)topics.push({g,t,n:v[0],r:v[1],last:v[2],p:pct(v[1],v[0])})}));
+ topics.sort((a,b)=>a.p-b.p||(a.last<b.last?1:-1));
+ const next=topics.filter(t=>t.p<85).slice(0,3);
+ let h=`<div class="kpis">
+  <div class="kpi"><b>${n.toLocaleString()}</b><span>questions answered</span></div>
+  <div class="kpi"><b>${n?pct(r,n)+'%':'—'}</b><span>right on the first try</span></div>
+  <div class="kpi"><b>${days.length}</b><span>day${days.length===1?'':'s'} practiced</span></div>
+  <div class="kpi"><b>${streak}</b><span>day streak${streak?' 🔥':''}</span></div></div>`;
+ h+=`<section class="panel" aria-labelledby="hNext"><h2 id="hNext">Practice next</h2>`;
+ h+=next.length?`<p class="sub">The topics you miss most often (at least 5 answers). A few more rounds on these will help the most.</p><div class="next">`+next.map(x=>`<div class="nx"><img src="${esc(x.g.logo)}" alt=""><div class="t"><b>${esc(x.t)}</b><small>${esc(x.g.name)} · ${x.p}% right on the first try (${x.r} of ${x.n})</small></div>${x.g.url?`<a class="go" href="${esc(x.g.url)}">Practice</a>`:''}</div>`).join('')+'</div>'
+  :`<p class="sub">${topics.length?'Nice work: you get at least 85% right on the first try in every topic you have practiced 5 or more times. Try a new topic or a Skill Check Prep.':'Answer at least 5 questions in a topic, and the ones to work on show up here.'}</p>`;
+ h+='</section>';
+ list.sort((a,b)=>a.last<b.last?1:a.last>b.last?-1:b.n-a.n);
+ h+=`<section class="panel" aria-labelledby="hGames"><h2 id="hGames">Your games</h2><p class="sub">${list.length} game${list.length===1?'':'s'}${course?' in '+esc(COURSE_NAME(course)):''}, most recent first.</p><div class="games">`+
+  list.map(g=>{const p=pct(g.r,g.n);const inner=`<img src="${esc(g.logo)}" alt=""><span class="t"><b>${esc(g.full)}</b><span class="meta">${g.n} answered · ${p}% first try · ${ago(g.last)}</span><span class="bar" aria-hidden="true" style="display:block"><i style="width:${p}%;background:${color(p)}"></i></span></span>`;
+   return g.url?`<a class="gc" href="${esc(g.url)}">${inner}</a>`:`<div class="gc">${inner}</div>`}).join('')+'</div></section>';
+ /* last 14 days */
+ const D=[];const t0=new Date();for(let i=13;i>=0;i--){const x=new Date(t0);x.setDate(x.getDate()-i);const k=ymd(x),v=(P.d||{})[k]||[0,0];D.push({k,n:v[0],r:v[1],x})}
+ const mx=Math.max(1,...D.map(x=>x.n));
+ h+=`<section class="panel" aria-labelledby="hDays"><h2 id="hDays">Last 14 days</h2><p class="sub">All courses. Green is right on the first try; red is a miss.</p><div class="days" role="img" aria-label="${esc(D.filter(x=>x.n).map(x=>x.x.toLocaleDateString(undefined,{month:'short',day:'numeric'})+': '+x.n+' answered').join('; ')||'No practice in the last 14 days')}">`+
+  D.map(x=>`<div><i style="height:${Math.round(70*x.r/mx)}px"></i><i class="miss" style="height:${Math.round(70*(x.n-x.r)/mx)}px"></i><small>${x.x.toLocaleDateString(undefined,{weekday:'narrow'})}</small></div>`).join('')+'</div></section>';
+ $('app').innerHTML=h;note(true);
+}
+function note(has){
+ $('note').innerHTML='Saved only in this browser on this device, and never sent anywhere. Counting started November 28, 2026, so practice before then isn’t included. On an iPhone or iPad, games opened inside Canvas keep their own separate progress; open games from the Study Hub to see them here.'+
+  (has?' <button type="button" id="reset">Clear my progress</button>':'');
+ const b=$('reset');if(b)b.onclick=()=>{if(confirm('Clear your progress on this device? This can’t be undone. (Each game keeps its own saved progress.)')){try{localStorage.removeItem('ddProgress.v1')}catch(e){}render()}};
+}
+render();
+addEventListener('storage',e=>{if(e.key==='ddProgress.v1')render()});
+addEventListener('pageshow',e=>{if(e.persisted)render()});
+})();
+</script>
+</body>
+</html>

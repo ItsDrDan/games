@@ -38,7 +38,33 @@
     try { if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, body)) return; } catch (e) {}
     try { fetch(ENDPOINT, {method: 'POST', body: body, mode: 'no-cors', keepalive: true}); } catch (e) {}
   }
+  /* On-device progress for the hub's "My progress" page (games/progress.html). Kept only in this browser
+     (localStorage ddProgress.v1), never sent anywhere, so it runs even when the stats above are off.
+     Per game: answers, first-try right, first and last day, courses; per topic (the part before ' · '): [answers, right, last day];
+     per day: [answers, right]. Capped so it stays small. */
+  var PKEY = 'ddProgress.v1';
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function keep(ev) {
+    try {
+      var P = JSON.parse(localStorage.getItem(PKEY) || 'null') || {v: 1, g: {}, d: {}};
+      var day = today(), ok = !!ev.correct, gid = String(ev.game).slice(0, 40);
+      var g = P.g[gid] || (P.g[gid] = {n: 0, r: 0, first: day, last: day, c: {}, t: {}});
+      g.n++; if (ok) g.r++; g.last = day;
+      if (ev.course) g.c[String(ev.course).slice(0, 12)] = 1;
+      var tn = String(ev.topic || '').split(' · ')[0].slice(0, 80);   /* the skill, not the species: 'Charge Check · borate' -> 'Charge Check' */
+      if (tn) {
+        var t = g.t[tn] || (g.t[tn] = [0, 0, day]); t[0]++; if (ok) t[1]++; t[2] = day;
+        var names = Object.keys(g.t);
+        if (names.length > 150) { names.sort(function (a, b) { return g.t[a][2] < g.t[b][2] ? -1 : 1; }); delete g.t[names[0]]; }
+      }
+      var dd = P.d[day] || (P.d[day] = [0, 0]); dd[0]++; if (ok) dd[1]++;
+      var days = Object.keys(P.d).sort(); while (days.length > 180) delete P.d[days.shift()];
+      localStorage.setItem(PKEY, JSON.stringify(P));
+    } catch (e) {}
+  }
+
   window.ddTrack = function (ev) {
+    if (ev && ev.game) keep(ev);
     if (off || !ev || !ev.game) return;
     try {
       queue.push({game: ev.game, course: ev.course || '', mode: ev.mode || '', topic: ev.topic || '',
