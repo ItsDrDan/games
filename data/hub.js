@@ -9675,7 +9675,56 @@ window.HUB_DATA = {
      "id": "1",
      "label": "Unit 1",
      "title": "Organic Compounds: Structure & Functional Groups",
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces",
+      "sections": [
+       [
+        "1.1",
+        "Covalent Bonds",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces/1.01%3A_Covalent_Bonds"
+       ],
+       [
+        "1.2",
+        "Covalent Compounds - Formulas and Names",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces/1.02%3A_Covalent_Compounds_-_Formulas_and_Names"
+       ],
+       [
+        "1.3",
+        "Drawing Lewis Structures",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces/1.03%3A_Drawing_Lewis_Structures"
+       ],
+       [
+        "1.4",
+        "Characteristics of Covalent Bonds",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces/1.04%3A_Characteristics_of_Covalent_Bonds"
+       ],
+       [
+        "1.5",
+        "Characteristics of Molecules",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces/1.05%3A_Characteristics_of_Molecules"
+       ],
+       [
+        "1.6",
+        "Introduction to Organic Chemistry",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces/1.06%3A_Introduction_to_Organic_Chemistry"
+       ],
+       [
+        "1.7",
+        "Representing organic compounds",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces/1.07%3A_Representing_organic_compounds"
+       ],
+       [
+        "1.8",
+        "Intermolecular Interactions",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/01%3A_Bonding_Review_-_Lewis_Structures_and_Intermolecular_Forces/1.08%3A_Intermolecular_Interactions"
+       ],
+       [
+        "4.1",
+        "Organic Compounds with Functional Groups",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.01%3A_Organic_Compounds_with_Functional_Groups"
+       ]
+      ]
+     },
      "concepts": [
       "Lewis structures",
       "condensed, expanded, and line (skeletal) structures",
@@ -9708,7 +9757,86 @@ window.HUB_DATA = {
      "id": "2",
      "label": "Unit 2",
      "title": "Alkanes, Alkenes, and Alkynes", "needs": ["1"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes",
+      "sections": [
+       [
+        "2.1",
+        "Organic versus Inorganic Compounds",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.01%3A_Organic_versus_Inorganic_Compounds"
+       ],
+       [
+        "2.2",
+        "Structures and Names of Alkanes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.02%3A_Structures_and_Names_of_Alkanes"
+       ],
+       [
+        "2.3",
+        "Branched-Chain Alkanes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.03%3A_Branched-Chain_Alkanes"
+       ],
+       [
+        "2.4",
+        "Condensed Structural and Line-Angle Formulas",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.04%3A_Condensed_Structural_and_Line-Angle_Formulas"
+       ],
+       [
+        "2.5",
+        "IUPAC Nomenclature",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.05%3A_IUPAC_Nomenclature"
+       ],
+       [
+        "2.6",
+        "Physical Properties of Alkanes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.06%3A_Physical_Properties_of_Alkanes"
+       ],
+       [
+        "2.7",
+        "Chemical Properties of Alkanes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.07%3A_Chemical_Properties_of_Alkanes"
+       ],
+       [
+        "2.8",
+        "Halogenated Hydrocarbons",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.08%3A_Halogenated_Hydrocarbons"
+       ],
+       [
+        "2.9",
+        "Cycloalkanes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/02%3A_Alkanes_and_Cycloalkanes/2.09%3A_Cycloalkanes"
+       ],
+       [
+        "3.1",
+        "Alkenes- Structures and Names",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.01%3A_Alkenes-_Structures_and_Names"
+       ],
+       [
+        "3.2",
+        "Cis-Trans Isomers (Geometric Isomers)",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.02%3A_Cis-Trans_Isomers_(Geometric_Isomers)"
+       ],
+       [
+        "3.3",
+        "Physical Properties of Alkenes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.03%3A_Physical_Properties_of_Alkenes"
+       ],
+       [
+        "3.4",
+        "Chemical Properties of Alkenes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.04%3A_Chemical_Properties_of_Alkenes"
+       ],
+       [
+        "3.5",
+        "Polymers",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.05%3A_Polymers"
+       ],
+       [
+        "3.6",
+        "Alkynes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.06%3A_Alkynes"
+       ]
+      ]
+     },
      "concepts": [
       "classifying carbons (1°, 2°, 3°, 4°)",
       "saturated vs unsaturated hydrocarbons",
@@ -9749,7 +9877,21 @@ window.HUB_DATA = {
      "id": "3",
      "label": "Unit 3",
      "title": "Aromatic Compounds", "needs": ["2"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.07%3A_Aromatic_Compounds-_Benzene",
+      "sections": [
+       [
+        "3.7",
+        "Aromatic Compounds- Benzene",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.07%3A_Aromatic_Compounds-_Benzene"
+       ],
+       [
+        "3.8",
+        "Structure and Nomenclature of Aromatic Compounds",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.08%3A_Structure_and_Nomenclature_of_Aromatic_Compounds"
+       ]
+      ]
+     },
      "concepts": [
       "structure of benzene",
       "naming substituted benzenes",
@@ -9770,7 +9912,61 @@ window.HUB_DATA = {
      "id": "4",
      "label": "Unit 4",
      "title": "Alcohols, Phenols, Thiols, and Ethers", "needs": ["1", "2"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols",
+      "sections": [
+       [
+        "4.1",
+        "Organic Compounds with Functional Groups",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.01%3A_Organic_Compounds_with_Functional_Groups"
+       ],
+       [
+        "4.2",
+        "Alcohols - Nomenclature and Classification",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.02%3A_Alcohols_-_Nomenclature_and_Classification"
+       ],
+       [
+        "4.3",
+        "Physical Properties of Alcohols",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.03%3A_Physical_Properties_of_Alcohols"
+       ],
+       [
+        "4.4",
+        "Reactions that Form Alcohols",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.04%3A_Reactions_that_Form_Alcohols"
+       ],
+       [
+        "4.5",
+        "Reactions of Alcohols",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.05%3A_Reactions_of_Alcohols"
+       ],
+       [
+        "4.6",
+        "Glycols and Glycerol",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.06%3A_Glycols_and_Glycerol"
+       ],
+       [
+        "4.7",
+        "Phenols",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.07%3A_Phenols"
+       ],
+       [
+        "4.8",
+        "Ethers",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.08%3A_Ethers"
+       ],
+       [
+        "4.9",
+        "Organic Sulfur Compounds",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.09%3A_Organic_Sulfur_Compounds"
+       ],
+       [
+        "4.10",
+        "Acidity of Alcohols and Phenols",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/04%3A_Alcohols_Phenols_Ethers_and_Thiols/4.10%3A_Acidity_of_Alcohols_and_Phenols"
+       ]
+      ]
+     },
      "concepts": [
       "classifying alcohols (1°, 2°, 3°)",
       "functional and positional isomers",
@@ -9799,7 +9995,31 @@ window.HUB_DATA = {
      "id": "5",
      "label": "Unit 5",
      "title": "Aldehydes and Ketones", "needs": ["4"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/05%3A_Aldehydes_and_Ketones",
+      "sections": [
+       [
+        "5.1",
+        "Aldehydes and Ketones- Structure and Names",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/05%3A_Aldehydes_and_Ketones/5.01%3A_Aldehydes_and_Ketones-_Structure_and_Names"
+       ],
+       [
+        "5.2",
+        "Properties of Aldehydes and Ketones",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/05%3A_Aldehydes_and_Ketones/5.02%3A_Properties_of_Aldehydes_and_Ketones"
+       ],
+       [
+        "5.3",
+        "Adding Alcohols to Aldehydes and Ketones- Hemiacetals and Acetals",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/05%3A_Aldehydes_and_Ketones/5.03%3A_Adding_Alcohols_to_Aldehydes_and_Ketones-_Hemiacetals_and_Acetals"
+       ],
+       [
+        "5.4",
+        "Reduction and Oxidation (Redox) Reactions",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/05%3A_Aldehydes_and_Ketones/5.04%3A_Reduction_and_oxidation_(redox)_reactions"
+       ]
+      ]
+     },
      "concepts": [
       "carbonyl group",
       "naming aldehydes and ketones",
@@ -9829,7 +10049,26 @@ window.HUB_DATA = {
      "id": "6",
      "label": "Unit 6",
      "title": "Chirality", "needs": ["1"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/05%3A_Aldehydes_and_Ketones/5.05%3A_Introduction_to_stereochemistry",
+      "sections": [
+       [
+        "5.5",
+        "Introduction to Stereochemistry",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/05%3A_Aldehydes_and_Ketones/5.05%3A_Introduction_to_stereochemistry"
+       ],
+       [
+        "3.2",
+        "Cis-Trans Isomers (Geometric Isomers)",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/03%3A_Alkenes_Alkynes_and_Aromatic_Compounds/3.02%3A_Cis-Trans_Isomers_(Geometric_Isomers)"
+       ],
+       [
+        "8.2",
+        "Classes of Monosaccharides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates/8.02%3A_Classes_of_Monosaccharides"
+       ]
+      ]
+     },
      "concepts": [
       "handedness",
       "identifying chiral centers",
@@ -9856,7 +10095,61 @@ window.HUB_DATA = {
      "id": "7",
      "label": "Unit 7",
      "title": "Carboxylic Acids and Esters", "needs": ["4", "5"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters",
+      "sections": [
+       [
+        "6.1",
+        "Carboxylic Acids - Structures and Names",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.01%3A_Carboxylic_Acids_-_Structures_and_Names"
+       ],
+       [
+        "6.2",
+        "The Formation of Carboxylic Acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.02%3A_The_Formation_of_Carboxylic_Acids"
+       ],
+       [
+        "6.3",
+        "Physical Properties of Carboxylic Acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.03%3A_Physical_Properties_of_Carboxylic_Acids"
+       ],
+       [
+        "6.4",
+        "Chemical Properties of Carboxylic Acids- Ionization and Neutralization",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.04%3A_Chemical_Properties_of_Carboxylic_Acids-_Ionization_and_Neutralization"
+       ],
+       [
+        "6.5",
+        "Esters - Structures and Names",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.05%3A_Esters_-_Structures_and_Names"
+       ],
+       [
+        "6.6",
+        "Physical Properties of Esters",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.06%3A_Physical_Properties_of_Esters"
+       ],
+       [
+        "6.7",
+        "Preparation of Esters",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.07%3A_Preparation_of_Esters"
+       ],
+       [
+        "6.8",
+        "Hydrolysis of Esters",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.08%3A_Hydrolysis_of_Esters"
+       ],
+       [
+        "6.9",
+        "Esters of Phosphoric Acid",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.09%3A_Esters_of_Phosphoric_Acid"
+       ],
+       [
+        "6.10",
+        "Acid-base reactions",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/06%3A_Carboxylic_Acids_and_Esters/6.10%3A_Acid-base_reactions"
+       ]
+      ]
+     },
      "concepts": [
       "acyl functional groups",
       "naming carboxylic acids and esters",
@@ -9887,7 +10180,66 @@ window.HUB_DATA = {
      "id": "8",
      "label": "Unit 8",
      "title": "Amines and Amides", "needs": ["7"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides",
+      "sections": [
+       [
+        "7.1",
+        "Amines - Structures and Names",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.01%3A_Amines_-_Structures_and_Names"
+       ],
+       [
+        "7.2",
+        "Physical Properties of Amines",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.02%3A_Physical_Properties_of_Amines"
+       ],
+       [
+        "7.3",
+        "Amines as Bases",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.03%3A_Amines_as_Bases"
+       ],
+       [
+        "7.4",
+        "Amides- Structures and Names",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.04%3A_Amides-_Structures_and_Names"
+       ],
+       [
+        "7.5",
+        "Physical Properties of Amides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.05%3A_Physical_Properties_of_Amides"
+       ],
+       [
+        "7.6",
+        "Formation of Amides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.06%3A_Formation_of_Amides"
+       ],
+       [
+        "7.7",
+        "Chemical Properties of Amides- Hydrolysis",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.07%3A_Chemical_Properties_of_Amides-_Hydrolysis"
+       ],
+       [
+        "7.8",
+        "Heterocyclic Nitrogen Compounds",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.08%3A_Heterocyclic_Nitrogen_Compounds"
+       ],
+       [
+        "7.9",
+        "Amines in Plants- Alkaloids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.09%3A_Amines_in_Plants-_Alkaloids"
+       ],
+       [
+        "7.10",
+        "Polyamides and Polyesters",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.10%3A_Polyamides_and_Polyesters"
+       ],
+       [
+        "7.11",
+        "Neurotransmitters",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/07%3A_Amines_and_Amides/7.11%3A_Neurotransmitters"
+       ]
+      ]
+     },
      "concepts": [
       "classifying amines and amides",
       "heterocyclic amines",
@@ -9917,7 +10269,46 @@ window.HUB_DATA = {
      "id": "9",
      "label": "Unit 9",
      "title": "Carbohydrates", "needs": ["5", "6"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates",
+      "sections": [
+       [
+        "8.1",
+        "Carbohydrates",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates/8.01%3A_Carbohydrates"
+       ],
+       [
+        "8.2",
+        "Classes of Monosaccharides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates/8.02%3A_Classes_of_Monosaccharides"
+       ],
+       [
+        "8.3",
+        "Important Hexoses",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates/8.03%3A_Important_Hexoses"
+       ],
+       [
+        "8.4",
+        "Cyclic Structures of Monosaccharides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates/8.04%3A_Cyclic_Structures_of_Monosaccharides"
+       ],
+       [
+        "8.5",
+        "Properties of Monosaccharides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates/8.05%3A_Properties_of_Monosaccharides"
+       ],
+       [
+        "8.6",
+        "Disaccharides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates/8.06%3A_Disaccharides"
+       ],
+       [
+        "8.7",
+        "Polysaccharides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/08%3A_Carbohydrates/8.07%3A_Polysaccharides"
+       ]
+      ]
+     },
      "concepts": [
       "aldoses and ketoses",
       "Fischer projections",
@@ -9955,7 +10346,41 @@ window.HUB_DATA = {
      "id": "10",
      "label": "Unit 10",
      "title": "Lipids", "needs": ["7"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/09%3A_Lipids",
+      "sections": [
+       [
+        "9.1",
+        "Fatty Acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/09%3A_Lipids/9.01%3A_Fatty_Acids"
+       ],
+       [
+        "9.2",
+        "Fats and Oils",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/09%3A_Lipids/9.02%3A_Fats_and_Oils"
+       ],
+       [
+        "9.3",
+        "Glycerophospholipids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/09%3A_Lipids/9.03%3A_Glycerophospholipids"
+       ],
+       [
+        "9.4",
+        "Sphingolipids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/09%3A_Lipids/9.04%3A_Sphingolipids"
+       ],
+       [
+        "9.5",
+        "Membranes and Membrane Lipids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/09%3A_Lipids/9.05%3A_Membranes_and_Membrane_Lipids"
+       ],
+       [
+        "9.6",
+        "Steroids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/09%3A_Lipids/9.06%3A_Steroids"
+       ]
+      ]
+     },
      "concepts": [
       "steroids and cholesterol",
       "bile salts",
@@ -9989,7 +10414,61 @@ window.HUB_DATA = {
      "id": "11",
      "label": "Unit 11",
      "title": "Amino Acids and Proteins", "needs": ["6", "7", "8"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins",
+      "sections": [
+       [
+        "10.1",
+        "Properties of Amino Acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.01%3A_Properties_of_Amino_Acids"
+       ],
+       [
+        "10.2",
+        "Acid-Base Properties of Amino Acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.02%3A_Acid-Base_Properties_of_Amino_Acids"
+       ],
+       [
+        "10.3",
+        "Reactions of Amino Acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.03%3A_Reactions_of_Amino_Acids"
+       ],
+       [
+        "10.4",
+        "Peptides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.04%3A_Peptides"
+       ],
+       [
+        "10.5",
+        "Proteins",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.05%3A_Proteins"
+       ],
+       [
+        "10.6",
+        "Primary structure of proteins",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.06%3A_Primary_structure_of_proteins"
+       ],
+       [
+        "10.7",
+        "Secondary structure of proteins",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.07%3A_Secondary_structure_of_proteins"
+       ],
+       [
+        "10.8",
+        "Tertiary structure of proteins",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.08%3A_Tertiary_structure_of_proteins"
+       ],
+       [
+        "10.9",
+        "Quaternary structure of proteins",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.09%3A_Quaternary_structure_of_proteins"
+       ],
+       [
+        "10.10",
+        "Protein misfolding and denaturation",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/10%3A_Amino_Acids_and_Proteins/10.10%3A_Protein_misfolding_and_denaturation"
+       ]
+      ]
+     },
      "concepts": [
       "amino acid R-group classification",
       "1- and 3-letter abbreviations",
@@ -10018,7 +10497,46 @@ window.HUB_DATA = {
      "id": "12",
      "label": "Unit 12",
      "title": "Enzymes and Vitamins", "needs": ["11"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/11%3A_Enzymes_and_Vitamins",
+      "sections": [
+       [
+        "11.1",
+        "Enzymes",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/11%3A_Enzymes_and_Vitamins/11.01%3A_Enzymes"
+       ],
+       [
+        "11.2",
+        "Enzyme Action",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/11%3A_Enzymes_and_Vitamins/11.02%3A_Enzyme_Action"
+       ],
+       [
+        "11.3",
+        "Enzyme Activity",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/11%3A_Enzymes_and_Vitamins/11.03%3A_Enzyme_Activity"
+       ],
+       [
+        "11.4",
+        "Enzyme Inhibition",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/11%3A_Enzymes_and_Vitamins/11.04%3A_Enzyme_Inhibition"
+       ],
+       [
+        "11.5",
+        "Enzyme Cofactors and Vitamins",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/11%3A_Enzymes_and_Vitamins/11.05%3A_Enzyme_Cofactors_and_Vitamins"
+       ],
+       [
+        "11.6",
+        "Enzyme Regulation- Allosteric Control and Feedback Inhibition",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/11%3A_Enzymes_and_Vitamins/11.06%3A_Enzyme_Regulation-_Allosteric_Control_and_Feedback_Inhibition"
+       ],
+       [
+        "11.7",
+        "Enzyme Regulation - Covalent Modification and Genetic Control",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/11%3A_Enzymes_and_Vitamins/11.07%3A_Enzyme_Regulation_-_Covalent_Modification_and_Genetic_Control"
+       ]
+      ]
+     },
      "concepts": [
       "catalysts and enzyme specificity",
       "lock-and-key and induced fit",
@@ -10040,7 +10558,56 @@ window.HUB_DATA = {
      "id": "13",
      "label": "Unit 13",
      "title": "Nucleic Acids and Protein Synthesis", "needs": ["9", "11"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis",
+      "sections": [
+       [
+        "12.1",
+        "Nucleotides",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.01%3A_Nucleotides"
+       ],
+       [
+        "12.2",
+        "Nucleic Acid Structure",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.02%3A_Nucleic_Acid_Structure"
+       ],
+       [
+        "12.3",
+        "DNA Replication",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.03%3A_DNA_Replication"
+       ],
+       [
+        "12.4",
+        "Ribonucleic acid (RNA) and transcription",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.04%3A_Ribonucleic_acid_(RNA)_and_transcription"
+       ],
+       [
+        "12.5",
+        "Structure and Function of RNA",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.05%3A_Structure_and_Function_of_RNA"
+       ],
+       [
+        "12.6",
+        "Protein Synthesis and the Genetic Code",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.06%3A_Protein_Synthesis_and_the_Genetic_Code"
+       ],
+       [
+        "12.7",
+        "Mutations and Genetic Diseases",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.07%3A_Mutations_and_Genetic_Diseases"
+       ],
+       [
+        "12.8",
+        "Viruses",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.08%3A_Viruses"
+       ],
+       [
+        "12.9",
+        "Genetic engineering",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/12%3A_Nucleic_Acids_and_Protein_Synthesis/12.09%3A_Genetic_engineering"
+       ]
+      ]
+     },
      "concepts": [
       "nucleotides",
       "DNA and RNA structure",
@@ -10065,7 +10632,56 @@ window.HUB_DATA = {
      "id": "14",
      "label": "Unit 14",
      "title": "Carbohydrate Metabolism", "needs": ["9", "12"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism",
+      "sections": [
+       [
+        "13.1",
+        "Basics of metabolism",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.01%3A_Basics_of_metabolism"
+       ],
+       [
+        "13.2",
+        "ATP- the Universal Energy Currency",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.02%3A_ATP-_the_Universal_Energy_Currency"
+       ],
+       [
+        "13.3",
+        "Digestion (Stage I of Catabolism)",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.03%3A_Digestion_(Stage_I_of_Catabolism)"
+       ],
+       [
+        "13.4",
+        "Stage II of Carbohydrate Catabolism",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.04%3A_Stage_II_of_Carbohydrate_Catabolism"
+       ],
+       [
+        "13.5",
+        "Oxidation of glucose -the glycolysis",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.05%3A_Oxidation_of_glucose_-the_glycolysis"
+       ],
+       [
+        "13.6",
+        "Other Sugars and the Pentose Phosphate Pathway",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.06%3A_Other_Sugars_and_the_Pentose_Phosphate_Pathway"
+       ],
+       [
+        "13.7",
+        "Glycogen Metabolism- Glycogenesis and Glycogenolysis",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.07%3A_Glycogen_Metabolism-_Glycogenesis_and_Glycogenolysis"
+       ],
+       [
+        "13.8",
+        "Gluconeogenesis- Glucose Synthesis from Noncarbohydrates",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.08%3A_Gluconeogenesis-_Glucose_Synthesis_from_Noncarbohydrates"
+       ],
+       [
+        "13.9",
+        "Regulation of Glucose Metabolism and Metabolism During Stress",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/13%3A_Carbohydrate_Metabolism/13.09%3A_Regulation_of_Glucose_Metabolism_and_Metabolism_During_Stress"
+       ]
+      ]
+     },
      "concepts": [
       "catabolism and anabolism",
       "coenzymes in metabolism",
@@ -10089,7 +10705,36 @@ window.HUB_DATA = {
      "id": "15",
      "label": "Unit 15",
      "title": "Metabolism and Energy", "needs": ["12"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/14%3A_Metabolism_and_Energy_Production",
+      "sections": [
+       [
+        "14.1",
+        "Overview of Stage II of Catabolism",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/14%3A_Metabolism_and_Energy_Production/14.01%3A_Overview_of_Stage_II_of_Catabolism"
+       ],
+       [
+        "14.2",
+        "Stage III of Catabolism",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/14%3A_Metabolism_and_Energy_Production/14.02%3A_Stage_III_of_Catabolism"
+       ],
+       [
+        "14.3",
+        "Citric acid cycle",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/14%3A_Metabolism_and_Energy_Production/14.03%3A_Citric_acid_cycle"
+       ],
+       [
+        "14.4",
+        "Oxidative Phosphorylation",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/14%3A_Metabolism_and_Energy_Production/14.04%3A_Oxidative_Phosphorylation"
+       ],
+       [
+        "14.5",
+        "Energy Output in Complete Glucose Catabolism",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/14%3A_Metabolism_and_Energy_Production/14.05%3A_Energy_Output_in_Complete_Glucose_Catabolism"
+       ]
+      ]
+     },
      "concepts": [
       "citric acid cycle",
       "electron transport chain",
@@ -10109,7 +10754,41 @@ window.HUB_DATA = {
      "id": "16",
      "label": "Unit 16",
      "title": "Lipid Metabolism", "needs": ["10", "15"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins",
+      "sections": [
+       [
+        "15.1",
+        "Digestion of Lipids and Lipoprotein Transport",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.01%3A_Digestion_of_Lipids_and_Lipoprotein_Transport"
+       ],
+       [
+        "15.2",
+        "Storage and Mobilization of Triacylglycerols",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.02%3A_Storage_and_Mobilization_of_Triacylglycerols"
+       ],
+       [
+        "15.3",
+        "Fatty Acid Activation and Transport",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.03%3A_Fatty_Acid_Activation_and_Transport"
+       ],
+       [
+        "15.4",
+        "Oxidation of fatty acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.04%3A_Oxidation_of_fatty_acids"
+       ],
+       [
+        "15.5",
+        "Ketone Bodies and Ketoacidosis",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.05%3A_Ketone_Bodies_and_Ketoacidosis"
+       ],
+       [
+        "15.6",
+        "Biosynthesis of Fatty Acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.06%3A_Biosynthesis_of_Fatty_Acids"
+       ]
+      ]
+     },
      "concepts": [
       "digestion of triacylglycerols",
       "fat mobilization",
@@ -10132,7 +10811,36 @@ window.HUB_DATA = {
      "id": "17",
      "label": "Unit 17",
      "title": "Amino Acid Metabolism", "needs": ["11", "15"],
-     "read": null,
+     "read": {
+      "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.07%3A_Digestion_of_Proteins",
+      "sections": [
+       [
+        "15.7",
+        "Digestion of Proteins",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.07%3A_Digestion_of_Proteins"
+       ],
+       [
+        "15.8",
+        "Removing the Nitrogen - Transamination and Oxidative Deamination",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.08%3A_Removing_the_Nitrogen_-_Transamination_and_Oxidative_Deamination"
+       ],
+       [
+        "15.9",
+        "The Urea Cycle",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.09%3A_The_Urea_Cycle"
+       ],
+       [
+        "15.10",
+        "Fates of the Amino Acid Carbon Skeletons",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.10%3A_Fates_of_the_Amino_Acid_Carbon_Skeletons"
+       ],
+       [
+        "15.11",
+        "Biosynthesis of Nonessential Amino Acids",
+        "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry/15%3A_Metabolism_of_Lipids_and_Proteins/15.11%3A_Biosynthesis_of_Nonessential_Amino_Acids"
+       ]
+      ]
+     },
      "concepts": [
       "protein digestion",
       "nitrogen balance",
