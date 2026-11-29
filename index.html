@@ -789,7 +789,7 @@ body.is-home .topsearch{visibility:hidden}
   <div class="vfoot" id="vfoot"></div>
 </dialog>
 
-<script src="data/hub.js"></script>
+<script src="data/hub.js?v=20261129"></script>
 <script src="data/guides.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/now.js"></script>
@@ -1262,7 +1262,7 @@ function chapterBody(c, ch) {
     h('div', {class: 'panel', id: 'sec-read'}, h('h3', {}, ic('book'), ' Read', h('span', {class: 'count'}, read ? `${c.book.publisher}` : '')),
       read ? [h('p', {style: 'margin:0 0 12px'}, h('a', {class: 'btn small secondary', href: read.url, target: '_blank', rel: 'noopener'}, `Open ${ch.label}: ${ch.title} ↗`)),
         read.sections.length ? h('ul', {class: 'sections'}, read.sections.map(([n, t, url]) => h('li', {class: (n.match(/\./g) || []).length > 1 ? 'sub' : ''}, h('a', {href: url, target: '_blank', rel: 'noopener'}, h('span', {class: 'sn'}, n), h('span', {}, t))))) : null]
-        : h('p', {class: 'empty-note'}, c.book.note || 'Reading for this section is coming soon.')),
+        : c.book.url ? h('p', {style: 'margin:0'}, h('a', {class: 'btn small secondary', href: c.book.url, target: '_blank', rel: 'noopener'}, `Open ${c.book.title} ↗`)) : h('p', {class: 'empty-note'}, c.book.note || 'Reading for this section is coming soon.')),
     h('div', {style: 'display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap'},
       prev ? h('a', {class: 'btn secondary', href: `#/course/${c.id}/${prev.id}`}, `← ${prev.label}`) : h('span'),
       next ? h('a', {class: 'btn', href: `#/course/${c.id}/${next.id}`}, `${next.label}: ${next.title} →`) : null));

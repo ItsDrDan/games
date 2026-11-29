@@ -9666,10 +9666,9 @@ window.HUB_DATA = {
    "title": "Organic & Biological Chemistry",
    "who": "Organic and biochemistry for health-science majors; builds on CHEM 3A.",
    "book": {
-    "title": "CHEM 3B LibreTexts textbook",
+    "title": "Introductory Organic and Biological Chemistry for FCC",
     "publisher": "LibreTexts",
-    "url": null,
-    "note": "Coming soon: a free FCC textbook is being built for this course."
+    "url": "https://chem.libretexts.org/Workbench/CHEM_3B%3A_Introductory_Organic_and_Biochemistry"
    },
    "chapters": [
     {
