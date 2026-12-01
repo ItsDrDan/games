@@ -94,6 +94,40 @@ svg text{fill:var(--muted);font-size:11px}
 .chart .dot{cursor:default}
 .wq{font-size:.8rem;color:var(--muted)}
 #report{display:none}
+/* ---------- question preview drawer ---------- */
+.qbtn{border:0;background:none;padding:2px 0;font:inherit;font-weight:700;color:var(--maroon);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#e0c4c1;text-underline-offset:3px;min-height:32px}
+.qbtn:hover{text-decoration-color:var(--maroon)}
+.qbtn .eye{font-size:.74rem;font-weight:700;background:var(--tint,#f8eded);border:1px solid #e0c4c1;border-radius:999px;padding:1px 8px;margin-left:6px;text-decoration:none;display:inline-block;white-space:nowrap}
+.pvshade{position:fixed;inset:0;background:#2a0a0b55;z-index:60}
+.pv{position:fixed;top:0;right:0;bottom:0;width:min(600px,100vw);background:#fff;z-index:61;box-shadow:-10px 0 40px #2a0a0b40;display:flex;flex-direction:column;border-left:5px solid var(--fred)}
+.pvhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line);background:#fdf6f4}
+.pvhead small{color:var(--muted);font-weight:600}
+.pvhead h2{margin:2px 0 0;font-size:1.1rem;color:var(--maroon)}
+#pvBody{overflow:auto;padding:14px 16px 40px;font-size:.95rem}
+.pvstats{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:.86rem;margin-bottom:10px}
+.pvstats b{color:var(--ink)}
+.pvstem{background:#fdf6f4;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.pvstem img,.pvstem svg,.pvstem table{max-width:100%}
+.pvstem table{border-collapse:collapse;font-size:.85rem}.pvstem td,.pvstem th{border:1px solid #ddd;padding:3px 6px}
+.pvch{list-style:none;margin:8px 0;padding:0}
+.pvch li{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;background:#fff}
+.pvch li.k{border:2px solid var(--good);background:#f3fbf6}
+.pvch .row{display:flex;gap:8px;align-items:flex-start}
+.pvch .let{flex:none;width:24px;height:24px;border-radius:50%;background:#f1e4e3;color:var(--maroon);font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.pvch li.k .let{background:var(--good);color:#fff}
+.pvch .txt{flex:1;min-width:0}
+.pvch .pbar{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.8rem;color:var(--muted)}
+.pvch .pbar span{display:block;height:8px;border-radius:0 4px 4px 0;background:#e05a52;min-width:2px}
+.pvch li.k .pbar span{background:var(--good)}
+.pvch .why{font-size:.84rem;color:var(--muted);margin-top:4px}
+.pvbox{border-left:4px solid var(--good);background:#f3fbf6;border-radius:0 10px 10px 0;padding:8px 12px;margin:10px 0;font-size:.9rem}
+.pvbox.hint{border-left-color:#d98a00;background:#fff8ea}
+.pvbox.note{border-left-color:var(--fgray);background:#f5f5f5}
+.pvacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pvacts a{text-decoration:none}
+.pv details{margin:8px 0}.pv details summary{cursor:pointer;font-weight:700;color:var(--maroon);min-height:32px}
+.pvparts{margin:6px 0 0;padding-left:20px;font-size:.9rem}
+@media print{.pv,.pvshade,.qbtn .eye{display:none!important}.qbtn{text-decoration:none;color:inherit}}
 /* ---------- Fresno City College theme (palette from the FCC graphic standards, as in the virtual lab hubs) ---------- */
 :root{--maroon:#8D191B;--fred:#A80000;--fgray:#58595B}
 .fccstrip{background:var(--maroon);color:#fff;font-size:13px}
@@ -261,6 +295,11 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  <p class="note" id="note">Loading…</p>
 </div>
 <div id="report" aria-hidden="true"></div>
+<div id="pvShade" class="pvshade" hidden></div>
+<aside id="pv" class="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle" hidden>
+ <div class="pvhead"><div><small id="pvGame"></small><h2 id="pvTitle">Question preview</h2></div><button type="button" id="pvClose" class="btn" aria-label="Close the preview">✕ Close</button></div>
+ <div id="pvBody"></div>
+</aside>
 <script src="data/hub.js?v=20261129b"></script>
 <script>
 const STATS_URL='https://script.google.com/macros/s/AKfycbylSKoW9GE6AkN4HiC1uts3Y5Z4oUPHY7OQ88vXrjpcanooloYRTIGW9cS5n0dulp4vQg/exec';
@@ -406,7 +445,7 @@ async function loadTopQ(){const seq=++topQSeq,c=$('fCourse').value,min=5;   /* p
  rows.sort((a,b)=>b.miss-a.miss||b.ans-a.ans);TOPQ=rows.slice(0,15);
  $('topQNote').textContent=rows.length?'top '+TOPQ.length+' of '+rows.length+' with at least '+min+' answers · from '+gs.map(gname).join(', '):'';
  $('topQ').innerHTML=TOPQ.length?'<table><thead><tr><th>Question</th><th>Game</th><th class="n">Answers</th><th class="n">Right</th><th>Most-picked wrong answer</th></tr></thead><tbody>'+TOPQ.map(r=>{const x=r.x;
-  return '<tr><td class="first"><b>'+esc(qLabel(r.g,x.item))+'</b>'+(r.ref?`<details class="q" data-c="${r.ref.c}" data-i="${r.ref.i}" data-ver="${esc(x.ver||'')}" data-g="${esc(r.g)}" data-picks="${esc(fixKey(x).picks.join(','))}"><summary>Show question</summary><div class="qt">Loading…</div></details>`:'')+'</td><td data-l="Game">'+esc(gname(r.g))+'</td><td class="n inl" data-l="Answers">'+r.ans+(x.n>r.ans?'<div class="pk">+'+(x.n-r.ans)+' left blank</div>':'')+'</td><td class="n inl" data-l="Right">'+pct(Math.min(x.correct,r.ans),r.ans)+'</td><td data-l="Most-picked wrong"><span class="wq">'+esc(r.wrong||'—')+'</span></td></tr>'}).join('')+'</tbody></table>'
+  return '<tr><td class="first">'+pvButton(r.g,x,esc(qLabel(r.g,x.item)))+'</td><td data-l="Game">'+esc(gname(r.g))+'</td><td class="n inl" data-l="Answers">'+r.ans+(x.n>r.ans?'<div class="pk">+'+(x.n-r.ans)+' left blank</div>':'')+'</td><td class="n inl" data-l="Right">'+pct(Math.min(x.correct,r.ans),r.ans)+'</td><td data-l="Most-picked wrong"><span class="wq">'+esc(r.wrong||'—')+'</span></td></tr>'}).join('')+'</tbody></table>'
   :'<div class="empty">No question has '+min+' answers yet for these filters. Most games started sending question codes on 2026-11-28, so this fills in as students play. Try a longer time range or All courses.</div>';
  $('topQ').querySelectorAll('details.q').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.done)showQuestion(d)}));
 }
@@ -459,8 +498,8 @@ function itemRow(g,kind,x){if(kind==='mc')x=fixKey(x);
  const ref=bankRef(g,x.item),id=esc(x.item);
  let label=id;if(g==='labpractical'){const m=/^([0-9]+[a-z]?)\.(.+)$/.exec(x.item);if(m)label='Exp '+esc(m[1])+' · '+esc(m[2].replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase())}
  const c=itemCourse(g,x.item);
- return '<tr><td class="first"><b>'+label+'</b>'+(c&&kind!=='lp'&&g!=='teas'&&g!=='mcat'?'<span class="chip">'+esc(c)+'</span>':'')+(x.sessions?'<div class="pk">'+x.sessions+' sessions</div>':'')+
-  (ref?`<details class="q" data-c="${ref.c}" data-i="${ref.i}" data-ver="${esc(x.ver||'')}" data-g="${esc(g)}" data-picks="${esc(x.picks.join(','))}"><summary>Show question</summary><div class="qt">Loading…</div></details>`:'')+'</td>'+
+ return '<tr><td class="first">'+pvButton(g,x,label)+(c&&kind!=='lp'&&g!=='teas'&&g!=='mcat'?'<span class="chip">'+esc(c)+'</span>':'')+(x.sessions?'<div class="pk">'+x.sessions+' sessions</div>':'')+
+  '</td>'+
   '<td class="n inl" data-l="Answers">'+x.n+'</td><td class="n inl" data-l="Right">'+pct(x.correct,x.n)+'</td><td><div class="picks" role="img" aria-label="'+esc(txt.replace(/<[^>]+>/g,''))+'">'+segs+'</div><div class="pk">'+txt+'</div></td>'+
   '<td>'+(x.flags.map(f=>'<span class="flag '+f[0]+'"'+(f[2]?' title="'+esc(f[2])+'"':'')+'>'+esc(f[1])+'</span>'+(f[2]?'<div class="pk">'+esc(f[2])+'</div>':'')).join('')||'<span class="pk">—</span>')+'</td></tr>';
 }
@@ -475,6 +514,73 @@ async function showQuestion(d){
   d.dataset.done='1';
  }catch(e){box.textContent='Could not load this question’s text.'}
 }
+/* ---------- question preview drawer: click a question to see it as students saw it ---------- */
+const PVROWS={},PV={};let pvSeq=0,pvOpener=null;
+function pvButton(g,x,label){const key=g+'|'+x.item+'|'+(x.ver||'');PVROWS[key]={g,x};return '<button type="button" class="qbtn" data-pv="'+esc(key)+'">'+label+'<span class="eye" aria-hidden="true">👁 Preview</span></button>'}
+const GAME_URL=g=>{if(g==='teas')return 'https://itsdrdan.github.io/teas/';if(g==='mcat')return 'https://itsdrdan.github.io/MCAT/';
+ const id=String(ALIAS[g]||g).toLowerCase(),x=(window.HUB_DATA&&HUB_DATA.games||[]).find(y=>String(y.id).toLowerCase()===id);return x&&x.url||null};
+function findId(node,id,ctx){if(!node||typeof node!=='object')return null;
+ if(Array.isArray(node)){for(const v of node){const r=findId(v,id,ctx);if(r)return r}return null}
+ if(node.id===id&&(node.q!=null||node.o))return {q:node,ctx};
+ const here=(node.text&&node.title)?node:ctx;for(const k in node){const v=node[k];if(v&&typeof v==='object'){const r=findId(v,id,here);if(r)return r}}return null}
+async function teasBank(){return PV.teas||(PV.teas=fetch('https://itsdrdan.github.io/teas/data/bank.js',{cache:'no-store'}).then(r=>r.text()).then(t=>new Function(t+'\n;return {Q:typeof Q!=="undefined"?Q:[],P:typeof P!=="undefined"?P:[]}')()))}
+const MCAT_FILES=['q-gc','q-bio','q-bc','q-oc','q-cars','q-beh','q-pm','p-bb','p-cars','p-cp','p-ps'];
+function mcatFile(f){return PV[f]||(PV[f]=fetch('https://itsdrdan.github.io/MCAT/data/bank/'+f+'.js').then(r=>r.text()).then(t=>new Function('window','var BANK=window.BANK={q:[],p:[],got:{}};\n'+t+'\n;return BANK;')({})))}
+async function mcatFind(id){const pre=(/^([a-z]+)-/.exec(id)||[])[1]||'',first=MCAT_FILES.filter(f=>f.slice(2)===pre||(pre==='ps'&&f==='q-beh')||(!pre&&f==='q-beh')||(id.startsWith('p'+f.slice(2))&&f[0]==='p'));
+ for(const f of [...first,...MCAT_FILES.filter(f=>!first.includes(f))]){const r=findId(await mcatFile(f),id);if(r)return r}return null}
+async function lpData(){return PV.lp||(PV.lp=getJSON('data/qpreview-labpractical.json?v=20261201'))}
+const asArr=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
+/* one shape for every bank: stem, choices, key indexes, why-right, per-choice wrong reasons, hint, passage */
+async function resolveQ(g,id){
+ const ref=bankRef(g,id)||(g==='finalboss'?(()=>{const m=/^(1A|1B|3A|3B|28A|28B)-0*(\d+)$/.exec(id);return m?{c:m[1],i:+m[2]}:null})():null);
+ if(ref){BANKS[ref.c]=BANKS[ref.c]||getJSON(BANK_URL+ref.c+'.json');const q=(await BANKS[ref.c])[ref.i];if(!q)return null;
+  return {src:'Final Boss '+ref.c+'-'+ref.i,stem:q.q,choices:q.c.map(o=>String(o).startsWith('§')?'<i>(a drawing; open it in Final Boss to see it)</i>':o),keys:[0],right:q.w||'',wrongs:q.x||[],hint:q.h||'',figure:!!q.f,qv:qver(q),
+   open:'https://itsdrdan.github.io/finalexam/?course='+ref.c+'&set='+ref.c+'-'+ref.i,openLabel:'Open this question in Final Boss'}}
+ if(g==='teas'||g==='mcat'){const r=g==='teas'?findId(await teasBank(),id):await mcatFind(id);if(!r)return null;const q=r.q;
+  return {src:(g==='teas'?'TEAS Scrub In ':'Pre-Med Pulse ')+id,stem:q.q,choices:q.o||[],keys:asArr(q.a).filter(a=>typeof a==='number'),right:asArr(q.e).join('<br>'),wrongs:q.w||[],hint:q.t||'',
+   passage:r.ctx?{title:r.ctx.title||'Passage',text:r.ctx.text}:null,hotspot:q.type==='hs',open:GAME_URL(g),openLabel:'Open '+gname(g)}}
+ if(g==='labpractical'){const d=await lpData(),s=d[id];const lab=String(id).split('.')[0];
+  return {src:'Lab Practical '+id,lp:s||null,open:'https://itsdrdan.github.io/labpractical/?labs='+encodeURIComponent(/^\d+[a-z]$/.test(lab)?lab:''),openLabel:'Open this lab’s stations in Lab Practical Prep'}}
+ return {src:gname(g)+' '+id,open:GAME_URL(g),openLabel:'Open '+gname(g)};
+}
+function readable(id){return String(id).replace(/^[a-z0-9]+-[0-9a-f]{6,}$/i,'(question from the Daily 5)').replace(/[._]/g,' · ').replace(/-/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2')}
+function pickList(labels,picks,keys,n,wrongs){const tot=Math.max(1,picks.reduce((a,b)=>a+b,0));
+ return '<ol class="pvch">'+labels.map((t,i)=>{const p=picks[i]||0,k=keys.includes(i),w=wrongs&&wrongs[i];
+  return '<li class="'+(k?'k':'')+'"><div class="row"><span class="let">'+'ABCDEFGH'[i]+'</span><div class="txt">'+t+(k?' <b style="color:var(--good)">✓ key</b>':'')+
+   '<div class="pbar"><span style="width:'+Math.round(160*p/tot)+'px"></span>'+p+' picked ('+Math.round(100*p/tot)+'%)</div>'+(!k&&w?'<div class="why">Why not: '+w+'</div>':'')+'</div></div></li>'}).join('')+'</ol>'}
+async function openPreview(key,opener){const r=PVROWS[key];if(!r)return;const {g}=r,x=fixKey(r.x),seq=++pvSeq;pvOpener=opener||null;
+ const kind=kindOf(ITEM_GAMES[g],x),ans=x.picks.reduce((a,b)=>a+b,0);
+ $('pvGame').textContent=gname(g);$('pvTitle').textContent=g==='labpractical'?qLabel(g,x.item):(x.item.length>30?readable(x.item):x.item);
+ $('pvBody').innerHTML='<div class="empty">Loading the question…</div>';$('pv').hidden=false;$('pvShade').hidden=false;document.body.style.overflow='hidden';$('pvClose').focus();
+ let d=null;try{d=await resolveQ(g,x.item)}catch(e){d=null}if(seq!==pvSeq)return;
+ if(d&&d.lp)$('pvTitle').textContent='Exp '+d.lp.lab+' · '+(d.lp.versions?(d.lp.title||'Hands-on station'):d.lp.tag);
+ const stats='<div class="pvstats"><span><b>'+x.n+'</b> answers</span><span><b>'+pct(x.correct,x.n)+'</b> right on the first try</span>'+(x.sessions?'<span><b>'+x.sessions+'</b> study sessions</span>':'')+(kind==='mc'&&x.n>ans?'<span>'+(x.n-ans)+' left blank</span>':'')+'<span>'+(days===1?'today':'last '+days+' days')+'</span></div>';
+ let h=stats;
+ if(d&&d.stem!=null){if(d.qv&&x.ver&&g==='finalboss'&&d.qv!==x.ver)h+='<div class="pvbox hint">⚠ This question’s wording has changed since some of these answers.</div>';
+  if(d.passage)h+='<details><summary>📄 '+esc(d.passage.title)+' (the passage students read)</summary><div class="pvstem">'+d.passage.text+'</div></details>';
+  h+='<div class="pvstem">'+String(d.stem).replace(/\n\n/g,'<br><br>')+(d.figure?'<p class="pk">This question has a drawing. Open it in the game to see it.</p>':'')+'</div>';
+  if(d.hotspot)h+='<div class="pvbox note">Students answer this one by clicking a spot on a diagram. Open it in the game to see the picture.</div>';
+  else if(d.choices&&d.choices.length)h+=pickList(d.choices,x.picks,d.keys.length?d.keys:[+x.key||0],x.n,d.wrongs);
+  if(d.right)h+='<div class="pvbox"><b>Why the key is right:</b> '+d.right+'</div>';
+  if(d.hint)h+='<div class="pvbox hint"><b>Hint students can open:</b> '+d.hint+'</div>';
+  h+='<p class="pk">'+esc(d.src)+'. Choices are in the bank’s order; students may have seen them shuffled.</p>'}
+ else if(d&&d.lp){const s=d.lp;
+  h+='<div class="pvbox note">Lab Practical makes new numbers every attempt, so this is <b>one sample</b> of this station. '+esc(s.labName?'Exp '+s.lab+' '+s.labName:'')+' · '+esc(s.tag||'')+'</div>';
+  if(s.versions){h+='<p><b>'+esc(s.title||'Hands-on station')+'</b>: students run the virtual bench, then answer one of these versions.</p>'+s.versions.map(v=>'<div class="pvstem"><b>Version '+v.v+'.</b> '+v.prompt+(v.parts.length?'<ul class="pvparts">'+v.parts.map(p=>'<li>'+(p.label||({num:'Number',eq:'Equation',text:'Written answer',choice:'Pick one'}[p.type]||p.type))+(p.unit?' ('+esc(p.unit)+')':'')+'</li>').join('')+'</ul>':'')+'</div>').join('')}
+  else{h+='<div class="pvstem">'+s.prompt+'</div>';
+   const ch=s.parts.find(p=>p.type==='choice'&&p.options);
+   h+=s.parts.length?'<ul class="pvparts">'+s.parts.map(p=>'<li>'+(p.label||({num:'Number',eq:'Equation',text:'Written answer',choice:'Pick one'}[p.type]||p.type))+(p.unit?' ('+esc(p.unit)+')':'')+(p.options?': '+p.options.map(esc).join(' · '):'')+'</li>').join('')+'</ul>':'';
+   if(s.solution)h+='<details><summary>Sample worked answer</summary><div class="pvbox">'+s.solution+'</div></details>';
+   if(s.hint)h+='<div class="pvbox hint"><b>Hint students can open:</b> '+s.hint+'</div>'}
+  h+='<h3 style="font-size:.95rem;margin:14px 0 4px;color:var(--maroon)">What happened on the first try</h3>'+pickList(LP_PICKS,x.picks,[0],x.n,null)}
+ else{h+='<div class="pvbox note">'+(kind==='lp'?'This game makes the question fresh each time (new numbers or a new example), so there is no stored question text. ':'This question’s text is not in a bank the hub can read yet. ')+'Its code is <b>'+esc(x.item)+'</b> ('+esc(readable(x.item))+').</div>'+
+   pickList(kind==='lp'?LP_PICKS:x.picks.map((p,i)=>'Choice '+(i+1)),x.picks,[kind==='lp'?0:(+x.key||0)],x.n,null)}
+ if(d&&d.open)h+='<div class="pvacts"><a class="btn primary" href="'+esc(d.open)+'" target="_blank" rel="noopener">'+esc(d.openLabel)+' ↗</a></div>';
+ $('pvBody').innerHTML=h;$('pvBody').scrollTop=0}
+function closePreview(){$('pv').hidden=true;$('pvShade').hidden=true;document.body.style.overflow='';pvSeq++;if(pvOpener&&document.body.contains(pvOpener))pvOpener.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b){e.preventDefault();openPreview(b.dataset.pv,b)}});
+$('pvClose').onclick=closePreview;$('pvShade').onclick=closePreview;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pv').hidden)closePreview()});
 /* ---------- slips and daily ---------- */
 const SLIPS={x1000:'Factor of 1000 (exponent / EE key)','mL-L':'mL ↔ L (or mmol ↔ mol)','kJ-J':'kJ ↔ J',sign:'Sign flipped','273':'°C used as K (±273)',inverted:'Inverted ratio (1 ÷ answer)',power10:'Off by a power of ten',ratio:'Coefficient / mole ratio skipped',close:'Rounding drift (within 5%)',sigfigs:'Right value, wrong sig figs','log-ln':'log vs ln mixed up','g-kg':'g ↔ kg or mg ↔ g',multiple:'Balanced, but not smallest whole numbers',unbalanced:'Equation not balanced',products:'Wrong products or formulas',states:'States of matter wrong',type:'Reaction type misclassified',format:'Equation typed in the wrong format',choice:'Wrong multiple-choice pick',formula:'Wrong chemical formula',identity:'Wrong identity (molar-mass match)',trap:'A game-specific common mistake','aldo-keto':'Sugars: aldose vs ketose mixed up','carbon-count':'Sugars: carbons miscounted (tri/tetr/pent/hex)','dl-carbon':'Sugars: D/L read from the wrong carbon','dl-flip':'Sugars: right sugar, wrong D/L','epimer-mixup':'Sugars: glucose/galactose/mannose mixed up','alpha-beta':'Sugars: α/β anomer flipped','ring-size':'Sugars: pyranose vs furanose','haworth-flip':'Sugars: Fischer right ≠ Haworth down','chiral-ends':'Sugars: end carbons counted as chiral','chiral-miss':'Sugars: chiral carbons missed','epimer-enantiomer':'Sugars: epimer vs enantiomer','isomer-type':'Sugars: isomer type misjudged','link-anomer':'Sugars: linkage α/β read from the wrong ring','link-carbons':'Sugars: linkage carbon numbers wrong','sugar-id':'Sugars: disaccharide misidentified','reducing':'Sugars: reducing sugar (sucrose) confusion','disacc-units':'Sugars: disaccharide building blocks mixed up','ox-red':'Sugars: oxidation vs reduction mixed up','which-end':'Sugars: wrong carbon oxidized (C1 / both / C6)','polysacch':'Sugars: polysaccharides mixed up','condense-anomer':'Sugars: condensation changed α/β','free-oh':'Sugars: free anomeric –OH moved in condensation','acetal-hemi':'Sugars: acetal vs hemiacetal','anomeric-id':'Sugars: anomeric carbon not found','glyco-o':'Sugars: glycosidic O vs ring O',other:'Wrong, no pattern recognized','precision-or-units':'Right value, wrong sig figs or units',order:'Steps or items out of order','order-start':'Wrong first step','diagram-read':'Misread the diagram',location:'Wrong location (cell or molecule part)','charge-magnitude':'Charge size wrong','gave-up':'Gave up',revealed:'Answer shown without trying'};
 
@@ -568,8 +674,10 @@ async function renderTime(){const box=$('xChart');box.innerHTML='<div class="emp
  $('xLegTop').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k!=='__other')drill(b.dataset.k)});
 }
 /* ---------- printable report (Save as PDF) ---------- */
-async function questionHTML(r){if(!r.ref)return '';try{const c=r.ref.c;BANKS[c]=BANKS[c]||getJSON(BANK_URL+c+'.json');const q=(await BANKS[c])[r.ref.i];if(!q)return '';
- const picks=fixKey(r.x).picks;return '<div>'+q.q+'</div><ol>'+q.c.map((o,j)=>'<li'+(j===0?' class="k"':'')+'>'+(String(o).startsWith('§')?'<i>(a drawing)</i>':o)+' <small>('+(picks[j]||0)+' picked'+(j===0?', key':'')+')</small></li>').join('')+'</ol>'}catch(e){return ''}}
+async function questionHTML(r){try{const d=await resolveQ(r.g,r.x.item);const picks=fixKey(r.x).picks;
+ if(d&&d.stem!=null){const keys=d.keys.length?d.keys:[0];return (d.passage?'<p><i>Passage: '+esc(d.passage.title)+'</i></p>':'')+'<div>'+d.stem+'</div>'+(d.choices&&d.choices.length&&!d.hotspot?'<ol>'+d.choices.map((o,j)=>'<li'+(keys.includes(j)?' class="k"':'')+'>'+o+' <small>('+(picks[j]||0)+' picked'+(keys.includes(j)?', key':'')+')</small></li>').join('')+'</ol>':'')}
+ if(d&&d.lp&&!d.lp.versions)return '<div><i>Sample:</i> '+d.lp.prompt+'</div>';
+ if(d&&d.lp&&d.lp.versions)return '<div><i>Sample:</i> '+d.lp.versions[0].prompt+'</div>';return ''}catch(e){return ''}}
 async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=true;b.textContent='Building report…';
  try{
   await loadTopQ();
@@ -624,7 +732,8 @@ if(Q.get('q'))$('fSearch').value=Q.get('q');
 showTab(TAB);
 $('report-btn').onclick=makeReport;
 {const d=+Q.get('days');if([1,7,30,120].includes(d)){days=d;document.querySelectorAll('[data-days]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.days===d)))}}
-load();setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('details.q[open]'))load()},300000);
+syncURL();   /* keep ?days= in the link (showTab ran before the range was read) */
+load();setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('details.q[open]')&&$('pv').hidden)load()},300000);
 </script>
 </body>
 </html>
