@@ -34,7 +34,19 @@ function doGet(e) {
 }
 
 function hubJson_(text) { return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON); }
-function hubValues_() { return sheet_().getDataRange().getValues().slice(1); }
+/* read the events tab once and work out each row's time and day once (formatDate is the slow part) */
+function hubValues_() {
+  const vals = sheet_().getDataRange().getValues(), out = [], cut = Date.now() - 121 * 864e5;
+  let lastDayKey = '', lastDay = '';
+  for (let i = 1; i < vals.length; i++) {
+    const r = vals[i], t = r[0] instanceof Date ? r[0].getTime() : new Date(r[0]).getTime();
+    if (!(t >= cut)) continue;
+    const dk = Math.floor((t - 8 * 36e5) / 36e5);   // same Pacific hour → same day; only call formatDate when the hour changes
+    if (dk !== lastDayKey) { lastDayKey = dk; lastDay = Utilities.formatDate(new Date(t), HUB_TZ, 'yyyy-MM-dd'); }
+    out.push([t, lastDay, r[1], r[2], r[3], r[4], r[5], r[7], r[9], String(r[10] || '')]);
+  }
+  return out;
+}
 function hubBuild_(kind, days, inst, values) {
   if (kind === 'cube') return {generated: new Date().toISOString(), days, inst, cube: hubCube_(values, days, inst)};
   if (kind === 'reports') return hubReports_();
@@ -47,12 +59,10 @@ function hubSummary_(values, days, instF) {
   const byTopic = {}, byGame = {}, byDay = {}, sessions = {}, bySlip = {}, slipsBy = {}, insts = {};
   let answers = 0, correct = 0;
   for (const r of values) {
-    const t = r[0], game = r[1], course = r[2], mode = r[3], topic = r[4], ok = r[5], session = r[7], slip = r[9], ins = String(r[10] || '');
-    const time = new Date(t).getTime();
+    const time = r[0], day = r[1], game = r[2], course = r[3], mode = r[4], topic = r[5], ok = r[6], session = r[7], slip = r[8], ins = r[9];
     if (!(time >= since)) continue;
     if (ok !== '' && ok !== null) insts[ins] = (insts[ins] || 0) + 1;
     if (instF && ins !== instF) continue;
-    const day = Utilities.formatDate(new Date(time), HUB_TZ, 'yyyy-MM-dd');
     byGame[game] = byGame[game] || {game, answers: 0, wrong: 0, sessions: {}};
     byDay[day] = byDay[day] || {day, answers: 0, wrong: 0};
     if (session) { byGame[game].sessions[session] = 1; sessions[session] = 1; }
@@ -86,10 +96,10 @@ function hubSummary_(values, days, instF) {
 function hubCube_(values, days, instF) {
   const since = Date.now() - days * 864e5, agg = {};
   for (const r of values) {
-    const time = new Date(r[0]).getTime(), ok = r[5];
+    const time = r[0], ok = r[6];
     if (!(time >= since) || ok === '' || ok === null) continue;
-    if (instF && String(r[10] || '') !== instF) continue;
-    const k = [Utilities.formatDate(new Date(time), HUB_TZ, 'yyyy-MM-dd'), r[1], r[2], r[3]].join('\u0001');
+    if (instF && r[9] !== instF) continue;
+    const k = [r[1], r[2], r[3], r[4]].join('\u0001');
     const a = agg[k] || (agg[k] = [0, 0]);
     a[0]++; if (Number(ok) === 0) a[1]++;
   }
