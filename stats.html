@@ -94,6 +94,11 @@ svg text{fill:var(--muted);font-size:11px}
 .chart .dot{cursor:default}
 .wq{font-size:.8rem;color:var(--muted)}
 #report{display:none}
+/* logo: same slight spin as the Study Hub's brand logo; links to the Study Hub */
+.hublogo{display:inline-flex;border-radius:50%;flex:none}
+.hublogo img{display:block;transition:transform .6s}
+.hublogo:hover img,.hublogo:focus-visible img{transform:rotate(60deg)}
+@media (prefers-reduced-motion:reduce){.hublogo img{transition:none}}
 /* ---------- question preview drawer ---------- */
 .qbtn{border:0;background:none;padding:2px 0;font:inherit;font-weight:700;color:var(--maroon);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#e0c4c1;text-underline-offset:3px;min-height:32px}
 .qbtn:hover{text-decoration-color:var(--maroon)}
@@ -203,7 +208,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
 <div class="fccstrip"><div class="in"><span><a href="https://www.fresnocitycollege.edu/">Fresno City College</a> · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry</a></span><span>Dr. Dan’s Study Games</span></div></div>
 <div class="wrap">
  <header>
-  <img src="assets/logo-mark.svg" alt="">
+  <a class="hublogo" href="https://itsdrdan.github.io/games/" title="Open Dr. Dan’s Study Hub"><img src="assets/logo-mark.svg" alt="Dr. Dan’s Study Hub" width="40" height="40"></a>
   <div><h1>Chemistry Professor Hub</h1><p class="sub">Live, anonymous practice data from Dr. Dan's study games: how each class is doing, what to reteach, and which questions to check.</p></div>
   <div class="controls" role="group" aria-label="Time range">
    <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="120">Semester</button>
@@ -322,16 +327,29 @@ const courseOf=x=>!x.course||x.course==='CHEM'?'—':x.course.replace(/^CHEM\s*/
 let loadSeq=0,FIRST=true,days=30,SUM=null,SUMP=null,PREV=[],TOPQ=[],sortBy='rate',iview='flag',ITEMS={},iGame='',TOPROWS=[],IROWS=[];
 const Q=new URLSearchParams(location.search);
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+/* Saved copy: the last summary and per-day data for each time range stay in this browser, so the page draws at once
+   and then updates when the stats sheet answers (it takes 10-30 seconds). Anonymous counts only. */
+const LSK=k=>'ddProfHub.v1.'+k+'.'+days;
+function lsGet(k){try{const v=JSON.parse(localStorage.getItem(LSK(k))||'null');return v&&v.d?v:null}catch(e){return null}}
+function lsSet(k,d){try{localStorage.setItem(LSK(k),JSON.stringify({t:Date.now(),d}))}catch(e){}}
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+function noteText(){return 'Counts each question once, by whether the first answer was right. “The period before” = the '+days+' day'+(days>1?'s':'')+' before this range'+(2*days>120?' (not available for Semester: the sheet keeps 120 days)':'')+'. The per-day charts follow the Class, Game and Mode filters (not topic search); Explore → Over time compares classes, games or modes side by side. No names or student IDs are collected.'}
 async function load(){
- $('note').textContent='Loading…';ITEMS={};
- $('liveNote').textContent='Loading live data (the stats sheet can take 10–20 seconds)…';
- try{const seq=++loadSeq,pb=2*days<=120?getJSON(STATS_URL+'?days='+(2*days)).catch(()=>null):Promise.resolve(null);   /* the sheet keeps 120 days, so Semester has no period before */
-  SUM=await getJSON(STATS_URL+'?days='+days);SUMP=null;PREV=[];CUBEDATA=null;fillFilters();render();loadItems();loadTopQ();
-  getCube().then(cb=>{if(seq!==loadSeq)return;CUBEDATA=cb||false;renderTrend();renderDaily()});   /* per-day counts by class/game/mode, so the day charts follow the filters */
+ const seq=++loadSeq;ITEMS={};delete CUBE[days];
+ /* all three requests start together (the per-day data used to wait for the summary) */
+ const sumP=getJSON(STATS_URL+'?days='+days),cubeP=getCube(),pb=2*days<=120?getJSON(STATS_URL+'?days='+(2*days)).catch(()=>null):Promise.resolve(null);   /* the sheet keeps 120 days, so Semester has no period before */
+ const sv=lsGet('sum'),cv=lsGet('cube');
+ if(sv){SUM=sv.d;SUMP=null;PREV=[];CUBEDATA=cv?cv.d:null;fillFilters();render();loadItems();loadTopQ();$('note').textContent=noteText();
+  $('liveNote').textContent='Showing saved data from '+hm(sv.t)+' · getting the latest (up to 30 seconds)…'}
+ else{$('note').textContent='Loading…';CUBEDATA=null;$('liveNote').textContent='Loading live data (the stats sheet can take up to 30 seconds)…'}
+ cubeP.then(cb=>{if(seq!==loadSeq)return;if(cb){CUBEDATA=cb;lsSet('cube',cb)}else if(!CUBEDATA)CUBEDATA=false;if(SUM){renderTrend();renderDaily()}});   /* per-day counts by class/game/mode, so the day charts follow the filters */
+ try{const fresh=await sumP;if(seq!==loadSeq)return;SUM=fresh;lsSet('sum',fresh);SUMP=null;PREV=[];fillFilters();render();loadItems();loadTopQ();
   pb.then(b=>{if(seq!==loadSeq||!b||b.days<2*days)return;SUMP=b;PREV=prevTopics();render()});
-  $('note').textContent='Counts each question once, by whether the first answer was right. “The period before” = the '+days+' day'+(days>1?'s':'')+' before this range'+(2*days>120?' (not available for Semester: the sheet keeps 120 days)':'')+'. The per-day charts follow the Class, Game and Mode filters (not topic search); Explore → Over time compares classes, games or modes side by side. No names or student IDs are collected.';
-  $('liveNote').textContent='Live · updated '+new Date(SUM.generated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · refreshes every 5 minutes';
- }catch(e){$('note').textContent='Could not load stats right now. Try again in a minute.';$('liveNote').textContent='Could not reach the stats sheet. Try ↻ Refresh in a minute.'}
+  $('note').textContent=noteText();
+  $('liveNote').textContent='Live · updated '+hm(SUM.generated)+' · refreshes every 5 minutes'+(CUBEDATA?'':' · class-by-day charts still loading…');
+  cubeP.then(()=>{if(seq===loadSeq&&SUM===fresh)$('liveNote').textContent='Live · updated '+hm(SUM.generated)+' · refreshes every 5 minutes'});
+ }catch(e){if(seq!==loadSeq)return;if(sv)$('liveNote').textContent='Showing saved data from '+hm(sv.t)+' · could not reach the stats sheet; try ↻ Refresh in a minute.';
+  else{$('note').textContent='Could not load stats right now. Try again in a minute.';$('liveNote').textContent='Could not reach the stats sheet. Try ↻ Refresh in a minute.'}}
 }
 const MINPREV=30;   /* answers needed in the period before to show a change */
 const tk=t=>t.game+'|'+t.course+'|'+t.mode+'|'+t.topic;
@@ -431,7 +449,7 @@ function dailyData(){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').
   const o=map[r[0]]||(map[r[0]]={day:r[0],answers:0,wrong:0});o.answers+=+r[4];o.wrong+=+r[5]});
  return {rows:Object.values(map).sort((a,b)=>a.day<b.day?-1:1),scope}}
 function dayScope(){const d=dailyData();return d.scope+($('fSearch').value.trim()&&d.scope!=='all classes'?' (topic search not applied)':'')}
-function trendSVG(rows){const src=rows||dailyData().rows;if(!src)return '<div class="empty">Loading the days for these filters…</div>';const minA=src===SUM.daily?1:5,dl=src.filter(x=>x.answers>=minA);   /* one class: skip days with under 5 answers so one quiet day doesn't swing the line */if(!dl.length)return '<div class="empty">No activity yet.</div>';
+function trendSVG(rows){const src=rows||dailyData().rows;if(!src)return '<div class="empty">Loading the days for these filters (up to 30 seconds the first time)…</div>';const minA=src===SUM.daily?1:5,dl=src.filter(x=>x.answers>=minA);   /* one class: skip days with under 5 answers so one quiet day doesn't swing the line */if(!dl.length)return '<div class="empty">No activity yet.</div>';
  const W=640,H=170,L=34,T=10,B=22,R=22,n=dl.length,X=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),Y=v=>T+(1-v)*(H-T-B);
  const pts=dl.map((x,i)=>[X(i),Y(1-x.wrong/x.answers)]);
  let g='';[0,.5,1].forEach(v=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#ece6e5"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v*100+'%</text>');
@@ -601,7 +619,7 @@ function renderSlips(){
  $('slips').innerHTML=sl.length?'<table><thead><tr><th>Slip</th><th class="n">Times</th></tr></thead><tbody>'+sl.slice(0,12).map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No named slips yet in this time range.</div>';
 }
 function renderDaily(){
- const dd=dailyData();$('dailyScope').textContent=dayScope();if(!dd.rows){$('daily').innerHTML='<div class="empty">Loading the days for these filters…</div>';return}
+ const dd=dailyData();$('dailyScope').textContent=dayScope();if(!dd.rows){$('daily').innerHTML='<div class="empty">Loading the days for these filters (up to 30 seconds the first time)…</div>';return}
  const dl=dd.rows;if(!dl.length){$('daily').innerHTML='<div class="empty">No answers for these filters in this time range.</div>';return}
  const W=520,H=180,max=Math.max(...dl.map(x=>x.answers),1),bw=Math.max(4,Math.min(36,(W-30)/dl.length-4));
  $('daily').innerHTML='<svg viewBox="0 0 '+W+' '+(H+24)+'" width="100%" role="img" aria-label="Answers per day">'+dl.map((x,i)=>{const X=20+i*((W-30)/dl.length),h=H*x.answers/max,hw=H*x.wrong/max;
@@ -724,7 +742,8 @@ function csv(name,head,rows){const q=v=>{v=String(v==null?'':v);return /[",\n]/.
 $('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode','Game','Course','Answers','Missed','Miss rate %'],TOPROWS.map(x=>[x.topic,x.mode,gname(x.game),courseOf(x),x.answers,x.wrong,Math.round(100*x.miss)]));
 $('csvItems').onclick=()=>csv('game-stats-questions-'+iGame+'-'+days+'d.csv',['Question','Game','Answers','Right %','Key','Picks (bank order)','Flags'],IROWS.map(x=>[x.item,gname(iGame),x.n,Math.round(100*x.correct/x.n),kindOf(ITEM_GAMES[iGame],x)==='lp'?'':x.key,x.picks.join(' / '),x.flags.map(f=>f[1]).join('; ')]));
 /* ---------- events ---------- */
-function syncURL(){const p=new URLSearchParams();if($('fCourse').value)p.set('course',$('fCourse').value);if($('fGame').value)p.set('game',$('fGame').value);if($('fMode').value)p.set('mode',$('fMode').value);if(days!==30)p.set('days',days);if(typeof TAB!=='undefined'&&TAB!=='overview')p.set('tab',TAB);if(typeof TAB!=='undefined'&&TAB==='explore'&&XD!=='course')p.set('by',XD);if($('fSearch').value.trim())p.set('q',$('fSearch').value.trim());try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
+function syncURL(){const p=new URLSearchParams(),fv=(id,k)=>FIRST?(Q.get(k)||''):$(id).value;   /* before the first data arrives the filter menus are empty: keep the link's own values */
+ if(fv('fCourse','course'))p.set('course',fv('fCourse','course'));if(fv('fGame','game'))p.set('game',fv('fGame','game'));if(fv('fMode','mode'))p.set('mode',fv('fMode','mode'));if(days!==30)p.set('days',days);if(typeof TAB!=='undefined'&&TAB!=='overview')p.set('tab',TAB);if(typeof TAB!=='undefined'&&TAB==='explore'&&XD!=='course')p.set('by',XD);if($('fSearch').value.trim())p.set('q',$('fSearch').value.trim());try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
 function onFilter(){if(!SUM)return;$('topics').dataset.all='';$('items').dataset.all='';syncURL();render();loadTopQ();const g=$('fGame').value;if(ITEM_GAMES[g]&&g!==iGame){iGame=g;$('iGame').value=g;loadItems()}else renderItems()}
 ['fCourse','fGame','fMode','fMin'].forEach(id=>$(id).addEventListener('change',onFilter));
 let st=0;$('fSearch').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(onFilter,200)});
