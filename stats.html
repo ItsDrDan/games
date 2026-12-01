@@ -221,7 +221,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
    <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="120">Semester</button>
   </div>
  </header>
- <div class="live" aria-live="polite"><i aria-hidden="true"></i><span id="liveNote">Loading live data…</span><button class="btn" id="refresh" type="button">↻ Refresh</button><button class="btn primary" id="report-btn" type="button" title="Builds a printable report for the filters you picked. In the print window, choose Save as PDF.">📄 Report / PDF</button></div>
+ <div class="live" aria-live="polite"><i aria-hidden="true"></i><span id="liveNote">Loading live data…</span><button class="btn" id="refresh" type="button">↻ Refresh</button><a class="btn" id="privLink" hidden href="https://script.google.com/macros/s/AKfycbz9QXm7nXjcR82P4CBqi3Y5bIv-AiHm5NmfpT0GqXYeqQ5CNuuEJAIjSACXqSmGpHU_/exec" target="_blank" rel="noopener" title="Attendance, lab reports, retakes: opens only for Dr. Dan's Google account">🔒 Private Class Hub</a><button class="btn primary" id="report-btn" type="button" title="Builds a printable report for the filters you picked. In the print window, choose Save as PDF.">📄 Report / PDF</button></div>
  <div class="filters" role="group" aria-label="Filters">
   <label>Course<select id="fCourse"><option value="">All courses</option></select></label>
   <label>Game<select id="fGame"><option value="">All games</option></select></label>
@@ -807,6 +807,8 @@ $('iGame').addEventListener('change',()=>{iGame=$('iGame').value;$('items').data
 document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;document.querySelectorAll('[data-sort]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
 document.querySelectorAll('[data-iview]').forEach(b=>b.onclick=()=>{iview=b.dataset.iview;document.querySelectorAll('[data-iview]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderItems()});
 document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{days=+b.dataset.days;document.querySelectorAll('[data-days]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));syncURL();load()});
+/* the Private Class Hub link shows only on Dr. Dan's own devices: open this page once with ?owner=1 (?owner=0 hides it). The page it opens refuses everyone else anyway. */
+try{const o=Q.get('owner');if(o==='1')localStorage.setItem('ddHubOwner','1');else if(o==='0')localStorage.removeItem('ddHubOwner');$('privLink').hidden=localStorage.getItem('ddHubOwner')!=='1'}catch(e){}
 $('refresh').onclick=()=>{ITEMS={};for(const k in CUBE)delete CUBE[k];load()};
 document.querySelectorAll('[data-tabbtn]').forEach(b=>b.onclick=()=>showTab(b.dataset.tabbtn));
 document.querySelectorAll('input[name=xm]').forEach(r=>r.onchange=()=>{XM=r.value;renderExplore()});
