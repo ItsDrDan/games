@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Teacher Hub · Dr. Dan's Study Games</title>
+<meta name="theme-color" content="#8D191B">
 <link rel="icon" href="assets/logo-32.png">
 <style>
-:root{--bg:#fbf8ff;--panel:#fff;--ink:#2f2a45;--muted:#655f7d;--line:#e7e1f3;--good:#1f8a5b;--bad:#c9302c;--warn:#b26a00;--accent:#6c5ce7;--r:18px}
+:root{--bg:#f6f3f2;--panel:#fff;--ink:#222222;--muted:#4f5153;--line:#e2dcdc;--good:#1f8a5b;--bad:#c9302c;--warn:#b26a00;--accent:#8D191B;--r:18px}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#f3ecff,#fbf8ff 240px);color:var(--ink)}
+body{position:relative;z-index:0;margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#efe6e4,#f6f3f2 240px);color:var(--ink)}
 .wrap{max-width:1100px;margin:0 auto;padding:22px 16px 60px}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 header img{width:40px;height:40px}
@@ -23,7 +24,7 @@ h1{font-size:1.5rem;margin:0}
 .filters select,.filters input{font:inherit;font-size:.92rem;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:40px;min-width:120px}
 .filters input{min-width:180px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}
-.kpi,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 6px 20px #6c5ce712}
+.kpi,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 6px 20px #5e101212}
 .kpi b{display:block;font-size:2rem;line-height:1.1}
 .kpi span{color:var(--muted);font-size:.85rem}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -35,7 +36,7 @@ h1{font-size:1.5rem;margin:0}
 .ptools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
 .seg button{padding:5px 12px;font-size:.82rem;min-height:36px}
-.btn{border:1px solid var(--line);background:#f6f1ff;color:#4c1d95;border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;min-height:36px}
+.btn{border:1px solid var(--line);background:#f8eded;color:#8D191B;border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;min-height:36px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -43,15 +44,15 @@ th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;
 td.n,th.n{text-align:right;white-space:nowrap}
 .bar{height:8px;border-radius:6px;background:#eee;overflow:hidden;min-width:60px;display:inline-block;width:70px;vertical-align:middle}
 .bar i{display:block;height:100%}
-.chip{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:#efeaff;color:#4a3bbf;margin-left:4px;white-space:nowrap}
+.chip{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;background:#f8eded;color:#8D191B;margin-left:4px;white-space:nowrap}
 .flag{display:inline-block;font-size:.74rem;font-weight:700;padding:2px 8px;border-radius:999px;margin:2px 4px 0 0;white-space:nowrap}
-.flag.key{background:#fde2e1;color:#8f1d1a}.flag.hard{background:#fff0d6;color:#7a4700}.flag.trap{background:#e8e4ff;color:#3d2f9e}
+.flag.key{background:#fde2e1;color:#8f1d1a}.flag.hard{background:#fff0d6;color:#7a4700}.flag.trap{background:#f1e4e3;color:#8D191B}
 .picks{display:flex;height:14px;border-radius:7px;overflow:hidden;min-width:120px;background:#eee}
 .picks i{display:block;height:100%}
 .pk{font-size:.78rem;color:var(--muted);margin-top:3px;white-space:nowrap}
 .pk b{color:var(--good)}
-details.q summary{cursor:pointer;color:#4c1d95;font-size:.82rem;font-weight:600;margin-top:4px}
-details.q .qt{font-size:.88rem;background:#faf8ff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;max-width:620px}
+details.q summary{cursor:pointer;color:#8D191B;font-size:.82rem;font-weight:600;margin-top:4px}
+details.q .qt{font-size:.88rem;background:#fdf6f4;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;max-width:620px}
 details.q .qt ol{margin:6px 0 0;padding-left:22px}
 details.q .qt li.k{color:var(--good);font-weight:700}
 .note{color:var(--muted);font-size:.85rem;margin-top:16px}
@@ -68,7 +69,7 @@ svg text{fill:var(--muted);font-size:11px}
 .gauges{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
 .gauge{border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;background:#fff;text-align:center;cursor:pointer;font:inherit;color:inherit}
 .gauge:hover{border-color:var(--accent)}
-.gauge[aria-pressed=true]{border:2px solid var(--accent);background:#f8f5ff}
+.gauge[aria-pressed=true]{border:2px solid var(--accent);background:#fdf6f4}
 .gauge h3{margin:0;font-size:.92rem}
 .gauge svg{width:100%;max-width:130px;display:block;margin:2px auto 0}
 .gauge .gv{font-size:1.5rem;font-weight:800;margin-top:-30px;line-height:1}
@@ -78,7 +79,7 @@ svg text{fill:var(--muted);font-size:11px}
 .hb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(90px,1fr) auto;gap:4px 10px;align-items:center;font-size:.88rem}
 .hb .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb .lbl small{color:var(--muted)}
-.hb .track{height:12px;border-radius:0 6px 6px 0;background:#f1edf8}
+.hb .track{height:12px;border-radius:0 6px 6px 0;background:#f1ebea}
 .hb .track i{display:block;height:100%;border-radius:0 4px 4px 0}
 .hb .val{white-space:nowrap;font-size:.8rem;color:var(--muted);text-align:right}
 .hb .val b{color:var(--ink)}
@@ -93,11 +94,29 @@ svg text{fill:var(--muted);font-size:11px}
 .chart .dot{cursor:default}
 .wq{font-size:.8rem;color:var(--muted)}
 #report{display:none}
+/* ---------- Fresno City College theme (palette from the FCC graphic standards, as in the virtual lab hubs) ---------- */
+:root{--maroon:#8D191B;--fred:#A80000;--fgray:#58595B}
+.fccstrip{background:var(--maroon);color:#fff;font-size:13px}
+.fccstrip .in{max-width:1100px;margin:0 auto;padding:5px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:4px solid var(--fred);padding-bottom:10px}
+h1{color:var(--maroon)}
+.panel h2{color:var(--maroon)}
+.extitle{background:var(--maroon)!important;border-left:6px solid var(--fred)}
+.kpi{border-top:4px solid var(--fred)}
+.btn.primary,.controls button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--fred);border-color:var(--fred)}
+.btn.primary:hover{background:var(--maroon)}
+:focus-visible{outline:3px solid #c2410c;outline-offset:2px}
+/* Ram watermark: fixed behind everything; cards are slightly see-through so it shows faintly through them */
+body:after{content:'';position:fixed;z-index:-1;left:50%;top:55%;transform:translate(-50%,-50%);width:min(760px,80vw);aspect-ratio:1573/1370;
+ background:url(assets/brand/ram.png) center/contain no-repeat;opacity:.07;pointer-events:none}
+.panel,.kpi,.filters,.gauge{background:rgba(255,255,255,.88)}
+@media(max-width:600px){body:after{width:92vw;opacity:.06}.fccstrip .in span+span{display:none}}
+@media print{.fccstrip,body:after{display:none!important}}
 .tabs{display:flex;gap:4px;margin:10px 0 0;border-bottom:2px solid var(--accent);flex-wrap:wrap}
-.tabs button{border:0;background:#ece6fb;color:#4c1d95;font:inherit;font-weight:700;font-size:.92rem;padding:10px 18px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+.tabs button{border:0;background:#f1e4e3;color:#8D191B;font:inherit;font-weight:700;font-size:.92rem;padding:10px 18px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
 .tabs button[aria-selected=true]{background:var(--accent);color:#fff}
 .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 0;font-size:.82rem;color:var(--muted)}
-.chips button{border:1px solid #cfc4f3;background:#f6f1ff;color:#3d2f9e;border-radius:999px;padding:4px 10px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;min-height:32px}
+.chips button{border:1px solid #e0c4c1;background:#f8eded;color:#8D191B;border-radius:999px;padding:4px 10px;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;min-height:32px}
 .chips button:hover{background:#fde2e1;border-color:#f3b5b2;color:#8f1d1a}
 [hidden]{display:none!important}
 .ex{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}
@@ -121,21 +140,21 @@ svg text{fill:var(--muted);font-size:11px}
 #xLegend i{width:14px;height:14px;border-radius:3px;flex:none}
 .xb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(120px,2fr) auto;gap:6px 12px;align-items:center;font-size:.9rem}
 .xb .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.xb button.lbl{border:0;background:none;font:inherit;color:#3d2f9e;text-align:left;cursor:pointer;padding:6px 0;text-decoration:underline;text-decoration-color:#cfc4f3;text-underline-offset:3px}
-.xb .track{position:relative;height:18px;background:#f1edf8;border-radius:0 6px 6px 0;cursor:pointer}
+.xb button.lbl{border:0;background:none;font:inherit;color:#8D191B;text-align:left;cursor:pointer;padding:6px 0;text-decoration:underline;text-decoration-color:#e0c4c1;text-underline-offset:3px}
+.xb .track{position:relative;height:18px;background:#f1ebea;border-radius:0 6px 6px 0;cursor:pointer}
 .xb .track i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
-.xb .track b{position:absolute;top:-3px;bottom:-3px;width:3px;background:#2f2a45;border-radius:2px}
+.xb .track b{position:absolute;top:-3px;bottom:-3px;width:3px;background:#222222;border-radius:2px}
 .xb .val{font-size:.82rem;color:var(--muted);white-space:nowrap;text-align:right}
 .xb .val strong{color:var(--ink)}
 @media(max-width:600px){.xb{grid-template-columns:1fr auto}.xb .lbl{grid-column:1/-1;white-space:normal;padding-bottom:0}}
 details.defs{margin-top:14px;border-top:1px solid var(--line);padding-top:8px;font-size:.86rem;color:var(--muted)}
-details.defs summary{cursor:pointer;font-weight:700;color:#4c1d95;min-height:32px}
+details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32px}
 .xt td.up,.xt td.down{font-weight:700}
 @media print{.controls,.filters,.ptools,.more,details.q summary,.live,.noprint,.tabs,.chips,.exside{display:none!important}.ex{display:block}body{background:#fff}.panel,.kpi{box-shadow:none;break-inside:avoid}
  body.printing .wrap{display:none}body.printing #report{display:block}}
 @page{margin:14mm 12mm}
 #report{font-size:12px;color:#222}
-#report h1{font-size:20px;margin:0}#report h2{font-size:14px;margin:16px 0 6px;border-bottom:2px solid #6c5ce7;padding-bottom:3px;break-after:avoid}
+#report h1{font-size:20px;margin:0}#report h2{font-size:14px;margin:16px 0 6px;border-bottom:2px solid #8D191B;padding-bottom:3px;break-after:avoid}
 #report .meta{color:#555;margin:2px 0 10px}
 #report table{font-size:11px}#report th,#report td{padding:4px 5px}
 #report .kpis{grid-template-columns:repeat(4,1fr);gap:8px}#report .kpi{padding:8px}#report .kpi b{font-size:20px}
@@ -146,6 +165,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#4c1d95;min-height:32p
 </style>
 </head>
 <body>
+<div class="fccstrip"><div class="in"><span>Fresno City College · Chemistry</span><span>Dr. Dan’s Study Games</span></div></div>
 <div class="wrap">
  <header>
   <img src="assets/logo-mark.svg" alt="">
@@ -253,7 +273,7 @@ const ITEM_GAMES={chem3blabs:'mix',labpractical:'lp',finalboss:'mc',teas:'mc',mc
 /* 'mix' games send fixed multiple choice as choices, and typed or generated questions as outcomes (ver 'out1') */
 const kindOf=(kind,x)=>x.ver==='out1'||x.ver==='lp1'||(kind==='lp'&&!x.ver)?'lp':'mc';
 const LP_PICKS=['Right','Wrong value','Sig figs or units','Blank or answer shown'];
-const PICK_COLORS=['#1f8a5b','#e05a52','#f0a23b','#8a84a8','#5b8def','#c2185b'];
+const PICK_COLORS=['#1f8a5b','#e05a52','#f0a23b','#8a8a8c','#5b8def','#c2185b'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
@@ -333,7 +353,7 @@ function deltaPct(a,p){const d=Math.round(100*(a-p)/p);return (d>=0?'▲ ':'▼ 
 function statusOf(r){return r==null?['','—']:r>=.7?['good','✓ On track']:r>=.5?['warn','⚠ Watch']:['bad','✕ Reteach']}
 const STC={good:'#1f8a5b',warn:'#d98a00',bad:'#c9302c','':'#ccc'};
 function gaugeSVG(r){const R=46,cx=60,cy=58,st=statusOf(r)[0],t=Math.PI*(1-(r||0)),x=(cx+R*Math.cos(t)).toFixed(1),y=(cy-R*Math.sin(t)).toFixed(1);
- return '<svg viewBox="0 0 120 66" aria-hidden="true"><path d="M14 58A46 46 0 0 1 106 58" fill="none" stroke="#eee8f7" stroke-width="11" stroke-linecap="round"/>'+(r>0?'<path d="M14 58A46 46 0 0 1 '+x+' '+y+'" fill="none" stroke="'+STC[st]+'" stroke-width="11" stroke-linecap="round"/>':'')+'</svg>'}
+ return '<svg viewBox="0 0 120 66" aria-hidden="true"><path d="M14 58A46 46 0 0 1 106 58" fill="none" stroke="#ece6e5" stroke-width="11" stroke-linecap="round"/>'+(r>0?'<path d="M14 58A46 46 0 0 1 '+x+' '+y+'" fill="none" stroke="'+STC[st]+'" stroke-width="11" stroke-linecap="round"/>':'')+'</svg>'}
 function gaugeData(){const cur={},prev={};
  SUM.topics.filter(x=>match(x,1)).forEach(x=>{const k=courseOf(x),o=cur[k]||(cur[k]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
  PREV.filter(x=>match(x,1)).forEach(x=>{const k=courseOf(x),o=prev[k]||(prev[k]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
@@ -362,11 +382,11 @@ function renderMovers(min){$('moveNote').textContent='at least '+moverData(min).
 function trendSVG(){const dl=(SUM.daily||[]).filter(x=>x.answers>0);if(!dl.length)return '<div class="empty">No activity yet.</div>';
  const W=640,H=170,L=34,T=10,B=22,R=22,n=dl.length,X=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),Y=v=>T+(1-v)*(H-T-B);
  const pts=dl.map((x,i)=>[X(i),Y(1-x.wrong/x.answers)]);
- let g='';[0,.5,1].forEach(v=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#eee8f7"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v*100+'%</text>');
+ let g='';[0,.5,1].forEach(v=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#ece6e5"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v*100+'%</text>');
  g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(.7)+'" y2="'+Y(.7)+'" stroke="#1f8a5b" stroke-dasharray="4 4" opacity=".7"/>';
  const step=Math.ceil(n/8);dl.forEach((x,i)=>{if(i%step===0||i===n-1)g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+x.day.slice(5)+'</text>'});
- g+='<polyline fill="none" stroke="#6c5ce7" stroke-width="2" stroke-linejoin="round" points="'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'"/>';
- g+=dl.map((x,i)=>'<g class="dot"><circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="'+(n>60?2.5:4)+'" fill="#6c5ce7" stroke="#fff" stroke-width="2"/><circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="10" fill="transparent"><title>'+x.day+': '+Math.round(100*(1-x.wrong/x.answers))+'% right first try ('+x.answers+' answers)</title></circle></g>').join('');
+ g+='<polyline fill="none" stroke="#8D191B" stroke-width="2" stroke-linejoin="round" points="'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'"/>';
+ g+=dl.map((x,i)=>'<g class="dot"><circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="'+(n>60?2.5:4)+'" fill="#8D191B" stroke="#fff" stroke-width="2"/><circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="10" fill="transparent"><title>'+x.day+': '+Math.round(100*(1-x.wrong/x.answers))+'% right first try ('+x.answers+' answers)</title></circle></g>').join('');
  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="First-try percent right by day, all classes">'+g+'</svg>'}
 function renderTrend(){$('trend').innerHTML=trendSVG()}
 /* ---------- most-missed questions across games ---------- */
@@ -433,7 +453,7 @@ function itemRow(g,kind,x){if(kind==='mc')x=fixKey(x);
  const k=kind==='lp'?0:+x.key,tot=x.picks.reduce((s,p)=>s+p,0),none=Math.max(0,x.n-tot);
  const lab=i=>kind==='lp'?LP_PICKS[i]||('Outcome '+(i+1)):(i===k?'Key':'Choice '+(i+1));
  const col=i=>i===k?PICK_COLORS[0]:PICK_COLORS[1+((i>k?i-1:i)%4)];
- const segs=x.picks.map((p,i)=>p?`<i style="width:${100*p/x.n}%;background:${col(i)}" title="${esc(lab(i))}: ${p}"></i>`:'').join('')+(none?`<i style="width:${100*none/x.n}%;background:#d9d5e6" title="No choice recorded: ${none}"></i>`:'');
+ const segs=x.picks.map((p,i)=>p?`<i style="width:${100*p/x.n}%;background:${col(i)}" title="${esc(lab(i))}: ${p}"></i>`:'').join('')+(none?`<i style="width:${100*none/x.n}%;background:#dddddd" title="No choice recorded: ${none}"></i>`:'');
  const txt=x.picks.map((p,i)=>p?(i===k?'<b>'+esc(lab(i))+' '+p+'</b>':esc(lab(i))+' '+p):'').filter(Boolean).join(' · ')+(none?' · none '+none:'');
  const ref=bankRef(g,x.item),id=esc(x.item);
  let label=id;if(g==='labpractical'){const m=/^([0-9]+[a-z]?)\.(.+)$/.exec(x.item);if(m)label='Exp '+esc(m[1])+' · '+esc(m[2].replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase())}
@@ -478,7 +498,7 @@ function renderChips(){const f=[],c=$('fCourse').value,g=$('fGame').value,m=$('f
  $('chips').querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{if(b.dataset.chip==='all')resetFilters();else{f[+b.dataset.chip][1]();onFilter()}})}
 function resetFilters(){['fCourse','fGame','fMode','fSearch'].forEach(id=>$(id).value='');onFilter()}
 /* ---------- Explore: pick a measure, break it down, drill in (like Tableau, fewer clicks) ---------- */
-const PALETTE=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#6250d6','#e34948'],OTHER='#9b97ad';
+const PALETTE=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#6250d6','#e34948'],OTHER='#9a9a9c';
 const MNAME={rate:'First-try % right',answers:'Answers',wrong:'Misses'};
 const DIMS={course:{name:'Class',key:x=>courseOf(x),label:k=>courseName(k)},game:{name:'Game',key:x=>x.game,label:k=>gname(k)},mode:{name:'Mode',key:x=>x.mode||'(none)',label:k=>k},
  topic:{name:'Topic',key:x=>x.game+'|'+(x.topic||'(no topic)'),label:k=>k.slice(k.indexOf('|')+1)}};
@@ -508,7 +528,7 @@ function renderExplore(){if(!SUM||TAB!=='explore')return;const D=DIMS[XD],{list,
  if(!list.length){$('xChart').innerHTML='<div class="empty">Nothing to show for these filters. Try a longer time range or remove a filter.</div>';return}
  if(XT==='table'){$('xChart').innerHTML='<div class="scroll stack xt"><table><thead><tr><th>'+esc(D.name)+'</th><th class="n">Answers</th><th class="n">Misses</th><th class="n">First-try right</th>'+(SUMP?'<th class="n">Before</th><th class="n">Change</th>':'')+'</tr></thead><tbody>'+
    list.map((x,i)=>{const r=1-x.wrong/x.answers,before=x.po&&x.po.answers>=5?1-x.po.wrong/x.po.answers:null,ch=before==null?null:Math.round(100*(r-before));
-    return '<tr><td class="first"><button type="button" class="btn" style="background:none;border:0;padding:0;color:#3d2f9e;text-decoration:underline" data-x="'+i+'">'+esc(x.label)+'</button>'+(x.sub?' <small style="color:var(--muted)">· '+esc(x.sub)+'</small>':'')+'</td><td class="n inl" data-l="Answers">'+x.answers.toLocaleString()+'</td><td class="n inl" data-l="Misses">'+x.wrong.toLocaleString()+'</td><td class="n inl" data-l="First-try">'+pct(x.answers-x.wrong,x.answers)+'</td>'+
+    return '<tr><td class="first"><button type="button" class="btn" style="background:none;border:0;padding:0;color:#8D191B;text-decoration:underline" data-x="'+i+'">'+esc(x.label)+'</button>'+(x.sub?' <small style="color:var(--muted)">· '+esc(x.sub)+'</small>':'')+'</td><td class="n inl" data-l="Answers">'+x.answers.toLocaleString()+'</td><td class="n inl" data-l="Misses">'+x.wrong.toLocaleString()+'</td><td class="n inl" data-l="First-try">'+pct(x.answers-x.wrong,x.answers)+'</td>'+
      (SUMP?'<td class="n inl" data-l="Before">'+(before==null?'—':Math.round(100*before)+'%')+'</td><td class="n inl '+(ch>0?'up':ch<0?'down':'')+'" data-l="Change">'+(ch==null?'—':(ch>0?'▲ ':ch<0?'▼ ':'')+Math.abs(ch)+' pts')+'</td>':'')+'</tr>'}).join('')+'</tbody></table></div>'}
  else{const show=XALL?list:list.slice(0,20),max=XM==='rate'?1:Math.max(...list.map(x=>Math.max(x.v,x.p||0)),1);
   $('xChart').innerHTML='<div class="xb">'+show.map((x,i)=>{const w=100*x.v/max,pw=x.p==null?null:100*x.p/max;
@@ -536,7 +556,7 @@ async function renderTime(){const box=$('xChart');box.innerHTML='<div class="emp
  const W=720,H=300,L=48,T=12,B=28,R=34,n=bs.length,X=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1));
  let maxV=XM==='rate'?1:Math.max(1,...series.flatMap(s=>bs.map(b=>val(s,b)||0)));const Y=v=>T+(1-v/maxV)*(H-T-B);
  const col=s=>s==='__other'?OTHER:colorOf(XD,s),lab=s=>s==='__other'?'Other':D.label(s);
- let g='';(XM==='rate'?[0,.5,1]:[0,maxV/2,maxV]).forEach(v=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#eee8f7"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+mfmt(v,XM)+'</text>');
+ let g='';(XM==='rate'?[0,.5,1]:[0,maxV/2,maxV]).forEach(v=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#ece6e5"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+mfmt(v,XM)+'</text>');
  if(XM==='rate')g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(.7)+'" y2="'+Y(.7)+'" stroke="#1f8a5b" stroke-dasharray="4 4" opacity=".7"/>';
  const step=Math.ceil(n/8);bs.forEach((b,i)=>{if(i%step===0||i===n-1)g+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+(byWeek?'wk '+b.slice(5):b.slice(5))+'</text>'});
  series.forEach(s=>{let seg=[],paths=[];bs.forEach((b,i)=>{const v=val(s,b);if(v==null){if(seg.length)paths.push(seg);seg=[]}else seg.push([X(i),Y(v),b,v])});if(seg.length)paths.push(seg);
