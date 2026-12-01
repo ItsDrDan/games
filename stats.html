@@ -269,7 +269,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">Top 10 by miss rate for these filters. “was” = the period before.</p><div id="hard"></div></section>
   <section class="panel" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose miss rate changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
  </div>
- <section class="panel" data-tab="overview" aria-labelledby="hTrend"><h2 id="hTrend">First-try % by day <small>all classes · dashed line = 70%</small></h2><div class="chart" id="trend"></div></section>
+ <section class="panel" data-tab="overview" aria-labelledby="hTrend"><h2 id="hTrend">First-try % by day <small><span id="trendScope">all classes</span> · dashed line = 70%</small></h2><div class="chart" id="trend"></div></section>
  <section class="panel" data-tab="questions" aria-labelledby="hTopQ">
   <h2 id="hTopQ">Most-missed questions <small id="topQNote"></small></h2>
   <p class="lead">The questions students miss most, across the games in these filters, with the wrong answer they pick most often.</p>
@@ -290,7 +290,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  <div class="grid2" data-tab="overview">
   <section class="panel"><h2>Games <small id="gamesNote"></small></h2><div class="scroll" id="games"></div></section>
   <section class="panel"><h2>Common slips <small>all games · first wrong answers the games could name</small></h2><div class="scroll" id="slips"></div></section>
-  <section class="panel"><h2>Answers per day <small>all games · red = missed first try</small></h2><div id="daily"></div></section>
+  <section class="panel"><h2>Answers per day <small><span id="dailyScope">all classes</span> · red = missed first try</small></h2><div id="daily"></div></section>
  </div>
  <p class="note" id="note">Loading…</p>
 </div>
@@ -326,9 +326,10 @@ async function load(){
  $('note').textContent='Loading…';ITEMS={};
  $('liveNote').textContent='Loading live data (the stats sheet can take 10–20 seconds)…';
  try{const seq=++loadSeq,pb=2*days<=120?getJSON(STATS_URL+'?days='+(2*days)).catch(()=>null):Promise.resolve(null);   /* the sheet keeps 120 days, so Semester has no period before */
-  SUM=await getJSON(STATS_URL+'?days='+days);SUMP=null;PREV=[];fillFilters();render();loadItems();loadTopQ();
+  SUM=await getJSON(STATS_URL+'?days='+days);SUMP=null;PREV=[];CUBEDATA=null;fillFilters();render();loadItems();loadTopQ();
+  getCube().then(cb=>{if(seq!==loadSeq)return;CUBEDATA=cb||false;renderTrend();renderDaily()});   /* per-day counts by class/game/mode, so the day charts follow the filters */
   pb.then(b=>{if(seq!==loadSeq||!b||b.days<2*days)return;SUMP=b;PREV=prevTopics();render()});
-  $('note').textContent='Counts each question once, by whether the first answer was right. “The period before” = the '+days+' day'+(days>1?'s':'')+' before this range'+(2*days>120?' (not available for Semester: the sheet keeps 120 days)':'')+'. The Overview’s per-day charts cover all classes together; Explore → Over time splits them by class, game or mode. No names or student IDs are collected.';
+  $('note').textContent='Counts each question once, by whether the first answer was right. “The period before” = the '+days+' day'+(days>1?'s':'')+' before this range'+(2*days>120?' (not available for Semester: the sheet keeps 120 days)':'')+'. The per-day charts follow the Class, Game and Mode filters (not topic search); Explore → Over time compares classes, games or modes side by side. No names or student IDs are collected.';
   $('liveNote').textContent='Live · updated '+new Date(SUM.generated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · refreshes every 5 minutes';
  }catch(e){$('note').textContent='Could not load stats right now. Try again in a minute.';$('liveNote').textContent='Could not reach the stats sheet. Try ↻ Refresh in a minute.'}
 }
@@ -419,7 +420,18 @@ function moversHTML(min){if(!SUMP)return '<div class="empty">'+(2*days>120?'The 
  const li=x=>'<li>'+esc(x.topic||'(no topic)')+'<small>'+esc(gname(x.game))+(courseOf(x)!=='—'?' · '+esc(courseOf(x)):'')+' · missed '+Math.round(100*x.was)+'% → <b class="'+(x.d<0?'up':'down')+'">'+Math.round(100*x.now)+'%</b></small></li>';
  return '<div class="movers"><div><h3 class="up">▲ Getting better</h3>'+(m.better.length?'<ul>'+m.better.map(li).join('')+'</ul>':'<div class="empty">None yet.</div>')+'</div><div><h3 class="down">▼ Slipping</h3>'+(m.worse.length?'<ul>'+m.worse.map(li).join('')+'</ul>':'<div class="empty">None.</div>')+'</div></div>'}
 function renderMovers(min){$('moveNote').textContent='at least '+moverData(min).need+' answers in each period';$('movers').innerHTML=moversHTML(min)}
-function trendSVG(){const dl=(SUM.daily||[]).filter(x=>x.answers>0);if(!dl.length)return '<div class="empty">No activity yet.</div>';
+/* the day charts: everyone (summary) when no class/game/mode is picked, otherwise the receiver's per-day cube filtered the same way */
+let CUBEDATA=null;
+function dailyData(){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value;
+ if(!(c||g||m))return {rows:SUM.daily||[],scope:'all classes'};
+ const scope=[c&&courseName(c),g&&gname(g),m&&('mode: '+m)].filter(Boolean).join(' · ');
+ if(CUBEDATA===false)return {rows:SUM.daily||[],scope:'all classes (the days for this filter could not load; try ↻ Refresh)'};
+ if(!CUBEDATA)return {rows:null,scope};
+ const map={};CUBEDATA.forEach(r=>{const x={game:r[1],course:r[2],mode:r[3]};if((c&&courseOf(x)!==c)||(g&&x.game!==g)||(m&&x.mode!==m))return;
+  const o=map[r[0]]||(map[r[0]]={day:r[0],answers:0,wrong:0});o.answers+=+r[4];o.wrong+=+r[5]});
+ return {rows:Object.values(map).sort((a,b)=>a.day<b.day?-1:1),scope}}
+function dayScope(){const d=dailyData();return d.scope+($('fSearch').value.trim()&&d.scope!=='all classes'?' (topic search not applied)':'')}
+function trendSVG(rows){const src=rows||dailyData().rows;if(!src)return '<div class="empty">Loading the days for these filters…</div>';const minA=src===SUM.daily?1:5,dl=src.filter(x=>x.answers>=minA);   /* one class: skip days with under 5 answers so one quiet day doesn't swing the line */if(!dl.length)return '<div class="empty">No activity yet.</div>';
  const W=640,H=170,L=34,T=10,B=22,R=22,n=dl.length,X=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),Y=v=>T+(1-v)*(H-T-B);
  const pts=dl.map((x,i)=>[X(i),Y(1-x.wrong/x.answers)]);
  let g='';[0,.5,1].forEach(v=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#ece6e5"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v*100+'%</text>');
@@ -428,7 +440,7 @@ function trendSVG(){const dl=(SUM.daily||[]).filter(x=>x.answers>0);if(!dl.lengt
  g+='<polyline fill="none" stroke="#8D191B" stroke-width="2" stroke-linejoin="round" points="'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'"/>';
  g+=dl.map((x,i)=>'<g class="dot"><circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="'+(n>60?2.5:4)+'" fill="#8D191B" stroke="#fff" stroke-width="2"/><circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="10" fill="transparent"><title>'+x.day+': '+Math.round(100*(1-x.wrong/x.answers))+'% right first try ('+x.answers+' answers)</title></circle></g>').join('');
  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="First-try percent right by day, all classes">'+g+'</svg>'}
-function renderTrend(){$('trend').innerHTML=trendSVG()}
+function renderTrend(){$('trend').innerHTML=trendSVG();$('trendScope').textContent=dayScope()+(dailyData().rows===SUM.daily?'':' · days with 5+ answers')}
 /* ---------- most-missed questions across games ---------- */
 async function ensureItems(g){const key=g+'|'+days;if(!ITEMS[key])ITEMS[key]=getJSON(STATS_URL+'?items=1&game='+encodeURIComponent(g)+'&days='+days).then(r=>(ITEMS[key]=r.items||[])).catch(e=>{delete ITEMS[key];throw e});return ITEMS[key]}
 function topWrong(g,kind,x){if(kind==='lp'){let bi=-1,bv=0;for(let i=1;i<4;i++)if((x.picks[i]||0)>bv){bv=x.picks[i];bi=i}return bi<0?'':LP_PICKS[bi]+' ('+bv+')'}
@@ -589,7 +601,8 @@ function renderSlips(){
  $('slips').innerHTML=sl.length?'<table><thead><tr><th>Slip</th><th class="n">Times</th></tr></thead><tbody>'+sl.slice(0,12).map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No named slips yet in this time range.</div>';
 }
 function renderDaily(){
- const dl=SUM.daily;if(!dl.length){$('daily').innerHTML='<div class="empty">No activity yet.</div>';return}
+ const dd=dailyData();$('dailyScope').textContent=dayScope();if(!dd.rows){$('daily').innerHTML='<div class="empty">Loading the days for these filters…</div>';return}
+ const dl=dd.rows;if(!dl.length){$('daily').innerHTML='<div class="empty">No answers for these filters in this time range.</div>';return}
  const W=520,H=180,max=Math.max(...dl.map(x=>x.answers),1),bw=Math.max(4,Math.min(36,(W-30)/dl.length-4));
  $('daily').innerHTML='<svg viewBox="0 0 '+W+' '+(H+24)+'" width="100%" role="img" aria-label="Answers per day">'+dl.map((x,i)=>{const X=20+i*((W-30)/dl.length),h=H*x.answers/max,hw=H*x.wrong/max;
   return '<rect x="'+X+'" y="'+(H-h)+'" width="'+bw+'" height="'+(h-hw)+'" rx="3" fill="#8fd8c8"><title>'+x.day+': '+x.answers+' answers, '+x.wrong+' missed</title></rect><rect x="'+X+'" y="'+(H-hw)+'" width="'+bw+'" height="'+hw+'" rx="3" fill="#ff8a80"></rect>'+(dl.length<=10||i%Math.ceil(dl.length/8)===0?'<text x="'+(X+bw/2)+'" y="'+(H+16)+'" text-anchor="middle">'+x.day.slice(5)+'</text>':'');}).join('')+'</svg>';
@@ -651,7 +664,7 @@ const CUBE={};
 async function getCube(){const key=days;if(!(key in CUBE))CUBE[key]=getJSON(STATS_URL+'?cube=1&days='+days).then(r=>Array.isArray(r.cube)?r.cube:null).catch(()=>null);return CUBE[key]}
 function weekOf(d){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return t.toISOString().slice(0,10)}
 async function renderTime(){const box=$('xChart');box.innerHTML='<div class="empty">Loading…</div>';const cube=await getCube();if(XT!=='time'||TAB!=='explore')return;
- if(!cube){box.innerHTML='<div class="empty">Could not load the timeline split by '+DIMS[XD].name.toLowerCase()+' right now. Here is all classes together (try ↻ Refresh in a minute):</div>'+trendSVG();$('xLegend').innerHTML='';return}
+ if(!cube){box.innerHTML='<div class="empty">Could not load the timeline split by '+DIMS[XD].name.toLowerCase()+' right now. Here is all classes together (try ↻ Refresh in a minute):</div>'+trendSVG(SUM.daily||[]);$('xLegend').innerHTML='';return}
  if(XD==='topic'){box.innerHTML='<div class="empty">Over time works for Class, Game and Mode. Pick one of those in “Break down by”, or use Bars for topics.</div>';$('xLegend').innerHTML='';return}
  const D=DIMS[XD],byWeek=days>14,bucket=d=>byWeek?weekOf(d):d;
  const rows=cube.map(r=>({day:r[0],game:r[1],course:r[2],mode:r[3],topic:'',answers:+r[4],wrong:+r[5]})).filter(x=>{const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value;return (!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)});
@@ -696,7 +709,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
    (c?'':'<h2>How each class is doing</h2><div class="gauges">'+gaugeData().map(d=>gaugeHTML(d,false)).join('')+'</div>')+
    '<h2>What to reteach (highest miss rate)</h2>'+(reteach.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Answers</th><th class="n">Missed</th><th class="n">Before</th></tr></thead><tbody>'+reteach.map(x=>{const p=pm[tk(x)];return '<tr><td>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+'</td><td>'+esc(gname(x.game))+'</td><td>'+esc(courseOf(x))+'</td><td class="n">'+x.answers+'</td><td class="n"><b>'+Math.round(100*x.miss)+'%</b></td><td class="n">'+(p&&p.answers>=5?Math.round(100*p.wrong/p.answers)+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>':'<p>No topics with enough answers.</p>')+
    '<h2>Getting better and slipping</h2>'+moversHTML(min)+
-   '<h2>First-try % by day (all classes)</h2><div class="chart">'+trendSVG()+'</div>'+
+   '<h2>First-try % by day ('+esc(dayScope())+')</h2><div class="chart">'+trendSVG()+'</div>'+
    '<h2>Most-missed questions</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+
    '<h2>Games</h2><table><thead><tr><th>Game</th><th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+gl.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>').join('')+'</tbody></table>'+
    (sl.length?'<h2>Common slips (all classes)</h2><table><tbody>'+sl.map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'')+
