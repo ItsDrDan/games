@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Teacher Hub · Dr. Dan's Study Games</title>
+<title>Chemistry Professor Hub · Dr. Dan's Study Games</title>
 <meta name="theme-color" content="#8D191B">
 <link rel="icon" href="assets/logo-32.png">
 <style>
@@ -97,6 +97,7 @@ svg text{fill:var(--muted);font-size:11px}
 /* ---------- Fresno City College theme (palette from the FCC graphic standards, as in the virtual lab hubs) ---------- */
 :root{--maroon:#8D191B;--fred:#A80000;--fgray:#58595B}
 .fccstrip{background:var(--maroon);color:#fff;font-size:13px}
+.fccstrip a{color:#fff;text-decoration:none;font-weight:600}.fccstrip a:hover,.fccstrip a:focus-visible{text-decoration:underline}
 .fccstrip .in{max-width:1100px;margin:0 auto;padding:5px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header{border-bottom:4px solid var(--fred);padding-bottom:10px}
 h1{color:var(--maroon)}
@@ -109,7 +110,7 @@ h1{color:var(--maroon)}
 /* Ram watermark: fixed behind everything; cards are slightly see-through so it shows faintly through them */
 body:after{content:'';position:fixed;z-index:-1;left:50%;top:55%;transform:translate(-50%,-50%);width:min(760px,80vw);aspect-ratio:1573/1370;
  background:url(assets/brand/ram.png) center/contain no-repeat;opacity:.07;pointer-events:none}
-.panel,.kpi,.filters,.gauge{background:rgba(255,255,255,.88)}
+.panel,.kpi,.filters,.gauge{background:rgba(255,255,255,.96)}
 @media(max-width:600px){body:after{width:92vw;opacity:.06}.fccstrip .in span+span{display:none}}
 @media print{.fccstrip,body:after{display:none!important}}
 .tabs{display:flex;gap:4px;margin:10px 0 0;border-bottom:2px solid var(--accent);flex-wrap:wrap}
@@ -165,11 +166,11 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
 </style>
 </head>
 <body>
-<div class="fccstrip"><div class="in"><span>Fresno City College · Chemistry</span><span>Dr. Dan’s Study Games</span></div></div>
+<div class="fccstrip"><div class="in"><span><a href="https://www.fresnocitycollege.edu/">Fresno City College</a> · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry</a></span><span>Dr. Dan’s Study Games</span></div></div>
 <div class="wrap">
  <header>
   <img src="assets/logo-mark.svg" alt="">
-  <div><h1>Teacher Hub</h1><p class="sub">Live, anonymous practice data from Dr. Dan's study games: how each class is doing, what to reteach, and which questions to check.</p></div>
+  <div><h1>Chemistry Professor Hub</h1><p class="sub">Live, anonymous practice data from Dr. Dan's study games: how each class is doing, what to reteach, and which questions to check.</p></div>
   <div class="controls" role="group" aria-label="Time range">
    <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="120">Semester</button>
   </div>
@@ -591,7 +592,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
    '<h2>Most-missed questions</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+
    '<h2>Games</h2><table><thead><tr><th>Game</th><th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+gl.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>').join('')+'</tbody></table>'+
    (sl.length?'<h2>Common slips (all classes)</h2><table><tbody>'+sl.map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'')+
-   '<p class="foot">Dr. Dan’s Study Games · Teacher Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. “Missed” = first answer wrong or answer shown. “Before” = the same length of time just before this range.</p>';
+   '<p class="foot">Dr. Dan’s Study Games · Chemistry Professor Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. “Missed” = first answer wrong or answer shown. “Before” = the same length of time just before this range.</p>';
   document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
   setTimeout(()=>{window.print();setTimeout(()=>{if(!matchMedia('print').matches)done()},1500)},50);
  }finally{b.disabled=false;b.textContent='📄 Report / PDF'}
@@ -618,7 +619,7 @@ $('xSort').onchange=()=>{XS=$('xSort').value;renderExplore()};
 $('xPrev').onchange=()=>{XP=$('xPrev').checked;renderExplore()};
 $('xReset').onclick=resetFilters;
 document.querySelectorAll('[data-xt]').forEach(b=>b.onclick=()=>{XT=b.dataset.xt;document.querySelectorAll('[data-xt]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderExplore()});
-$('xCsv').onclick=()=>csv('teacher-hub-'+XD+'-'+days+'d.csv',[DIMS[XD].name,'Game','Answers','Misses','First-try right %','Period before %'],XROWS.map(x=>[x.label,x.sub||'',x.answers,x.wrong,Math.round(100*(1-x.wrong/x.answers)),x.po&&x.po.answers>=5?Math.round(100*(1-x.po.wrong/x.po.answers)):'']));
+$('xCsv').onclick=()=>csv('professor-hub-'+XD+'-'+days+'d.csv',[DIMS[XD].name,'Game','Answers','Misses','First-try right %','Period before %'],XROWS.map(x=>[x.label,x.sub||'',x.answers,x.wrong,Math.round(100*(1-x.wrong/x.answers)),x.po&&x.po.answers>=5?Math.round(100*(1-x.po.wrong/x.po.answers)):'']));
 if(Q.get('q'))$('fSearch').value=Q.get('q');
 showTab(TAB);
 $('report-btn').onclick=makeReport;
