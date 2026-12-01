@@ -94,6 +94,12 @@ svg text{fill:var(--muted);font-size:11px}
 .chart .dot{cursor:default}
 .wq{font-size:.8rem;color:var(--muted)}
 #report{display:none}
+/* phones: long game names and wide tables must not push the page sideways */
+.filters label{min-width:0;max-width:100%}
+.filters select{max-width:100%}
+.grid2>*,.ex>*{min-width:0}
+#iGame{max-width:100%}
+@media(max-width:600px){.filters label{flex:1 1 140px}.filters select,.filters input{min-width:0;width:100%}}
 .gsplit{font-size:.72rem;color:var(--muted);margin-top:3px;border-top:1px dashed var(--line);padding-top:3px}
 /* logo: same slight spin as the Study Hub's brand logo; links to the Study Hub */
 .hublogo{display:inline-flex;border-radius:50%;flex:none}
@@ -436,7 +442,7 @@ function gaugeData(){const cur={},prev={},split={};
  return ks.map(k=>({c:k,cur:cur[k],prev:prev[k],split:split[k]}))}
 function gaugeHTML(d,btn){const r=rateOf(d.cur),pr=d.prev&&d.prev.answers>=MINPREV?rateOf(d.prev):null,st=statusOf(r),dp=pr==null?'':Math.round(100*(r-pr));
  const tag=btn?'button':'div',sel=btn&&$('fCourse').value===d.c;
- return '<'+tag+' class="gauge"'+(btn?' type="button" data-course="'+esc(d.c)+'" aria-pressed="'+sel+'" aria-label="'+esc(courseName(d.c))+': '+Math.round(r*100)+'% right on the first try, '+st[1].slice(2)+'"':'')+'><h3>'+esc(courseName(d.c))+'</h3>'+gaugeSVG(r)+'<div class="gv">'+Math.round(r*100)+'%</div><div class="st '+st[0]+'">'+st[1]+'</div><div class="gs">'+d.cur.answers.toLocaleString()+' answers'+(dp===''?'':' · <span class="'+(dp>0?'up':dp<0?'down':'')+'">'+(dp>0?'▲':dp<0?'▼':'')+Math.abs(dp)+' pts</span>')+'</div>'+(d.split&&d.split.lec.answers>=10&&d.split.lab.answers>=10?'<div class="gsplit">Lecture '+Math.round(100*rateOf(d.split.lec))+'% · Lab '+Math.round(100*rateOf(d.split.lab))+'%</div>':'')+'</'+tag+'>'}
+ return '<'+tag+' class="gauge"'+(btn?' type="button" data-course="'+esc(d.c)+'" aria-pressed="'+sel+'" title="Show only '+esc(courseName(d.c))+'"':'')+'><h3>'+esc(courseName(d.c))+'</h3>'+gaugeSVG(r)+'<div class="gv">'+Math.round(r*100)+'%</div><div class="st '+st[0]+'">'+st[1]+'</div><div class="gs">'+d.cur.answers.toLocaleString()+' answers'+(dp===''?'':' · <span class="'+(dp>0?'up':dp<0?'down':'')+'">'+(dp>0?'▲':dp<0?'▼':'')+Math.abs(dp)+' pts</span>')+'</div>'+(d.split&&d.split.lec.answers>=10&&d.split.lab.answers>=10?'<div class="gsplit">Lecture '+Math.round(100*rateOf(d.split.lec))+'% · Lab '+Math.round(100*rateOf(d.split.lab))+'%</div>':'')+'</'+tag+'>'}
 function renderGauges(){const ds=gaugeData();
  $('gaugeNote').textContent=$('fGame').value||$('fMode').value||$('fSearch').value.trim()?'for these filters':'all games';
  $('gauges').innerHTML=ds.length?ds.map(d=>gaugeHTML(d,true)).join(''):'<div class="empty">No answers for these filters.</div>';
@@ -476,7 +482,10 @@ function trendSVG(rows){const src=rows||dailyData().rows;if(!src)return '<div cl
  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="First-try percent right by day, all classes">'+g+'</svg>'}
 function renderTrend(){$('trend').innerHTML=trendSVG();$('trendScope').textContent=dayScope()+(dailyData().rows===SUM.daily?'':' · days with 5+ answers')}
 /* ---------- most-missed questions across games ---------- */
-async function ensureItems(g){const key=g+'|'+days;if(!ITEMS[key])ITEMS[key]=getJSON(STATS_URL+'?items=1&game='+encodeURIComponent(g)+'&days='+days).then(r=>(ITEMS[key]=r.items||[])).catch(e=>{delete ITEMS[key];throw e});return ITEMS[key]}
+/* question stats follow the class and instructor filters (receiver v10; older rows without a class count in every class unless their id names one) */
+const IKEY=g=>g+'|'+days+'|'+$('fCourse').value+'|'+INST;
+const IQS=()=>($('fCourse').value?'&course='+encodeURIComponent($('fCourse').value):'')+IQ();
+async function ensureItems(g){const key=IKEY(g);if(!ITEMS[key])ITEMS[key]=getJSON(STATS_URL+'?items=1&game='+encodeURIComponent(g)+'&days='+days+IQS()).then(r=>(ITEMS[key]=r.items||[])).catch(e=>{delete ITEMS[key];throw e});return ITEMS[key]}
 function topWrong(g,kind,x){if(kind==='lp'){let bi=-1,bv=0;for(let i=1;i<4;i++)if((x.picks[i]||0)>bv){bv=x.picks[i];bi=i}return bi<0?'':LP_PICKS[bi]+' ('+bv+')'}
  x=fixKey(x);const k=+x.key;let bi=-1,bv=0;x.picks.forEach((p,i)=>{if(i!==k&&p>bv){bv=p;bi=i}});return bi<0?'':'Choice '+(bi+1)+' ('+bv+' of '+(x.n-x.correct)+' misses)'}
 let topQSeq=0;
@@ -499,7 +508,7 @@ function qLabel(g,id){if(g==='labpractical'){const m=/^([0-9]+[a-z]?)\.(.+)$/.ex
 function barHTML(m){return '<span class="bar" aria-hidden="true"><i style="width:'+Math.round(m*100)+'%;background:'+(m>.5?'var(--bad)':m>.3?'#e8a33d':'var(--good)')+'"></i></span>'}
 /* ---------- Questions to check ---------- */
 async function loadItems(){
- const g=iGame,key=g+'|'+days;if(!g)return;
+ const g=iGame,key=IKEY(g);if(!g)return;
  if(!ITEMS[key]||ITEMS[key].then){$('items').innerHTML='<div class="empty">Loading questions for '+esc(gname(g))+'…</div>';
 }
  try{await ensureItems(g)}catch(e){$('items').innerHTML='<div class="empty">Could not load the question stats. Try again in a minute.</div>';return}
@@ -518,7 +527,7 @@ function flagsOf(x,kind){
  return f;
 }
 function renderItems(){
- const g=iGame,kind=ITEM_GAMES[g],c=$('fCourse').value,min=+$('fMin').value;let list=ITEMS[g+'|'+days];if(!list)return;if(list.then){list.then(()=>renderItems());return}
+ const g=iGame,kind=ITEM_GAMES[g],c=$('fCourse').value,min=+$('fMin').value;let list=ITEMS[IKEY(g)];if(!list){loadItems();return}if(list.then){list.then(()=>renderItems());return}
  const q=$('fSearch').value.trim().toLowerCase();
  let rows=list.filter(x=>x.n>=min&&(!c||!itemCourse(g,x.item)||itemCourse(g,x.item)===c)&&(!q||String(x.item).toLowerCase().includes(q))).map(x=>({...x,miss:1-x.correct/x.n,flags:flagsOf(x,kindOf(kind,x))}));
  const rank=x=>x.flags.some(f=>f[0]==='key')?3:x.flags.some(f=>f[0]==='hard')?2:x.flags.length?1:0;
@@ -574,7 +583,7 @@ const MCAT_FILES=['q-gc','q-bio','q-bc','q-oc','q-cars','q-beh','q-pm','p-bb','p
 function mcatFile(f){return PV[f]||(PV[f]=fetch('https://itsdrdan.github.io/MCAT/data/bank/'+f+'.js').then(r=>r.text()).then(t=>new Function('window','var BANK=window.BANK={q:[],p:[],got:{}};\n'+t+'\n;return BANK;')({})))}
 async function mcatFind(id){const pre=(/^([a-z]+)-/.exec(id)||[])[1]||'',first=MCAT_FILES.filter(f=>f.slice(2)===pre||(pre==='ps'&&f==='q-beh')||(!pre&&f==='q-beh')||(id.startsWith('p'+f.slice(2))&&f[0]==='p'));
  for(const f of [...first,...MCAT_FILES.filter(f=>!first.includes(f))]){const r=findId(await mcatFile(f),id);if(r)return r}return null}
-async function lpData(){return PV.lp||(PV.lp=getJSON('data/qpreview-labpractical.json?v=20261201'))}
+async function lpData(){return PV.lp||(PV.lp=getJSON('data/qpreview-labpractical.json?v=20261201b'))}
 const asArr=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
 /* one shape for every bank: stem, choices, key indexes, why-right, per-choice wrong reasons, hint, passage */
 async function resolveQ(g,id){
@@ -613,7 +622,7 @@ async function showReports(g,id,seq){const box=$('pvReports');if(!box)return;con
 function readable(id){return String(id).replace(/^[a-z0-9]+-[0-9a-f]{6,}$/i,'(question from the Daily 5)').replace(/[._]/g,' · ').replace(/-/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2')}
 function pickList(labels,picks,keys,n,wrongs){const tot=Math.max(1,picks.reduce((a,b)=>a+b,0));
  return '<ol class="pvch">'+labels.map((t,i)=>{const p=picks[i]||0,k=keys.includes(i),w=wrongs&&wrongs[i];
-  return '<li class="'+(k?'k':'')+'"><div class="row"><span class="let">'+'ABCDEFGH'[i]+'</span><div class="txt">'+t+(k?' <b style="color:var(--good)">✓ key</b>':'')+
+  return '<li class="'+(k?'k':'')+'"><div class="row"><span class="let">'+'ABCDEFGH'[i]+'</span><div class="txt">'+t+(k?' <b style="color:#145c3d">✓ key</b>':'')+
    '<div class="pbar"><span style="width:'+Math.round(160*p/tot)+'px"></span>'+p+' picked ('+Math.round(100*p/tot)+'%)</div>'+(!k&&w?'<div class="why">Why not: '+w+'</div>':'')+'</div></div></li>'}).join('')+'</ol>'}
 async function openPreview(key,opener){const r=PVROWS[key];if(!r)return;const {g}=r,x=fixKey(r.x),seq=++pvSeq;pvOpener=opener||null;
  const kind=kindOf(ITEM_GAMES[g],x),ans=x.picks.reduce((a,b)=>a+b,0);
