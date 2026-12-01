@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Game Stats · Dr. Dan's Study Hub</title>
+<title>Teacher Hub · Dr. Dan's Study Games</title>
 <link rel="icon" href="assets/logo-32.png">
 <style>
 :root{--bg:#fbf8ff;--panel:#fff;--ink:#2f2a45;--muted:#655f7d;--line:#e7e1f3;--good:#1f8a5b;--bad:#c9302c;--warn:#b26a00;--accent:#6c5ce7;--r:18px}
@@ -60,30 +60,91 @@ details.q .qt li.k{color:var(--good);font-weight:700}
 svg text{fill:var(--muted);font-size:11px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:600px){.stack table,.stack tbody,.stack tr,.stack td{display:block;width:auto}.stack thead{display:none}.stack tr{padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;text-align:left!important}.stack td[data-l]::before{content:attr(data-l) ': ';color:var(--muted);font-size:.8rem;font-weight:600}.stack td.first{font-weight:600}.stack td.inl{display:inline-block;margin-right:14px}}
-@media print{.controls,.filters,.ptools,.more,details.q summary{display:none}body{background:#fff}.panel,.kpi{box-shadow:none}}
+.kpi em{display:block;font-style:normal;font-size:.8rem;margin-top:2px;color:var(--muted)}
+.up{color:var(--good)!important}.down{color:var(--bad)!important}
+.live{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin:6px 0 0}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block;box-shadow:0 0 0 3px #1f8a5b22}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.gauges{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.gauge{border:1px solid var(--line);border-radius:14px;padding:10px 8px 8px;background:#fff;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.gauge:hover{border-color:var(--accent)}
+.gauge[aria-pressed=true]{border:2px solid var(--accent);background:#f8f5ff}
+.gauge h3{margin:0;font-size:.92rem}
+.gauge svg{width:100%;max-width:130px;display:block;margin:2px auto 0}
+.gauge .gv{font-size:1.5rem;font-weight:800;margin-top:-30px;line-height:1}
+.gauge .gs{font-size:.74rem;color:var(--muted);margin-top:4px}
+.st{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;margin-top:4px}
+.st.good{background:#dff3ea;color:#145c3d}.st.warn{background:#fff0d6;color:#7a4700}.st.bad{background:#fde2e1;color:#8f1d1a}
+.hb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(90px,1fr) auto;gap:4px 10px;align-items:center;font-size:.88rem}
+.hb .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .lbl small{color:var(--muted)}
+.hb .track{height:12px;border-radius:0 6px 6px 0;background:#f1edf8}
+.hb .track i{display:block;height:100%;border-radius:0 4px 4px 0}
+.hb .val{white-space:nowrap;font-size:.8rem;color:var(--muted);text-align:right}
+.hb .val b{color:var(--ink)}
+@media(max-width:600px){.hb{grid-template-columns:1fr auto}.hb .lbl{grid-column:1/-1;white-space:normal}}
+.movers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.movers{grid-template-columns:1fr}}
+.movers h3{font-size:.9rem;margin:0 0 6px}
+.movers ul{list-style:none;margin:0;padding:0}
+.movers li{padding:6px 0;border-bottom:1px solid var(--line);font-size:.86rem}
+.movers li small{color:var(--muted);display:block}
+.chart svg{width:100%;height:auto;display:block}
+.chart .dot{cursor:default}
+.wq{font-size:.8rem;color:var(--muted)}
+#report{display:none}
+@media print{.controls,.filters,.ptools,.more,details.q summary,.live,.noprint{display:none!important}body{background:#fff}.panel,.kpi{box-shadow:none;break-inside:avoid}
+ body.printing .wrap{display:none}body.printing #report{display:block}}
+@page{margin:14mm 12mm}
+#report{font-size:12px;color:#222}
+#report h1{font-size:20px;margin:0}#report h2{font-size:14px;margin:16px 0 6px;border-bottom:2px solid #6c5ce7;padding-bottom:3px;break-after:avoid}
+#report .meta{color:#555;margin:2px 0 10px}
+#report table{font-size:11px}#report th,#report td{padding:4px 5px}
+#report .kpis{grid-template-columns:repeat(4,1fr);gap:8px}#report .kpi{padding:8px}#report .kpi b{font-size:20px}
+#report .gauges{grid-template-columns:repeat(4,1fr)}#report .gauge{padding:6px;break-inside:avoid}
+#report .rq{break-inside:avoid;border:1px solid #ddd;border-radius:8px;padding:6px 8px;margin:6px 0}
+#report .rq ol{margin:4px 0 0;padding-left:20px}#report .rq li.k{color:#145c3d;font-weight:700}
+#report .foot{color:#666;font-size:10px;margin-top:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
  <header>
   <img src="assets/logo-mark.svg" alt="">
-  <div><h1>Game Stats</h1><p class="sub">Anonymous practice data from Dr. Dan's study games: what to reteach, and which questions to check.</p></div>
+  <div><h1>Teacher Hub</h1><p class="sub">Live, anonymous practice data from Dr. Dan's study games: how each class is doing, what to reteach, and which questions to check.</p></div>
   <div class="controls" role="group" aria-label="Time range">
    <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="120">Semester</button>
   </div>
  </header>
+ <div class="live" aria-live="polite"><i aria-hidden="true"></i><span id="liveNote">Loading live data…</span><button class="btn" id="refresh" type="button">↻ Refresh</button><button class="btn primary" id="report-btn" type="button" title="Builds a printable report for the filters you picked. In the print window, choose Save as PDF.">📄 Report / PDF</button></div>
  <div class="filters" role="group" aria-label="Filters">
   <label>Course<select id="fCourse"><option value="">All courses</option></select></label>
   <label>Game<select id="fGame"><option value="">All games</option></select></label>
+  <label>Mode<select id="fMode"><option value="">All modes</option></select></label>
   <label>At least<select id="fMin"><option value="5">5 answers</option><option value="10" selected>10 answers</option><option value="25">25 answers</option><option value="50">50 answers</option></select></label>
   <label>Search topics<input id="fSearch" type="search" placeholder="e.g. Haworth, gas, pH"></label>
  </div>
  <div class="kpis">
-  <div class="kpi"><b id="kAnswers">—</b><span>questions answered</span></div>
-  <div class="kpi"><b id="kRate">—</b><span>right on the first try</span></div>
+  <div class="kpi"><b id="kAnswers">—</b><span>questions answered</span><em id="kAnsD"></em></div>
+  <div class="kpi"><b id="kRate">—</b><span>right on the first try</span><em id="kRateD"></em></div>
   <div class="kpi"><b id="kSessions">—</b><span id="kSessLabel">study sessions</span></div>
   <div class="kpi"><b id="kTop">—</b><span>most-missed topic</span></div>
  </div>
+ <section class="panel" aria-labelledby="hGauges">
+  <h2 id="hGauges">How each class is doing <small id="gaugeNote"></small></h2>
+  <p class="lead">First-try % for each course, with the change from the period before. Tap a class to filter everything below. ✓ On track = 70% or more, ⚠ Watch = 50–69%, ✕ Reteach = under 50%.</p>
+  <div class="gauges" id="gauges"></div>
+ </section>
+ <div class="grid2">
+  <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">Top 10 by miss rate for these filters. “was” = the period before.</p><div id="hard"></div></section>
+  <section class="panel" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose miss rate changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
+ </div>
+ <section class="panel" aria-labelledby="hTrend"><h2 id="hTrend">First-try % by day <small>all classes · dashed line = 70%</small></h2><div class="chart" id="trend"></div></section>
+ <section class="panel" aria-labelledby="hTopQ">
+  <h2 id="hTopQ">Most-missed questions <small id="topQNote"></small></h2>
+  <p class="lead">The questions students miss most, across the games in these filters, with the wrong answer they pick most often.</p>
+  <div class="scroll stack" id="topQ"><div class="empty">Loading…</div></div>
+ </section>
  <section class="panel" aria-labelledby="hTopics">
   <h2 id="hTopics">What to reteach <small id="topicsCount"></small></h2>
   <p class="lead">Each topic, mode and course a game reported. "Missed" means the first answer was wrong (or the answer was shown).</p>
@@ -103,6 +164,7 @@ svg text{fill:var(--muted);font-size:11px}
  </div>
  <p class="note" id="note">Loading…</p>
 </div>
+<div id="report" aria-hidden="true"></div>
 <script src="data/hub.js?v=20261129b"></script>
 <script>
 const STATS_URL='https://script.google.com/macros/s/AKfycbylSKoW9GE6AkN4HiC1uts3Y5Z4oUPHY7OQ88vXrjpcanooloYRTIGW9cS5n0dulp4vQg/exec';
@@ -122,20 +184,36 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
 const gname=g=>NAMES[g]||g;
 const courseOf=x=>!x.course||x.course==='CHEM'?'—':x.course.replace(/^CHEM\s*/,'');
-let FIRST=true,days=30,SUM=null,sortBy='rate',iview='flag',ITEMS={},iGame='',TOPROWS=[],IROWS=[];
+let loadSeq=0,FIRST=true,days=30,SUM=null,SUMP=null,PREV=[],TOPQ=[],sortBy='rate',iview='flag',ITEMS={},iGame='',TOPROWS=[],IROWS=[];
 const Q=new URLSearchParams(location.search);
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 async function load(){
  $('note').textContent='Loading…';ITEMS={};
- try{SUM=await getJSON(STATS_URL+'?days='+days);fillFilters();render();loadItems();
-  $('note').textContent='Updated '+new Date(SUM.generated).toLocaleString()+'. Counts each question once, by whether the first answer was right. No names or student IDs are collected.';
- }catch(e){$('note').textContent='Could not load stats right now. Try again in a minute.'}
+ $('liveNote').textContent='Loading live data (the stats sheet can take 10–20 seconds)…';
+ try{const seq=++loadSeq,pb=2*days<=120?getJSON(STATS_URL+'?days='+(2*days)).catch(()=>null):Promise.resolve(null);   /* the sheet keeps 120 days, so Semester has no period before */
+  SUM=await getJSON(STATS_URL+'?days='+days);SUMP=null;PREV=[];fillFilters();render();loadItems();loadTopQ();
+  pb.then(b=>{if(seq!==loadSeq||!b||b.days<2*days)return;SUMP=b;PREV=prevTopics();render()});
+  $('note').textContent='Counts each question once, by whether the first answer was right. “The period before” = the '+days+' day'+(days>1?'s':'')+' before this range'+(2*days>120?' (not available for Semester: the sheet keeps 120 days)':'')+'. Per-day charts cover all classes (the stats sheet keeps days for all games together). No names or student IDs are collected.';
+  $('liveNote').textContent='Live · updated '+new Date(SUM.generated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · refreshes every 5 minutes';
+ }catch(e){$('note').textContent='Could not load stats right now. Try again in a minute.';$('liveNote').textContent='Could not reach the stats sheet. Try ↻ Refresh in a minute.'}
 }
+const MINPREV=30;   /* answers needed in the period before to show a change */
+const tk=t=>t.game+'|'+t.course+'|'+t.mode+'|'+t.topic;
+/* the period before = (2×range) minus (range), topic by topic */
+function prevTopics(){if(!SUMP)return [];const cur={};SUM.topics.forEach(t=>cur[tk(t)]=t);
+ return SUMP.topics.map(t=>{const c=cur[tk(t)]||{answers:0,wrong:0};return {...t,answers:t.answers-c.answers,wrong:Math.max(0,t.wrong-c.wrong)}}).filter(t=>t.answers>0)}
+function match(x,noCourse){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,q=$('fSearch').value.trim().toLowerCase();
+ return (noCourse||!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&(!q||(x.topic+' '+x.mode+' '+gname(x.game)).toLowerCase().includes(q))}
+function sumOf(rows){return rows.reduce((o,x)=>(o.answers+=x.answers,o.wrong+=x.wrong,o),{answers:0,wrong:0})}
+const rateOf=o=>o&&o.answers?1-o.wrong/o.answers:null;
+function courseName(c){return c==='—'?'Not set':/^\d/.test(c)?'CHEM '+c:c}
 function fillFilters(){
  const cs=[...new Set(SUM.topics.map(courseOf))].sort((a,b)=>(a==='—')-(b==='—')||a.localeCompare(b,undefined,{numeric:true}));
  const fc=$('fCourse'),cv=FIRST?Q.get('course')||'':fc.value;fc.innerHTML='<option value="">All courses</option>'+cs.map(c=>`<option value="${esc(c)}">${c==='—'?'Not set (Final Boss, Retake Prep)':'CHEM '+esc(c).replace(/^CHEM /,'')}</option>`).join('');fc.value=cs.includes(cv)?cv:'';
  [...fc.options].forEach(o=>{if(o.value==='TEAS'||o.value==='MCAT')o.textContent=o.value});
  const gs=SUM.games.map(g=>g.game).sort((a,b)=>gname(a).localeCompare(gname(b)));
+ const ms=[...new Set(SUM.topics.map(x=>x.mode).filter(Boolean))].sort();
+ const fm=$('fMode'),mv=FIRST?Q.get('mode')||'':fm.value;fm.innerHTML='<option value="">All modes</option>'+ms.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');fm.value=ms.includes(mv)?mv:'';
  const fg=$('fGame'),gv=FIRST?Q.get('game')||'':fg.value;fg.innerHTML='<option value="">All games</option>'+gs.map(g=>`<option value="${esc(g)}">${esc(gname(g))}</option>`).join('');fg.value=gs.includes(gv)?gv:'';FIRST=false;
  const ig=$('iGame'),have=Object.keys(ITEM_GAMES).filter(g=>gs.includes(g)||g===gv);
  const pick=iGame&&have.includes(iGame)?iGame:ITEM_GAMES[fg.value]?fg.value:(have.sort((a,b)=>ans(b)-ans(a))[0]||'labpractical');
@@ -143,13 +221,15 @@ function fillFilters(){
 }
 function ans(g){const x=SUM.games.find(y=>y.game===g);return x?x.answers:0}
 function filtered(){
- const c=$('fCourse').value,g=$('fGame').value,q=$('fSearch').value.trim().toLowerCase();
- return SUM.topics.filter(x=>(!c||courseOf(x)===c)&&(!g||x.game===g)&&(!q||(x.topic+' '+x.mode+' '+gname(x.game)).toLowerCase().includes(q)));
+ return SUM.topics.filter(x=>match(x));
 }
 function render(){
  const c=$('fCourse').value,g=$('fGame').value,min=+$('fMin').value,rows=filtered();
  const A=rows.reduce((s,x)=>s+x.answers,0),W=rows.reduce((s,x)=>s+x.wrong,0);
  $('kAnswers').textContent=A.toLocaleString();$('kRate').textContent=pct(A-W,A);
+ const P=sumOf(PREV.filter(x=>match(x)));
+ $('kAnsD').innerHTML=SUMP&&P.answers>=MINPREV?deltaPct(A,P.answers):SUMP?'too few answers the period before to compare':'';
+ $('kRateD').innerHTML=SUMP&&P.answers>=MINPREV&&A?deltaPts(1-W/A,rateOf(P)):'';
  const gm=g?SUM.games.find(x=>x.game===g):null;
  if(!c&&!$('fSearch').value.trim()){$('kSessions').textContent=(gm?gm.sessions:SUM.totals.sessions).toLocaleString();$('kSessLabel').textContent='study sessions'}
  else{$('kSessions').textContent=new Set(rows.map(x=>x.game)).size;$('kSessLabel').textContent='games with answers'}
@@ -170,14 +250,78 @@ function render(){
  $('gamesNote').textContent=c||$('fSearch').value.trim()?'for these filters':'';
  $('games').innerHTML=gl.length?'<table><thead><tr><th>Game</th>'+(c?'':'<th class="n">Sessions</th>')+'<th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+
   gl.map(x=>{const s=SUM.games.find(y=>y.game===x.game);return '<tr><td>'+esc(gname(x.game))+'</td>'+(c?'':'<td class="n">'+(s?s.sessions:'')+'</td>')+'<td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No games played for these filters.</div>';
- renderSlips();renderDaily();
+ renderSlips();renderDaily();renderGauges();renderHard(tops,min);renderMovers(min);renderTrend();
 }
+/* ---------- hub: deltas, gauges, hardest topics, movers, trend ---------- */
+function deltaPts(r,p){if(r==null||p==null)return '';const d=Math.round(100*(r-p));return d===0?'no change from the period before':'<span class="'+(d>0?'up':'down')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+' pts</span> from the period before'}
+function deltaPct(a,p){const d=Math.round(100*(a-p)/p);return (d>=0?'▲ ':'▼ ')+Math.abs(d)+'% from the period before ('+p.toLocaleString()+')'}
+function statusOf(r){return r==null?['','—']:r>=.7?['good','✓ On track']:r>=.5?['warn','⚠ Watch']:['bad','✕ Reteach']}
+const STC={good:'#1f8a5b',warn:'#d98a00',bad:'#c9302c','':'#ccc'};
+function gaugeSVG(r){const R=46,cx=60,cy=58,st=statusOf(r)[0],t=Math.PI*(1-(r||0)),x=(cx+R*Math.cos(t)).toFixed(1),y=(cy-R*Math.sin(t)).toFixed(1);
+ return '<svg viewBox="0 0 120 66" aria-hidden="true"><path d="M14 58A46 46 0 0 1 106 58" fill="none" stroke="#eee8f7" stroke-width="11" stroke-linecap="round"/>'+(r>0?'<path d="M14 58A46 46 0 0 1 '+x+' '+y+'" fill="none" stroke="'+STC[st]+'" stroke-width="11" stroke-linecap="round"/>':'')+'</svg>'}
+function gaugeData(){const cur={},prev={};
+ SUM.topics.filter(x=>match(x,1)).forEach(x=>{const k=courseOf(x),o=cur[k]||(cur[k]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
+ PREV.filter(x=>match(x,1)).forEach(x=>{const k=courseOf(x),o=prev[k]||(prev[k]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
+ const ks=Object.keys(cur).filter(k=>cur[k].answers>=5).sort((a,b)=>(a==='—')-(b==='—')||cur[b].answers-cur[a].answers);
+ return ks.map(k=>({c:k,cur:cur[k],prev:prev[k]}))}
+function gaugeHTML(d,btn){const r=rateOf(d.cur),pr=d.prev&&d.prev.answers>=MINPREV?rateOf(d.prev):null,st=statusOf(r),dp=pr==null?'':Math.round(100*(r-pr));
+ const tag=btn?'button':'div',sel=btn&&$('fCourse').value===d.c;
+ return '<'+tag+' class="gauge"'+(btn?' type="button" data-course="'+esc(d.c)+'" aria-pressed="'+sel+'" aria-label="'+esc(courseName(d.c))+': '+Math.round(r*100)+'% right on the first try, '+st[1].slice(2)+'"':'')+'><h3>'+esc(courseName(d.c))+'</h3>'+gaugeSVG(r)+'<div class="gv">'+Math.round(r*100)+'%</div><div class="st '+st[0]+'">'+st[1]+'</div><div class="gs">'+d.cur.answers.toLocaleString()+' answers'+(dp===''?'':' · <span class="'+(dp>0?'up':dp<0?'down':'')+'">'+(dp>0?'▲':dp<0?'▼':'')+Math.abs(dp)+' pts</span>')+'</div></'+tag+'>'}
+function renderGauges(){const ds=gaugeData();
+ $('gaugeNote').textContent=$('fGame').value||$('fMode').value||$('fSearch').value.trim()?'for these filters':'all games';
+ $('gauges').innerHTML=ds.length?ds.map(d=>gaugeHTML(d,true)).join(''):'<div class="empty">No answers for these filters.</div>';
+ $('gauges').querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{const c=b.dataset.course;$('fCourse').value=$('fCourse').value===c?'':c;onFilter()})}
+function prevMap(){const m={};PREV.forEach(t=>m[tk(t)]=t);return m}
+function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,10);
+ if(!list.length)return '<div class="empty">No topics with at least '+min+' answers for these filters.</div>';
+ return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&p.answers>=5?Math.round(100*p.wrong/p.answers):null,m=Math.round(100*x.miss);
+  return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+x.answers+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
+function renderHard(tops,min){$('hardNote').textContent=tops.length?'miss rate':'';$('hard').innerHTML=hardHTML(tops,min)}
+function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
+ SUM.topics.filter(x=>match(x)).forEach(x=>{const p=pm[tk(x)];if(!p||x.answers<need||p.answers<need)return;out.push({...x,now:x.wrong/x.answers,was:p.wrong/p.answers,d:x.wrong/x.answers-p.wrong/p.answers})});
+ return {better:out.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0,5),worse:out.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0,5),need}}
+function moversHTML(min){if(!SUMP)return '<div class="empty">'+(2*days>120?'The stats sheet keeps 120 days, so Semester has no period before to compare. Pick 30 days or 7 days.':'Loading the period before…')+'</div>';const m=moverData(min);
+ const li=x=>'<li>'+esc(x.topic||'(no topic)')+'<small>'+esc(gname(x.game))+(courseOf(x)!=='—'?' · '+esc(courseOf(x)):'')+' · missed '+Math.round(100*x.was)+'% → <b class="'+(x.d<0?'up':'down')+'">'+Math.round(100*x.now)+'%</b></small></li>';
+ return '<div class="movers"><div><h3 class="up">▲ Getting better</h3>'+(m.better.length?'<ul>'+m.better.map(li).join('')+'</ul>':'<div class="empty">None yet.</div>')+'</div><div><h3 class="down">▼ Slipping</h3>'+(m.worse.length?'<ul>'+m.worse.map(li).join('')+'</ul>':'<div class="empty">None.</div>')+'</div></div>'}
+function renderMovers(min){$('moveNote').textContent='at least '+moverData(min).need+' answers in each period';$('movers').innerHTML=moversHTML(min)}
+function trendSVG(){const dl=(SUM.daily||[]).filter(x=>x.answers>0);if(!dl.length)return '<div class="empty">No activity yet.</div>';
+ const W=640,H=170,L=34,T=10,B=22,R=22,n=dl.length,X=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1)),Y=v=>T+(1-v)*(H-T-B);
+ const pts=dl.map((x,i)=>[X(i),Y(1-x.wrong/x.answers)]);
+ let g='';[0,.5,1].forEach(v=>g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#eee8f7"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v*100+'%</text>');
+ g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(.7)+'" y2="'+Y(.7)+'" stroke="#1f8a5b" stroke-dasharray="4 4" opacity=".7"/>';
+ const step=Math.ceil(n/8);dl.forEach((x,i)=>{if(i%step===0||i===n-1)g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle">'+x.day.slice(5)+'</text>'});
+ g+='<polyline fill="none" stroke="#6c5ce7" stroke-width="2" stroke-linejoin="round" points="'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')+'"/>';
+ g+=dl.map((x,i)=>'<g class="dot"><circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="'+(n>60?2.5:4)+'" fill="#6c5ce7" stroke="#fff" stroke-width="2"/><circle cx="'+pts[i][0].toFixed(1)+'" cy="'+pts[i][1].toFixed(1)+'" r="10" fill="transparent"><title>'+x.day+': '+Math.round(100*(1-x.wrong/x.answers))+'% right first try ('+x.answers+' answers)</title></circle></g>').join('');
+ return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="First-try percent right by day, all classes">'+g+'</svg>'}
+function renderTrend(){$('trend').innerHTML=trendSVG()}
+/* ---------- most-missed questions across games ---------- */
+async function ensureItems(g){const key=g+'|'+days;if(!ITEMS[key])ITEMS[key]=getJSON(STATS_URL+'?items=1&game='+encodeURIComponent(g)+'&days='+days).then(r=>(ITEMS[key]=r.items||[])).catch(e=>{delete ITEMS[key];throw e});return ITEMS[key]}
+function topWrong(g,kind,x){if(kind==='lp'){let bi=-1,bv=0;for(let i=1;i<4;i++)if((x.picks[i]||0)>bv){bv=x.picks[i];bi=i}return bi<0?'':LP_PICKS[bi]+' ('+bv+')'}
+ x=fixKey(x);const k=+x.key;let bi=-1,bv=0;x.picks.forEach((p,i)=>{if(i!==k&&p>bv){bv=p;bi=i}});return bi<0?'':'Choice '+(bi+1)+' ('+bv+' of '+(x.n-x.correct)+' misses)'}
+let topQSeq=0;
+async function loadTopQ(){const seq=++topQSeq,c=$('fCourse').value,min=5;   /* per-question codes are newer than topics, so 5 answers is enough here */
+ const gm={};filtered().forEach(x=>{if(ITEM_GAMES[x.game])gm[x.game]=(gm[x.game]||0)+x.answers});
+ const gs=Object.keys(gm).sort((a,b)=>gm[b]-gm[a]).slice(0,8);
+ if(!gs.length){TOPQ=[];$('topQ').innerHTML='<div class="empty">No games with question codes for these filters.</div>';$('topQNote').textContent='';return}
+ $('topQ').innerHTML='<div class="empty">Loading questions from '+gs.length+' game'+(gs.length>1?'s':'')+'…</div>';
+ const lists=await Promise.all(gs.map(g=>ensureItems(g).catch(()=>[])));if(seq!==topQSeq)return;
+ const rows=[];lists.forEach((l,i)=>{const g=gs[i],kind=ITEM_GAMES[g];l.forEach(x=>{const ic=itemCourse(g,x.item);if(x.n<min||(c&&ic&&ic!==c))return;const k=kindOf(kind,x),ans=k==='mc'?fixKey(x).picks.reduce((a,b)=>a+b,0):x.n;   /* multiple choice: count only questions answered (older Final Boss Boss Battles sent blanks) */
+   if(ans<min)return;rows.push({g,kind:k,x,ans,miss:1-Math.min(x.correct,ans)/ans,wrong:topWrong(g,k,x),ref:bankRef(g,x.item)})})});
+ rows.sort((a,b)=>b.miss-a.miss||b.ans-a.ans);TOPQ=rows.slice(0,15);
+ $('topQNote').textContent=rows.length?'top '+TOPQ.length+' of '+rows.length+' with at least '+min+' answers · from '+gs.map(gname).join(', '):'';
+ $('topQ').innerHTML=TOPQ.length?'<table><thead><tr><th>Question</th><th>Game</th><th class="n">Answers</th><th class="n">Right</th><th>Most-picked wrong answer</th></tr></thead><tbody>'+TOPQ.map(r=>{const x=r.x;
+  return '<tr><td class="first"><b>'+esc(qLabel(r.g,x.item))+'</b>'+(r.ref?`<details class="q" data-c="${r.ref.c}" data-i="${r.ref.i}" data-ver="${esc(x.ver||'')}" data-g="${esc(r.g)}" data-picks="${esc(fixKey(x).picks.join(','))}"><summary>Show question</summary><div class="qt">Loading…</div></details>`:'')+'</td><td data-l="Game">'+esc(gname(r.g))+'</td><td class="n inl" data-l="Answers">'+r.ans+(x.n>r.ans?'<div class="pk">+'+(x.n-r.ans)+' left blank</div>':'')+'</td><td class="n inl" data-l="Right">'+pct(Math.min(x.correct,r.ans),r.ans)+'</td><td data-l="Most-picked wrong"><span class="wq">'+esc(r.wrong||'—')+'</span></td></tr>'}).join('')+'</tbody></table>'
+  :'<div class="empty">No question has '+min+' answers yet for these filters. Most games started sending question codes on 2026-11-28, so this fills in as students play. Try a longer time range or All courses.</div>';
+ $('topQ').querySelectorAll('details.q').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.done)showQuestion(d)}));
+}
+function qLabel(g,id){if(g==='labpractical'){const m=/^([0-9]+[a-z]?)\.(.+)$/.exec(id);if(m)return 'Exp '+m[1]+' · '+m[2].replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase()}return String(id)}
 function barHTML(m){return '<span class="bar" aria-hidden="true"><i style="width:'+Math.round(m*100)+'%;background:'+(m>.5?'var(--bad)':m>.3?'#e8a33d':'var(--good)')+'"></i></span>'}
 /* ---------- Questions to check ---------- */
 async function loadItems(){
  const g=iGame,key=g+'|'+days;if(!g)return;
- if(!ITEMS[key]){$('items').innerHTML='<div class="empty">Loading questions for '+esc(gname(g))+'…</div>';
-  try{ITEMS[key]=(await getJSON(STATS_URL+'?items=1&game='+encodeURIComponent(g)+'&days='+days)).items||[]}catch(e){$('items').innerHTML='<div class="empty">Could not load the question stats. Try again in a minute.</div>';return}}
+ if(!ITEMS[key]||ITEMS[key].then){$('items').innerHTML='<div class="empty">Loading questions for '+esc(gname(g))+'…</div>';
+}
+ try{await ensureItems(g)}catch(e){$('items').innerHTML='<div class="empty">Could not load the question stats. Try again in a minute.</div>';return}
  if(g===iGame)renderItems();
 }
 function itemCourse(g,id){if(ITEM_GAMES[g]==='lp')return '3A';if(g==='teas')return 'TEAS';if(g==='mcat')return 'MCAT';const m=/^(?:final\.)?(?:fb-)?(1A|1B|3A|3B|28A|28B)-\d+$/.exec(id);return m?m[1]:''}
@@ -193,7 +337,7 @@ function flagsOf(x,kind){
  return f;
 }
 function renderItems(){
- const g=iGame,kind=ITEM_GAMES[g],c=$('fCourse').value,min=+$('fMin').value,list=ITEMS[g+'|'+days];if(!list)return;
+ const g=iGame,kind=ITEM_GAMES[g],c=$('fCourse').value,min=+$('fMin').value;let list=ITEMS[g+'|'+days];if(!list)return;if(list.then){list.then(()=>renderItems());return}
  const q=$('fSearch').value.trim().toLowerCase();
  let rows=list.filter(x=>x.n>=min&&(!c||!itemCourse(g,x.item)||itemCourse(g,x.item)===c)&&(!q||String(x.item).toLowerCase().includes(q))).map(x=>({...x,miss:1-x.correct/x.n,flags:flagsOf(x,kindOf(kind,x))}));
  const rank=x=>x.flags.some(f=>f[0]==='key')?3:x.flags.some(f=>f[0]==='hard')?2:x.flags.length?1:0;
@@ -236,7 +380,7 @@ async function showQuestion(d){
  }catch(e){box.textContent='Could not load this question’s text.'}
 }
 /* ---------- slips and daily ---------- */
-const SLIPS={x1000:'Factor of 1000 (exponent / EE key)','mL-L':'mL ↔ L (or mmol ↔ mol)','kJ-J':'kJ ↔ J',sign:'Sign flipped','273':'°C used as K (±273)',inverted:'Inverted ratio (1 ÷ answer)',power10:'Off by a power of ten',ratio:'Coefficient / mole ratio skipped',close:'Rounding drift (within 5%)',sigfigs:'Right value, wrong sig figs','log-ln':'log vs ln mixed up','g-kg':'g ↔ kg or mg ↔ g',multiple:'Balanced, but not smallest whole numbers',unbalanced:'Equation not balanced',products:'Wrong products or formulas',states:'States of matter wrong',type:'Reaction type misclassified',format:'Equation typed in the wrong format',choice:'Wrong multiple-choice pick',formula:'Wrong chemical formula',identity:'Wrong identity (molar-mass match)',trap:'A game-specific common mistake','aldo-keto':'Sugars: aldose vs ketose mixed up','carbon-count':'Sugars: carbons miscounted (tri/tetr/pent/hex)','dl-carbon':'Sugars: D/L read from the wrong carbon','dl-flip':'Sugars: right sugar, wrong D/L','epimer-mixup':'Sugars: glucose/galactose/mannose mixed up','alpha-beta':'Sugars: α/β anomer flipped','ring-size':'Sugars: pyranose vs furanose','haworth-flip':'Sugars: Fischer right ≠ Haworth down','chiral-ends':'Sugars: end carbons counted as chiral','chiral-miss':'Sugars: chiral carbons missed','epimer-enantiomer':'Sugars: epimer vs enantiomer','isomer-type':'Sugars: isomer type misjudged','link-anomer':'Sugars: linkage α/β read from the wrong ring','link-carbons':'Sugars: linkage carbon numbers wrong','sugar-id':'Sugars: disaccharide misidentified','reducing':'Sugars: reducing sugar (sucrose) confusion','disacc-units':'Sugars: disaccharide building blocks mixed up','ox-red':'Sugars: oxidation vs reduction mixed up','which-end':'Sugars: wrong carbon oxidized (C1 / both / C6)','polysacch':'Sugars: polysaccharides mixed up','condense-anomer':'Sugars: condensation changed α/β','free-oh':'Sugars: free anomeric –OH moved in condensation','acetal-hemi':'Sugars: acetal vs hemiacetal','anomeric-id':'Sugars: anomeric carbon not found','glyco-o':'Sugars: glycosidic O vs ring O',other:'Wrong, no pattern recognized',revealed:'Answer shown without trying'};
+const SLIPS={x1000:'Factor of 1000 (exponent / EE key)','mL-L':'mL ↔ L (or mmol ↔ mol)','kJ-J':'kJ ↔ J',sign:'Sign flipped','273':'°C used as K (±273)',inverted:'Inverted ratio (1 ÷ answer)',power10:'Off by a power of ten',ratio:'Coefficient / mole ratio skipped',close:'Rounding drift (within 5%)',sigfigs:'Right value, wrong sig figs','log-ln':'log vs ln mixed up','g-kg':'g ↔ kg or mg ↔ g',multiple:'Balanced, but not smallest whole numbers',unbalanced:'Equation not balanced',products:'Wrong products or formulas',states:'States of matter wrong',type:'Reaction type misclassified',format:'Equation typed in the wrong format',choice:'Wrong multiple-choice pick',formula:'Wrong chemical formula',identity:'Wrong identity (molar-mass match)',trap:'A game-specific common mistake','aldo-keto':'Sugars: aldose vs ketose mixed up','carbon-count':'Sugars: carbons miscounted (tri/tetr/pent/hex)','dl-carbon':'Sugars: D/L read from the wrong carbon','dl-flip':'Sugars: right sugar, wrong D/L','epimer-mixup':'Sugars: glucose/galactose/mannose mixed up','alpha-beta':'Sugars: α/β anomer flipped','ring-size':'Sugars: pyranose vs furanose','haworth-flip':'Sugars: Fischer right ≠ Haworth down','chiral-ends':'Sugars: end carbons counted as chiral','chiral-miss':'Sugars: chiral carbons missed','epimer-enantiomer':'Sugars: epimer vs enantiomer','isomer-type':'Sugars: isomer type misjudged','link-anomer':'Sugars: linkage α/β read from the wrong ring','link-carbons':'Sugars: linkage carbon numbers wrong','sugar-id':'Sugars: disaccharide misidentified','reducing':'Sugars: reducing sugar (sucrose) confusion','disacc-units':'Sugars: disaccharide building blocks mixed up','ox-red':'Sugars: oxidation vs reduction mixed up','which-end':'Sugars: wrong carbon oxidized (C1 / both / C6)','polysacch':'Sugars: polysaccharides mixed up','condense-anomer':'Sugars: condensation changed α/β','free-oh':'Sugars: free anomeric –OH moved in condensation','acetal-hemi':'Sugars: acetal vs hemiacetal','anomeric-id':'Sugars: anomeric carbon not found','glyco-o':'Sugars: glycosidic O vs ring O',other:'Wrong, no pattern recognized','precision-or-units':'Right value, wrong sig figs or units',order:'Steps or items out of order','order-start':'Wrong first step','diagram-read':'Misread the diagram',location:'Wrong location (cell or molecule part)','charge-magnitude':'Charge size wrong','gave-up':'Gave up',revealed:'Answer shown without trying'};
 
 function renderSlips(){
  const sl=(SUM.slips||[]).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip));
@@ -248,20 +392,53 @@ function renderDaily(){
  $('daily').innerHTML='<svg viewBox="0 0 '+W+' '+(H+24)+'" width="100%" role="img" aria-label="Answers per day">'+dl.map((x,i)=>{const X=20+i*((W-30)/dl.length),h=H*x.answers/max,hw=H*x.wrong/max;
   return '<rect x="'+X+'" y="'+(H-h)+'" width="'+bw+'" height="'+(h-hw)+'" rx="3" fill="#8fd8c8"><title>'+x.day+': '+x.answers+' answers, '+x.wrong+' missed</title></rect><rect x="'+X+'" y="'+(H-hw)+'" width="'+bw+'" height="'+hw+'" rx="3" fill="#ff8a80"></rect>'+(dl.length<=10||i%Math.ceil(dl.length/8)===0?'<text x="'+(X+bw/2)+'" y="'+(H+16)+'" text-anchor="middle">'+x.day.slice(5)+'</text>':'');}).join('')+'</svg>';
 }
+/* ---------- printable report (Save as PDF) ---------- */
+async function questionHTML(r){if(!r.ref)return '';try{const c=r.ref.c;BANKS[c]=BANKS[c]||getJSON(BANK_URL+c+'.json');const q=(await BANKS[c])[r.ref.i];if(!q)return '';
+ const picks=fixKey(r.x).picks;return '<div>'+q.q+'</div><ol>'+q.c.map((o,j)=>'<li'+(j===0?' class="k"':'')+'>'+(String(o).startsWith('§')?'<i>(a drawing)</i>':o)+' <small>('+(picks[j]||0)+' picked'+(j===0?', key':'')+')</small></li>').join('')+'</ol>'}catch(e){return ''}}
+async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=true;b.textContent='Building report…';
+ try{
+  await loadTopQ();
+  const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,q=$('fSearch').value.trim(),min=+$('fMin').value,rows=filtered();
+  const A=sumOf(rows),P=sumOf(PREV.filter(x=>match(x))),r=rateOf(A),st=statusOf(r);
+  const tops=rows.filter(x=>x.answers>=min).map(x=>({...x,miss:x.wrong/x.answers}));
+  const range={1:'Today',7:'Last 7 days',30:'Last 30 days',120:'This semester (120 days)'}[days]||('Last '+days+' days');
+  const title=(c?courseName(c):'All classes')+(g?' · '+gname(g):'');
+  const filt=[m&&'Mode: '+m,q&&'Topics matching “'+q+'”','Topics with at least '+min+' answers'].filter(Boolean).join(' · ');
+  const qs=await Promise.all(TOPQ.slice(0,10).map(questionHTML));
+  const gl=Object.values(rows.reduce((o,x)=>{const a=o[x.game]||(o[x.game]={game:x.game,answers:0,wrong:0});a.answers+=x.answers;a.wrong+=x.wrong;return o},{})).sort((a,b)=>b.answers-a.answers).slice(0,12);
+  const sl=(SUM.slips||[]).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip)).slice(0,8);
+  const pm=prevMap(),reteach=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,12);
+  $('report').innerHTML='<h1>Class report · '+esc(title)+'</h1><p class="meta">'+range+' · made '+new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(filt?' · '+esc(filt):'')+'</p>'+
+   '<div class="kpis"><div class="kpi"><b>'+A.answers.toLocaleString()+'</b><span>questions answered</span><em>'+(P.answers>=MINPREV?deltaPct(A.answers,P.answers):'')+'</em></div><div class="kpi"><b>'+pct(A.answers-A.wrong,A.answers)+'</b><span>right on the first try</span><em>'+(P.answers>=MINPREV?deltaPts(r,rateOf(P)):'')+'</em></div><div class="kpi"><b>'+st[1]+'</b><span>overall status</span></div><div class="kpi"><b>'+gl.length+'</b><span>games used</span></div></div>'+
+   (c?'':'<h2>How each class is doing</h2><div class="gauges">'+gaugeData().map(d=>gaugeHTML(d,false)).join('')+'</div>')+
+   '<h2>What to reteach (highest miss rate)</h2>'+(reteach.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Answers</th><th class="n">Missed</th><th class="n">Before</th></tr></thead><tbody>'+reteach.map(x=>{const p=pm[tk(x)];return '<tr><td>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+'</td><td>'+esc(gname(x.game))+'</td><td>'+esc(courseOf(x))+'</td><td class="n">'+x.answers+'</td><td class="n"><b>'+Math.round(100*x.miss)+'%</b></td><td class="n">'+(p&&p.answers>=5?Math.round(100*p.wrong/p.answers)+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>':'<p>No topics with enough answers.</p>')+
+   '<h2>Getting better and slipping</h2>'+moversHTML(min)+
+   '<h2>First-try % by day (all classes)</h2><div class="chart">'+trendSVG()+'</div>'+
+   '<h2>Most-missed questions</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+
+   '<h2>Games</h2><table><thead><tr><th>Game</th><th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+gl.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>').join('')+'</tbody></table>'+
+   (sl.length?'<h2>Common slips (all classes)</h2><table><tbody>'+sl.map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'')+
+   '<p class="foot">Dr. Dan’s Study Games · Teacher Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. “Missed” = first answer wrong or answer shown. “Before” = the same length of time just before this range.</p>';
+  document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+  setTimeout(()=>{window.print();setTimeout(()=>{if(!matchMedia('print').matches)done()},1500)},50);
+ }finally{b.disabled=false;b.textContent='📄 Report / PDF'}
+}
 /* ---------- CSV ---------- */
 function csv(name,head,rows){const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const blob=new Blob([[head,...rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode','Game','Course','Answers','Missed','Miss rate %'],TOPROWS.map(x=>[x.topic,x.mode,gname(x.game),courseOf(x),x.answers,x.wrong,Math.round(100*x.miss)]));
 $('csvItems').onclick=()=>csv('game-stats-questions-'+iGame+'-'+days+'d.csv',['Question','Game','Answers','Right %','Key','Picks (bank order)','Flags'],IROWS.map(x=>[x.item,gname(iGame),x.n,Math.round(100*x.correct/x.n),kindOf(ITEM_GAMES[iGame],x)==='lp'?'':x.key,x.picks.join(' / '),x.flags.map(f=>f[1]).join('; ')]));
 /* ---------- events ---------- */
-function syncURL(){const p=new URLSearchParams();if($('fCourse').value)p.set('course',$('fCourse').value);if($('fGame').value)p.set('game',$('fGame').value);try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
-function onFilter(){if(!SUM)return;$('topics').dataset.all='';$('items').dataset.all='';syncURL();render();const g=$('fGame').value;if(ITEM_GAMES[g]&&g!==iGame){iGame=g;$('iGame').value=g;loadItems()}else renderItems()}
-['fCourse','fGame','fMin'].forEach(id=>$(id).addEventListener('change',onFilter));
+function syncURL(){const p=new URLSearchParams();if($('fCourse').value)p.set('course',$('fCourse').value);if($('fGame').value)p.set('game',$('fGame').value);if($('fMode').value)p.set('mode',$('fMode').value);if(days!==30)p.set('days',days);try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
+function onFilter(){if(!SUM)return;$('topics').dataset.all='';$('items').dataset.all='';syncURL();render();loadTopQ();const g=$('fGame').value;if(ITEM_GAMES[g]&&g!==iGame){iGame=g;$('iGame').value=g;loadItems()}else renderItems()}
+['fCourse','fGame','fMode','fMin'].forEach(id=>$(id).addEventListener('change',onFilter));
 let st=0;$('fSearch').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(onFilter,200)});
 $('iGame').addEventListener('change',()=>{iGame=$('iGame').value;$('items').dataset.all='';loadItems()});
 document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;document.querySelectorAll('[data-sort]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
 document.querySelectorAll('[data-iview]').forEach(b=>b.onclick=()=>{iview=b.dataset.iview;document.querySelectorAll('[data-iview]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderItems()});
-document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{days=+b.dataset.days;document.querySelectorAll('[data-days]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));load()});
+document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{days=+b.dataset.days;document.querySelectorAll('[data-days]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));syncURL();load()});
+$('refresh').onclick=()=>{ITEMS={};load()};
+$('report-btn').onclick=makeReport;
+{const d=+Q.get('days');if([1,7,30,120].includes(d)){days=d;document.querySelectorAll('[data-days]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.days===d)))}}
 load();setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('details.q[open]'))load()},300000);
 </script>
 </body>

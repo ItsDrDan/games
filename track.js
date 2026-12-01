@@ -67,7 +67,7 @@
     if (ev && ev.game) keep(ev);
     if (off || !ev || !ev.game) return;
     try {
-      queue.push({game: ev.game, course: ev.course || '', mode: ev.mode || '', topic: ev.topic || '',
+      queue.push({game: ev.game, course: String(ev.course || '').replace(/^CHEM\s+/i, ''),   /* 'CHEM 3A' -> '3A', like the other games, so the receiver keeps the course */ mode: ev.mode || '', topic: ev.topic || '',
         correct: ev.correct, tries: ev.tries || '', slip: ev.slip || '', session: sid, source: source,
         item: String(ev.item == null ? '' : ev.item).slice(0, 40),
         pick: (ev.pick === 0 || ev.pick > 0) ? Number(ev.pick) : '',
