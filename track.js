@@ -7,6 +7,7 @@
    for example when most students pick the same wrong answer. Practice exams may also send ex (a random code
    made for that one practice exam, so its answers can be analyzed together: which questions separate strong
    from weak performance, and how consistent the exam is) and sec (seconds spent on the question).
+   Also sends inst, a short instructor code from a class link (?class=drdan), so each professor can filter to their own classes.
    Sends no names, emails, student IDs, or typed answers, only which question or topic was practiced
    and which choice was picked, so Dr. Dan can see which topics and questions students find hardest.
    Honors "Do Not Track" / Global Privacy Control, and is off when a game is opened locally. */
@@ -30,6 +31,16 @@
     else if (/itsdrdan\.github\.io\/games/i.test(ref)) source = 'hub';
     else if (window.top !== window.self) source = 'embed';
   } catch (e) { source = 'embed'; }
+
+  /* Instructor tag (so a professor can see only their own students in the Chemistry Professor Hub): a short code from the
+     link (?class=drdan, as the Study Hub's class links add), remembered on this device; 'off' clears it. Not a name or ID. */
+  var inst = '';
+  try {
+    var cq = (new URLSearchParams(location.search).get('class') || '').toLowerCase();
+    if (cq === 'off') { localStorage.removeItem('ddInst'); }
+    else if (/^[a-z0-9_-]{2,12}$/.test(cq)) { localStorage.setItem('ddInst', cq); }
+    inst = localStorage.getItem('ddInst') || (localStorage.getItem('hub-class') === 'drdan' ? 'drdan' : '');
+  } catch (e) { inst = ''; }
 
   var queue = [], timer = null;
   function flush() {
@@ -74,7 +85,7 @@
         key: (ev.key === 0 || ev.key > 0) ? Number(ev.key) : '',
         ver: String(ev.ver == null ? '' : ev.ver).slice(0, 12),
         ex: String(ev.ex == null ? '' : ev.ex).replace(/[^a-z0-9]/gi, '').slice(0, 12),
-        sec: (ev.sec >= 0 && ev.sec <= 3600) ? Math.round(Number(ev.sec)) : ''});
+        sec: (ev.sec >= 0 && ev.sec <= 3600) ? Math.round(Number(ev.sec)) : '', inst: inst});
       clearTimeout(timer);
       timer = setTimeout(flush, queue.length >= 10 ? 0 : 5000);
     } catch (e) {}

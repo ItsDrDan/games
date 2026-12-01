@@ -94,6 +94,7 @@ svg text{fill:var(--muted);font-size:11px}
 .chart .dot{cursor:default}
 .wq{font-size:.8rem;color:var(--muted)}
 #report{display:none}
+.gsplit{font-size:.72rem;color:var(--muted);margin-top:3px;border-top:1px dashed var(--line);padding-top:3px}
 /* logo: same slight spin as the Study Hub's brand logo; links to the Study Hub */
 .hublogo{display:inline-flex;border-radius:50%;flex:none}
 .hublogo img{display:block;transition:transform .6s}
@@ -219,6 +220,8 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <label>Course<select id="fCourse"><option value="">All courses</option></select></label>
   <label>Game<select id="fGame"><option value="">All games</option></select></label>
   <label>Mode<select id="fMode"><option value="">All modes</option></select></label>
+  <label>Practice<select id="fType"><option value="">All practice</option><option value="lecture">Lecture games only</option><option value="lab">Lab practice only</option></select></label>
+  <label id="instWrap" hidden>Instructor<select id="fInst"><option value="">All instructors</option></select></label>
   <label>At least<select id="fMin"><option value="5">5 answers</option><option value="10" selected>10 answers</option><option value="25">25 answers</option><option value="50">50 answers</option></select></label>
   <label>Search topics<input id="fSearch" type="search" placeholder="e.g. Haworth, gas, pH"></label>
  </div>
@@ -294,7 +297,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  </section>
  <div class="grid2" data-tab="overview">
   <section class="panel"><h2>Games <small id="gamesNote"></small></h2><div class="scroll" id="games"></div></section>
-  <section class="panel"><h2>Common slips <small>all games · first wrong answers the games could name</small></h2><div class="scroll" id="slips"></div></section>
+  <section class="panel"><h2>Common slips <small id="slipScope">all classes · first wrong answers the games could name</small></h2><div class="scroll" id="slips"></div></section>
   <section class="panel"><h2>Answers per day <small><span id="dailyScope">all classes</span> · red = missed first try</small></h2><div id="daily"></div></section>
  </div>
  <p class="note" id="note">Loading…</p>
@@ -329,15 +332,24 @@ const Q=new URLSearchParams(location.search);
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 /* Saved copy: the last summary and per-day data for each time range stay in this browser, so the page draws at once
    and then updates when the stats sheet answers (it takes 10-30 seconds). Anonymous counts only. */
-const LSK=k=>'ddProfHub.v1.'+k+'.'+days;
+const LSK=k=>'ddProfHub.v1.'+k+'.'+days+(INST?'.'+INST:'');
+/* instructor tag (games send ?class=<code> from a professor's class link); '' = everyone */
+const INST_NAMES={drdan:'Dr. Dan'};
+const instName=i=>INST_NAMES[i]||i;
+let INST=(()=>{const v=(new URLSearchParams(location.search).get('inst')||'').toLowerCase();return /^[a-z0-9_-]{2,12}$/.test(v)?v:''})();
+const IQ=()=>INST?'&inst='+encodeURIComponent(INST):'';
+function fillInst(){const list=(SUM&&SUM.insts||[]).filter(x=>x.inst);if(!list.length&&!INST){$('instWrap').hidden=true;return}
+ $('instWrap').hidden=false;const have=list.map(x=>x.inst);if(INST&&!have.includes(INST))have.push(INST);
+ $('fInst').innerHTML='<option value="">All instructors</option>'+have.map(i=>'<option value="'+esc(i)+'">'+esc(instName(i))+'</option>').join('');$('fInst').value=INST}
+function setInst(v){INST=v;ITEMS={};for(const k in CUBE)delete CUBE[k];syncURL();load()}
 function lsGet(k){try{const v=JSON.parse(localStorage.getItem(LSK(k))||'null');return v&&v.d?v:null}catch(e){return null}}
 function lsSet(k,d){try{localStorage.setItem(LSK(k),JSON.stringify({t:Date.now(),d}))}catch(e){}}
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function noteText(){return 'Counts each question once, by whether the first answer was right. “The period before” = the '+days+' day'+(days>1?'s':'')+' before this range'+(2*days>120?' (not available for Semester: the sheet keeps 120 days)':'')+'. The per-day charts follow the Class, Game and Mode filters (not topic search); Explore → Over time compares classes, games or modes side by side. No names or student IDs are collected.'}
 async function load(){
- const seq=++loadSeq;ITEMS={};delete CUBE[days];
+ const seq=++loadSeq;ITEMS={};delete CUBE[days+'|'+INST];
  /* all three requests start together (the per-day data used to wait for the summary) */
- const sumP=getJSON(STATS_URL+'?days='+days),cubeP=getCube(),pb=2*days<=120?getJSON(STATS_URL+'?days='+(2*days)).catch(()=>null):Promise.resolve(null);   /* the sheet keeps 120 days, so Semester has no period before */
+ const sumP=getJSON(STATS_URL+'?days='+days+IQ()),cubeP=getCube(),pb=2*days<=120?getJSON(STATS_URL+'?days='+(2*days)+IQ()).catch(()=>null):Promise.resolve(null);   /* the sheet keeps 120 days, so Semester has no period before */
  const sv=lsGet('sum'),cv=lsGet('cube');
  if(sv){SUM=sv.d;SUMP=null;PREV=[];CUBEDATA=cv?cv.d:null;fillFilters();render();loadItems();loadTopQ();$('note').textContent=noteText();
   $('liveNote').textContent='Showing saved data from '+hm(sv.t)+' · getting the latest (up to 30 seconds)…'}
@@ -356,12 +368,15 @@ const tk=t=>t.game+'|'+t.course+'|'+t.mode+'|'+t.topic;
 /* the period before = (2×range) minus (range), topic by topic */
 function prevTopics(){if(!SUMP)return [];const cur={};SUM.topics.forEach(t=>cur[tk(t)]=t);
  return SUMP.topics.map(t=>{const c=cur[tk(t)]||{answers:0,wrong:0};return {...t,answers:t.answers-c.answers,wrong:Math.max(0,t.wrong-c.wrong)}}).filter(t=>t.answers>0)}
-function match(x,noCourse){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,q=$('fSearch').value.trim().toLowerCase();
- return (noCourse||!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&(!q||(x.topic+' '+x.mode+' '+gname(x.game)).toLowerCase().includes(q))}
+/* Lab practice (Lab Practical Prep, CHEM 3B Virtual Labs) counts any wrong number as a miss, so it can hide how lecture games are going */
+const LAB_GAMES={labpractical:1,chem3blabs:1};
+const typeOk=(g,t)=>!t||(t==='lab'?!!LAB_GAMES[g]:!LAB_GAMES[g]);
+function match(x,noCourse){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value,q=$('fSearch').value.trim().toLowerCase();
+ return (noCourse||!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&typeOk(x.game,t)&&(!q||(x.topic+' '+x.mode+' '+gname(x.game)).toLowerCase().includes(q))}
 function sumOf(rows){return rows.reduce((o,x)=>(o.answers+=x.answers,o.wrong+=x.wrong,o),{answers:0,wrong:0})}
 const rateOf=o=>o&&o.answers?1-o.wrong/o.answers:null;
 function courseName(c){return c==='—'?'Not set':/^\d/.test(c)?'CHEM '+c:c}
-function fillFilters(){
+function fillFilters(){fillInst();
  const cs=[...new Set(SUM.topics.map(courseOf))].sort((a,b)=>(a==='—')-(b==='—')||a.localeCompare(b,undefined,{numeric:true}));
  const fc=$('fCourse'),cv=FIRST?Q.get('course')||'':fc.value;fc.innerHTML='<option value="">All courses</option>'+cs.map(c=>`<option value="${esc(c)}">${c==='—'?'Not set (Final Boss, Retake Prep)':'CHEM '+esc(c).replace(/^CHEM /,'')}</option>`).join('');fc.value=cs.includes(cv)?cv:'';
  [...fc.options].forEach(o=>{if(o.value==='TEAS'||o.value==='MCAT')o.textContent=o.value});
@@ -413,14 +428,15 @@ function statusOf(r){return r==null?['','—']:r>=.7?['good','✓ On track']:r>=
 const STC={good:'#1f8a5b',warn:'#d98a00',bad:'#c9302c','':'#ccc'};
 function gaugeSVG(r){const R=46,cx=60,cy=58,st=statusOf(r)[0],t=Math.PI*(1-(r||0)),x=(cx+R*Math.cos(t)).toFixed(1),y=(cy-R*Math.sin(t)).toFixed(1);
  return '<svg viewBox="0 0 120 66" aria-hidden="true"><path d="M14 58A46 46 0 0 1 106 58" fill="none" stroke="#ece6e5" stroke-width="11" stroke-linecap="round"/>'+(r>0?'<path d="M14 58A46 46 0 0 1 '+x+' '+y+'" fill="none" stroke="'+STC[st]+'" stroke-width="11" stroke-linecap="round"/>':'')+'</svg>'}
-function gaugeData(){const cur={},prev={};
+function gaugeData(){const cur={},prev={},split={};
+ if(!$('fType').value)SUM.topics.filter(x=>match(x,1)).forEach(x=>{const k=courseOf(x),o=split[k]||(split[k]={lec:{answers:0,wrong:0},lab:{answers:0,wrong:0}}),b=LAB_GAMES[x.game]?o.lab:o.lec;b.answers+=x.answers;b.wrong+=x.wrong});
  SUM.topics.filter(x=>match(x,1)).forEach(x=>{const k=courseOf(x),o=cur[k]||(cur[k]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
  PREV.filter(x=>match(x,1)).forEach(x=>{const k=courseOf(x),o=prev[k]||(prev[k]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
  const ks=Object.keys(cur).filter(k=>cur[k].answers>=5).sort((a,b)=>(a==='—')-(b==='—')||cur[b].answers-cur[a].answers);
- return ks.map(k=>({c:k,cur:cur[k],prev:prev[k]}))}
+ return ks.map(k=>({c:k,cur:cur[k],prev:prev[k],split:split[k]}))}
 function gaugeHTML(d,btn){const r=rateOf(d.cur),pr=d.prev&&d.prev.answers>=MINPREV?rateOf(d.prev):null,st=statusOf(r),dp=pr==null?'':Math.round(100*(r-pr));
  const tag=btn?'button':'div',sel=btn&&$('fCourse').value===d.c;
- return '<'+tag+' class="gauge"'+(btn?' type="button" data-course="'+esc(d.c)+'" aria-pressed="'+sel+'" aria-label="'+esc(courseName(d.c))+': '+Math.round(r*100)+'% right on the first try, '+st[1].slice(2)+'"':'')+'><h3>'+esc(courseName(d.c))+'</h3>'+gaugeSVG(r)+'<div class="gv">'+Math.round(r*100)+'%</div><div class="st '+st[0]+'">'+st[1]+'</div><div class="gs">'+d.cur.answers.toLocaleString()+' answers'+(dp===''?'':' · <span class="'+(dp>0?'up':dp<0?'down':'')+'">'+(dp>0?'▲':dp<0?'▼':'')+Math.abs(dp)+' pts</span>')+'</div></'+tag+'>'}
+ return '<'+tag+' class="gauge"'+(btn?' type="button" data-course="'+esc(d.c)+'" aria-pressed="'+sel+'" aria-label="'+esc(courseName(d.c))+': '+Math.round(r*100)+'% right on the first try, '+st[1].slice(2)+'"':'')+'><h3>'+esc(courseName(d.c))+'</h3>'+gaugeSVG(r)+'<div class="gv">'+Math.round(r*100)+'%</div><div class="st '+st[0]+'">'+st[1]+'</div><div class="gs">'+d.cur.answers.toLocaleString()+' answers'+(dp===''?'':' · <span class="'+(dp>0?'up':dp<0?'down':'')+'">'+(dp>0?'▲':dp<0?'▼':'')+Math.abs(dp)+' pts</span>')+'</div>'+(d.split&&d.split.lec.answers>=10&&d.split.lab.answers>=10?'<div class="gsplit">Lecture '+Math.round(100*rateOf(d.split.lec))+'% · Lab '+Math.round(100*rateOf(d.split.lab))+'%</div>':'')+'</'+tag+'>'}
 function renderGauges(){const ds=gaugeData();
  $('gaugeNote').textContent=$('fGame').value||$('fMode').value||$('fSearch').value.trim()?'for these filters':'all games';
  $('gauges').innerHTML=ds.length?ds.map(d=>gaugeHTML(d,true)).join(''):'<div class="empty">No answers for these filters.</div>';
@@ -440,12 +456,12 @@ function moversHTML(min){if(!SUMP)return '<div class="empty">'+(2*days>120?'The 
 function renderMovers(min){$('moveNote').textContent='at least '+moverData(min).need+' answers in each period';$('movers').innerHTML=moversHTML(min)}
 /* the day charts: everyone (summary) when no class/game/mode is picked, otherwise the receiver's per-day cube filtered the same way */
 let CUBEDATA=null;
-function dailyData(){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value;
- if(!(c||g||m))return {rows:SUM.daily||[],scope:'all classes'};
- const scope=[c&&courseName(c),g&&gname(g),m&&('mode: '+m)].filter(Boolean).join(' · ');
+function dailyData(){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value;
+ if(!(c||g||m||t))return {rows:SUM.daily||[],scope:INST?'all classes · '+instName(INST):'all classes'};
+ const scope=[c&&courseName(c),g&&gname(g),m&&('mode: '+m),t&&(t==='lab'?'lab practice':'lecture games'),INST&&instName(INST)].filter(Boolean).join(' · ');
  if(CUBEDATA===false)return {rows:SUM.daily||[],scope:'all classes (the days for this filter could not load; try ↻ Refresh)'};
  if(!CUBEDATA)return {rows:null,scope};
- const map={};CUBEDATA.forEach(r=>{const x={game:r[1],course:r[2],mode:r[3]};if((c&&courseOf(x)!==c)||(g&&x.game!==g)||(m&&x.mode!==m))return;
+ const map={};CUBEDATA.forEach(r=>{const x={game:r[1],course:r[2],mode:r[3]};if((c&&courseOf(x)!==c)||(g&&x.game!==g)||(m&&x.mode!==m)||!typeOk(x.game,t))return;
   const o=map[r[0]]||(map[r[0]]={day:r[0],answers:0,wrong:0});o.answers+=+r[4];o.wrong+=+r[5]});
  return {rows:Object.values(map).sort((a,b)=>a.day<b.day?-1:1),scope}}
 function dayScope(){const d=dailyData();return d.scope+($('fSearch').value.trim()&&d.scope!=='all classes'?' (topic search not applied)':'')}
@@ -571,8 +587,29 @@ async function resolveQ(g,id){
    passage:r.ctx?{title:r.ctx.title||'Passage',text:r.ctx.text}:null,hotspot:q.type==='hs',open:GAME_URL(g),openLabel:'Open '+gname(g)}}
  if(g==='labpractical'){const d=await lpData(),s=d[id];const lab=String(id).split('.')[0];
   return {src:'Lab Practical '+id,lp:s||null,open:'https://itsdrdan.github.io/labpractical/?labs='+encodeURIComponent(/^\d+[a-z]$/.test(lab)?lab:''),openLabel:'Open this lab’s stations in Lab Practical Prep'}}
+ if(/^[A-Za-z0-9]+-[0-9a-f]{8}(\.|$)/.test(id)){const d=await qbFind(id.split('.')[0]);if(d)return d}
  return {src:gname(g)+' '+id,open:GAME_URL(g),openLabel:'Open '+gname(g)};
 }
+/* the shared question bank (Daily 5 and the games that draw from it): ids like finalexam-3bb3c1a3 */
+const QB_BASE='https://itsdrdan.github.io/questionbank/';
+const QB_SPECIAL={finalexam:['final-exam-3a','final-exam-3b','final-exam-1a','final-exam-1b'],quantumchemistry:['quantum'],chem1bready:['chem-1b-readiness','chem1bready-practice'],gaslaws:['gas-laws','gaslaws-practice'],thermochemistry:['thermochemistry','thermochemistry-practice'],imf:['IMF-practice']};
+async function qbFind(id){const pre=id.split('-')[0].toLowerCase();let names=QB_SPECIAL[pre];
+ if(!names){const idx=await (PV.qbidx||(PV.qbidx=getJSON(QB_BASE+'index.json').catch(()=>({banks:{}}))));
+  names=Object.keys(idx.banks||{}).filter(n=>n.toLowerCase().replace(/-practice$/,'').replace(/-/g,'')===pre)}
+ for(const n of names){const arr=await (PV['qb:'+n]||(PV['qb:'+n]=getJSON(QB_BASE+'bank/'+n+'.json').catch(()=>[])));const q=(arr||[]).find(x=>x.id===id);if(q)return qbShape(q,n)}
+ return null}
+function qbShape(q,bank){const h=q.html&&typeof q.html==='object'?q.html:{},ch=(h.choices||q.choices||[]).map(String),key=(q.choices||[]).indexOf(q.answer);
+ const why=Array.isArray(q.why)?q.why:(q.why&&typeof q.why==='object'?(q.choices||[]).map(c=>q.why[c]||''):[]);
+ const game=(q.from&&q.from.game)||'',url=GAME_URL(String(game).toLowerCase())||GAME_URL(game);
+ return {src:'Shared question bank ('+bank+') '+q.id+(game?', from '+gname(String(game).toLowerCase()):''),stem:(h.prompt||q.prompt||'')+(q.type!=='mc'&&q.answer!=null?'<p class="pk"><b>Answer:</b> '+esc(q.answer)+(q.unit?' '+esc(q.unit):'')+'</p>':''),
+  choices:q.type==='mc'?ch:[],keys:key>=0?[key]:[],right:q.explain||'',wrongs:why,hint:q.hint||'',open:url||'https://itsdrdan.github.io/games/',openLabel:url?'Open '+gname(String(game).toLowerCase()):'Open the Study Hub'}}
+/* students' "Report a problem" counts (receiver v9 ?reports=1); their typed notes stay in the sheet */
+let REPORTS=null;
+function getReports(){return REPORTS||(REPORTS=getJSON(STATS_URL+'?reports=1').then(r=>Array.isArray(r.reports)?r.reports:[]).catch(()=>[]))}
+async function showReports(g,id,seq){const box=$('pvReports');if(!box)return;const list=(await getReports()).filter(r=>r.qid===id&&(String(r.game).toLowerCase()===g||String(r.game).toLowerCase()===String(ALIAS[g]||'').toLowerCase()||!r.game));
+ if(seq!==pvSeq||!$('pvReports'))return;if(!list.length){box.innerHTML='';return}
+ const n=list.reduce((a,r)=>a+r.n,0),open=list.reduce((a,r)=>a+r.open,0);
+ box.innerHTML='<div class="pvbox hint"><b>🚩 Students reported this question '+n+' time'+(n>1?'s':'')+'</b>'+(open?' ('+open+' still marked new)':'')+': '+list.map(r=>esc(r.reason)+(r.n>1?' ×'+r.n:'')).join(' · ')+'.<br><small>What they wrote is in the “Question reports” tab of the stats sheet (kept off this page to protect students’ words).</small></div>'}
 function readable(id){return String(id).replace(/^[a-z0-9]+-[0-9a-f]{6,}$/i,'(question from the Daily 5)').replace(/[._]/g,' · ').replace(/-/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2')}
 function pickList(labels,picks,keys,n,wrongs){const tot=Math.max(1,picks.reduce((a,b)=>a+b,0));
  return '<ol class="pvch">'+labels.map((t,i)=>{const p=picks[i]||0,k=keys.includes(i),w=wrongs&&wrongs[i];
@@ -585,12 +622,13 @@ async function openPreview(key,opener){const r=PVROWS[key];if(!r)return;const {g
  let d=null;try{d=await resolveQ(g,x.item)}catch(e){d=null}if(seq!==pvSeq)return;
  if(d&&d.lp)$('pvTitle').textContent='Exp '+d.lp.lab+' · '+(d.lp.versions?(d.lp.title||'Hands-on station'):d.lp.tag);
  const stats='<div class="pvstats"><span><b>'+x.n+'</b> answers</span><span><b>'+pct(x.correct,x.n)+'</b> right on the first try</span>'+(x.sessions?'<span><b>'+x.sessions+'</b> study sessions</span>':'')+(kind==='mc'&&x.n>ans?'<span>'+(x.n-ans)+' left blank</span>':'')+'<span>'+(days===1?'today':'last '+days+' days')+'</span></div>';
- let h=stats;
+ let h=stats+'<div id="pvReports"></div>';
  if(d&&d.stem!=null){if(d.qv&&x.ver&&g==='finalboss'&&d.qv!==x.ver)h+='<div class="pvbox hint">⚠ This question’s wording has changed since some of these answers.</div>';
   if(d.passage)h+='<details><summary>📄 '+esc(d.passage.title)+' (the passage students read)</summary><div class="pvstem">'+d.passage.text+'</div></details>';
   h+='<div class="pvstem">'+String(d.stem).replace(/\n\n/g,'<br><br>')+(d.figure?'<p class="pk">This question has a drawing. Open it in the game to see it.</p>':'')+'</div>';
   if(d.hotspot)h+='<div class="pvbox note">Students answer this one by clicking a spot on a diagram. Open it in the game to see the picture.</div>';
   else if(d.choices&&d.choices.length)h+=pickList(d.choices,x.picks,d.keys.length?d.keys:[+x.key||0],x.n,d.wrongs);
+  else if(kind==='lp')h+='<h3 style="font-size:.95rem;margin:14px 0 4px;color:var(--maroon)">What happened on the first try</h3>'+pickList(LP_PICKS,x.picks,[0],x.n,null);
   if(d.right)h+='<div class="pvbox"><b>Why the key is right:</b> '+d.right+'</div>';
   if(d.hint)h+='<div class="pvbox hint"><b>Hint students can open:</b> '+d.hint+'</div>';
   h+='<p class="pk">'+esc(d.src)+'. Choices are in the bank’s order; students may have seen them shuffled.</p>'}
@@ -606,7 +644,7 @@ async function openPreview(key,opener){const r=PVROWS[key];if(!r)return;const {g
  else{h+='<div class="pvbox note">'+(kind==='lp'?'This game makes the question fresh each time (new numbers or a new example), so there is no stored question text. ':'This question’s text is not in a bank the hub can read yet. ')+'Its code is <b>'+esc(x.item)+'</b> ('+esc(readable(x.item))+').</div>'+
    pickList(kind==='lp'?LP_PICKS:x.picks.map((p,i)=>'Choice '+(i+1)),x.picks,[kind==='lp'?0:(+x.key||0)],x.n,null)}
  if(d&&d.open)h+='<div class="pvacts"><a class="btn primary" href="'+esc(d.open)+'" target="_blank" rel="noopener">'+esc(d.openLabel)+' ↗</a></div>';
- $('pvBody').innerHTML=h;$('pvBody').scrollTop=0}
+ $('pvBody').innerHTML=h;$('pvBody').scrollTop=0;showReports(g,x.item,seq)}
 function closePreview(){$('pv').hidden=true;$('pvShade').hidden=true;document.body.style.overflow='';pvSeq++;if(pvOpener&&document.body.contains(pvOpener))pvOpener.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(b){e.preventDefault();openPreview(b.dataset.pv,b)}});
 $('pvClose').onclick=closePreview;$('pvShade').onclick=closePreview;
@@ -615,7 +653,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pv').hidden)clo
 const SLIPS={x1000:'Factor of 1000 (exponent / EE key)','mL-L':'mL ↔ L (or mmol ↔ mol)','kJ-J':'kJ ↔ J',sign:'Sign flipped','273':'°C used as K (±273)',inverted:'Inverted ratio (1 ÷ answer)',power10:'Off by a power of ten',ratio:'Coefficient / mole ratio skipped',close:'Rounding drift (within 5%)',sigfigs:'Right value, wrong sig figs','log-ln':'log vs ln mixed up','g-kg':'g ↔ kg or mg ↔ g',multiple:'Balanced, but not smallest whole numbers',unbalanced:'Equation not balanced',products:'Wrong products or formulas',states:'States of matter wrong',type:'Reaction type misclassified',format:'Equation typed in the wrong format',choice:'Wrong multiple-choice pick',formula:'Wrong chemical formula',identity:'Wrong identity (molar-mass match)',trap:'A game-specific common mistake','aldo-keto':'Sugars: aldose vs ketose mixed up','carbon-count':'Sugars: carbons miscounted (tri/tetr/pent/hex)','dl-carbon':'Sugars: D/L read from the wrong carbon','dl-flip':'Sugars: right sugar, wrong D/L','epimer-mixup':'Sugars: glucose/galactose/mannose mixed up','alpha-beta':'Sugars: α/β anomer flipped','ring-size':'Sugars: pyranose vs furanose','haworth-flip':'Sugars: Fischer right ≠ Haworth down','chiral-ends':'Sugars: end carbons counted as chiral','chiral-miss':'Sugars: chiral carbons missed','epimer-enantiomer':'Sugars: epimer vs enantiomer','isomer-type':'Sugars: isomer type misjudged','link-anomer':'Sugars: linkage α/β read from the wrong ring','link-carbons':'Sugars: linkage carbon numbers wrong','sugar-id':'Sugars: disaccharide misidentified','reducing':'Sugars: reducing sugar (sucrose) confusion','disacc-units':'Sugars: disaccharide building blocks mixed up','ox-red':'Sugars: oxidation vs reduction mixed up','which-end':'Sugars: wrong carbon oxidized (C1 / both / C6)','polysacch':'Sugars: polysaccharides mixed up','condense-anomer':'Sugars: condensation changed α/β','free-oh':'Sugars: free anomeric –OH moved in condensation','acetal-hemi':'Sugars: acetal vs hemiacetal','anomeric-id':'Sugars: anomeric carbon not found','glyco-o':'Sugars: glycosidic O vs ring O',other:'Wrong, no pattern recognized','precision-or-units':'Right value, wrong sig figs or units',order:'Steps or items out of order','order-start':'Wrong first step','diagram-read':'Misread the diagram',location:'Wrong location (cell or molecule part)','charge-magnitude':'Charge size wrong','gave-up':'Gave up',revealed:'Answer shown without trying'};
 
 function renderSlips(){
- const sl=(SUM.slips||[]).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip));
+ let src=SUM.slips||[],scoped=false;
+ if(SUM.slipsBy){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value,agg={};
+  SUM.slipsBy.forEach(x=>{if((c&&courseOf(x)!==c)||(g&&x.game!==g)||(m&&x.mode!==m)||!typeOk(x.game,t))return;agg[x.slip]=(agg[x.slip]||0)+x.n});
+  src=Object.keys(agg).map(k=>({slip:k,n:agg[k]})).sort((a,b)=>b.n-a.n);scoped=!!(c||g||m||t)}
+ $('slipScope').textContent=(scoped?'for these filters':'all classes')+(INST?' · '+instName(INST):'')+' · first wrong answers the games could name';
+ const sl=src.filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip));
  $('slips').innerHTML=sl.length?'<table><thead><tr><th>Slip</th><th class="n">Times</th></tr></thead><tbody>'+sl.slice(0,12).map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No named slips yet in this time range.</div>';
 }
 function renderDaily(){
@@ -631,10 +674,12 @@ function showTab(t){TAB=t;document.querySelectorAll('[data-tabbtn]').forEach(b=>
  document.querySelectorAll('[data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);syncURL();if(t==='explore'&&SUM)renderExplore()}
 function renderChips(){const f=[],c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,q=$('fSearch').value.trim();
  if(c)f.push(['Class: '+courseName(c),()=>$('fCourse').value='']);if(g)f.push(['Game: '+gname(g),()=>$('fGame').value='']);
- if(m)f.push(['Mode: '+m,()=>$('fMode').value='']);if(q)f.push(['Topic: “'+q+'”',()=>$('fSearch').value='']);
+ if(m)f.push(['Mode: '+m,()=>$('fMode').value='']);
+ if($('fType').value)f.push([$('fType').value==='lab'?'Lab practice only':'Lecture games only',()=>$('fType').value='']);
+ if(INST)f.push(['Instructor: '+instName(INST),()=>{$('fInst').value='';setInst('')}]);if(q)f.push(['Topic: “'+q+'”',()=>$('fSearch').value='']);
  $('chips').innerHTML='<span>Selected filters:</span>'+(f.length?f.map((x,i)=>'<button type="button" data-chip="'+i+'" title="Remove this filter">'+esc(x[0])+' ✕</button>').join('')+(f.length>1?'<button type="button" data-chip="all">↺ Reset all</button>':''):' <span>none (showing everything)</span>');
  $('chips').querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{if(b.dataset.chip==='all')resetFilters();else{f[+b.dataset.chip][1]();onFilter()}})}
-function resetFilters(){['fCourse','fGame','fMode','fSearch'].forEach(id=>$(id).value='');onFilter()}
+function resetFilters(){['fCourse','fGame','fMode','fType','fSearch'].forEach(id=>$(id).value='');if(INST){$('fInst').value='';setInst('');return}onFilter()}
 /* ---------- Explore: pick a measure, break it down, drill in (like Tableau, fewer clicks) ---------- */
 const PALETTE=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#6250d6','#e34948'],OTHER='#9a9a9c';
 const MNAME={rate:'First-try % right',answers:'Answers',wrong:'Misses'};
@@ -679,13 +724,13 @@ function renderExplore(){if(!SUM||TAB!=='explore')return;const D=DIMS[XD],{list,
 }
 /* Over time needs per-day counts by class/game/mode: the receiver's ?cube=1 (tools/apps-script/cube.gs). Without it, all classes only. */
 const CUBE={};
-async function getCube(){const key=days;if(!(key in CUBE))CUBE[key]=getJSON(STATS_URL+'?cube=1&days='+days).then(r=>Array.isArray(r.cube)?r.cube:null).catch(()=>null);return CUBE[key]}
+async function getCube(){const key=days+'|'+INST;if(!(key in CUBE))CUBE[key]=getJSON(STATS_URL+'?cube=1&days='+days+IQ()).then(r=>Array.isArray(r.cube)?r.cube:null).catch(()=>null);return CUBE[key]}
 function weekOf(d){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return t.toISOString().slice(0,10)}
 async function renderTime(){const box=$('xChart');box.innerHTML='<div class="empty">Loading…</div>';const cube=await getCube();if(XT!=='time'||TAB!=='explore')return;
  if(!cube){box.innerHTML='<div class="empty">Could not load the timeline split by '+DIMS[XD].name.toLowerCase()+' right now. Here is all classes together (try ↻ Refresh in a minute):</div>'+trendSVG(SUM.daily||[]);$('xLegend').innerHTML='';return}
  if(XD==='topic'){box.innerHTML='<div class="empty">Over time works for Class, Game and Mode. Pick one of those in “Break down by”, or use Bars for topics.</div>';$('xLegend').innerHTML='';return}
  const D=DIMS[XD],byWeek=days>14,bucket=d=>byWeek?weekOf(d):d;
- const rows=cube.map(r=>({day:r[0],game:r[1],course:r[2],mode:r[3],topic:'',answers:+r[4],wrong:+r[5]})).filter(x=>{const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value;return (!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)});
+ const rows=cube.map(r=>({day:r[0],game:r[1],course:r[2],mode:r[3],topic:'',answers:+r[4],wrong:+r[5]})).filter(x=>{const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value;return (!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&typeOk(x.game,$('fType').value)});
  const tot=groupBy(rows,D.key),keys=Object.keys(tot).sort((a,b)=>tot[b].answers-tot[a].answers),top=keys.slice(0,7),rest=keys.length>7;
  const sk=x=>{const k=D.key(x);return top.includes(k)?k:'__other'},series=[...top,...(rest?['__other']:[])];
  const bs=[...new Set(rows.map(x=>bucket(x.day)))].sort(),cell={};rows.forEach(x=>{const id=sk(x)+'#'+bucket(x.day),o=cell[id]||(cell[id]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
@@ -717,7 +762,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
   const tops=rows.filter(x=>x.answers>=min).map(x=>({...x,miss:x.wrong/x.answers}));
   const range={1:'Today',7:'Last 7 days',30:'Last 30 days',120:'This semester (120 days)'}[days]||('Last '+days+' days');
   const title=(c?courseName(c):'All classes')+(g?' · '+gname(g):'');
-  const filt=[m&&'Mode: '+m,q&&'Topics matching “'+q+'”','Topics with at least '+min+' answers'].filter(Boolean).join(' · ');
+  const filt=[$('fType').value&&($('fType').value==='lab'?'Lab practice only':'Lecture games only'),INST&&'Instructor: '+instName(INST),m&&'Mode: '+m,q&&'Topics matching “'+q+'”','Topics with at least '+min+' answers'].filter(Boolean).join(' · ');
   const qs=await Promise.all(TOPQ.slice(0,10).map(questionHTML));
   const gl=Object.values(rows.reduce((o,x)=>{const a=o[x.game]||(o[x.game]={game:x.game,answers:0,wrong:0});a.answers+=x.answers;a.wrong+=x.wrong;return o},{})).sort((a,b)=>b.answers-a.answers).slice(0,12);
   const sl=(SUM.slips||[]).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip)).slice(0,8);
@@ -743,9 +788,11 @@ $('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode'
 $('csvItems').onclick=()=>csv('game-stats-questions-'+iGame+'-'+days+'d.csv',['Question','Game','Answers','Right %','Key','Picks (bank order)','Flags'],IROWS.map(x=>[x.item,gname(iGame),x.n,Math.round(100*x.correct/x.n),kindOf(ITEM_GAMES[iGame],x)==='lp'?'':x.key,x.picks.join(' / '),x.flags.map(f=>f[1]).join('; ')]));
 /* ---------- events ---------- */
 function syncURL(){const p=new URLSearchParams(),fv=(id,k)=>FIRST?(Q.get(k)||''):$(id).value;   /* before the first data arrives the filter menus are empty: keep the link's own values */
- if(fv('fCourse','course'))p.set('course',fv('fCourse','course'));if(fv('fGame','game'))p.set('game',fv('fGame','game'));if(fv('fMode','mode'))p.set('mode',fv('fMode','mode'));if(days!==30)p.set('days',days);if(typeof TAB!=='undefined'&&TAB!=='overview')p.set('tab',TAB);if(typeof TAB!=='undefined'&&TAB==='explore'&&XD!=='course')p.set('by',XD);if($('fSearch').value.trim())p.set('q',$('fSearch').value.trim());try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
+ if(fv('fCourse','course'))p.set('course',fv('fCourse','course'));if(fv('fGame','game'))p.set('game',fv('fGame','game'));if(fv('fMode','mode'))p.set('mode',fv('fMode','mode'));if(days!==30)p.set('days',days);if(INST)p.set('inst',INST);if(typeof TAB!=='undefined'&&TAB!=='overview')p.set('tab',TAB);if(typeof TAB!=='undefined'&&TAB==='explore'&&XD!=='course')p.set('by',XD);if($('fSearch').value.trim())p.set('q',$('fSearch').value.trim());if($('fType').value)p.set('type',$('fType').value);try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
 function onFilter(){if(!SUM)return;$('topics').dataset.all='';$('items').dataset.all='';syncURL();render();loadTopQ();const g=$('fGame').value;if(ITEM_GAMES[g]&&g!==iGame){iGame=g;$('iGame').value=g;loadItems()}else renderItems()}
-['fCourse','fGame','fMode','fMin'].forEach(id=>$(id).addEventListener('change',onFilter));
+['fCourse','fGame','fMode','fType','fMin'].forEach(id=>$(id).addEventListener('change',onFilter));
+$('fInst').addEventListener('change',()=>setInst($('fInst').value));
+{const t=Q.get('type');if(t==='lab'||t==='lecture')$('fType').value=t}
 let st=0;$('fSearch').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(onFilter,200)});
 $('iGame').addEventListener('change',()=>{iGame=$('iGame').value;$('items').dataset.all='';loadItems()});
 document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortBy=b.dataset.sort;document.querySelectorAll('[data-sort]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
