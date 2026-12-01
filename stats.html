@@ -268,7 +268,7 @@ async function load(){
  try{const seq=++loadSeq,pb=2*days<=120?getJSON(STATS_URL+'?days='+(2*days)).catch(()=>null):Promise.resolve(null);   /* the sheet keeps 120 days, so Semester has no period before */
   SUM=await getJSON(STATS_URL+'?days='+days);SUMP=null;PREV=[];fillFilters();render();loadItems();loadTopQ();
   pb.then(b=>{if(seq!==loadSeq||!b||b.days<2*days)return;SUMP=b;PREV=prevTopics();render()});
-  $('note').textContent='Counts each question once, by whether the first answer was right. “The period before” = the '+days+' day'+(days>1?'s':'')+' before this range'+(2*days>120?' (not available for Semester: the sheet keeps 120 days)':'')+'. Per-day charts cover all classes (the stats sheet keeps days for all games together). No names or student IDs are collected.';
+  $('note').textContent='Counts each question once, by whether the first answer was right. “The period before” = the '+days+' day'+(days>1?'s':'')+' before this range'+(2*days>120?' (not available for Semester: the sheet keeps 120 days)':'')+'. The Overview’s per-day charts cover all classes together; Explore → Over time splits them by class, game or mode. No names or student IDs are collected.';
   $('liveNote').textContent='Live · updated '+new Date(SUM.generated).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · refreshes every 5 minutes';
  }catch(e){$('note').textContent='Could not load stats right now. Try again in a minute.';$('liveNote').textContent='Could not reach the stats sheet. Try ↻ Refresh in a minute.'}
 }
@@ -524,7 +524,7 @@ const CUBE={};
 async function getCube(){const key=days;if(!(key in CUBE))CUBE[key]=getJSON(STATS_URL+'?cube=1&days='+days).then(r=>Array.isArray(r.cube)?r.cube:null).catch(()=>null);return CUBE[key]}
 function weekOf(d){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return t.toISOString().slice(0,10)}
 async function renderTime(){const box=$('xChart');box.innerHTML='<div class="empty">Loading…</div>';const cube=await getCube();if(XT!=='time'||TAB!=='explore')return;
- if(!cube){box.innerHTML='<div class="empty">Splitting the timeline by '+DIMS[XD].name.toLowerCase()+' needs a small update to the stats sheet’s receiver (it only keeps day totals for everyone together). Here is all classes together:</div>'+trendSVG();$('xLegend').innerHTML='';return}
+ if(!cube){box.innerHTML='<div class="empty">Could not load the timeline split by '+DIMS[XD].name.toLowerCase()+' right now. Here is all classes together (try ↻ Refresh in a minute):</div>'+trendSVG();$('xLegend').innerHTML='';return}
  if(XD==='topic'){box.innerHTML='<div class="empty">Over time works for Class, Game and Mode. Pick one of those in “Break down by”, or use Bars for topics.</div>';$('xLegend').innerHTML='';return}
  const D=DIMS[XD],byWeek=days>14,bucket=d=>byWeek?weekOf(d):d;
  const rows=cube.map(r=>({day:r[0],game:r[1],course:r[2],mode:r[3],topic:'',answers:+r[4],wrong:+r[5]})).filter(x=>{const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value;return (!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)});
@@ -532,7 +532,7 @@ async function renderTime(){const box=$('xChart');box.innerHTML='<div class="emp
  const sk=x=>{const k=D.key(x);return top.includes(k)?k:'__other'},series=[...top,...(rest?['__other']:[])];
  const bs=[...new Set(rows.map(x=>bucket(x.day)))].sort(),cell={};rows.forEach(x=>{const id=sk(x)+'#'+bucket(x.day),o=cell[id]||(cell[id]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
  if(!bs.length){box.innerHTML='<div class="empty">No answers for these filters.</div>';return}
- const minPt=XM==='rate'?5:1,val=(s,b)=>{const o=cell[s+'#'+b];return !o||o.answers<minPt?null:mval(o,XM)};
+ const minPt=XM==='rate'?10:1,val=(s,b)=>{const o=cell[s+'#'+b];return !o||o.answers<minPt?null:mval(o,XM)};
  const W=720,H=300,L=48,T=12,B=28,R=34,n=bs.length,X=i=>L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1));
  let maxV=XM==='rate'?1:Math.max(1,...series.flatMap(s=>bs.map(b=>val(s,b)||0)));const Y=v=>T+(1-v/maxV)*(H-T-B);
  const col=s=>s==='__other'?OTHER:colorOf(XD,s),lab=s=>s==='__other'?'Other':D.label(s);
@@ -542,7 +542,7 @@ async function renderTime(){const box=$('xChart');box.innerHTML='<div class="emp
  series.forEach(s=>{let seg=[],paths=[];bs.forEach((b,i)=>{const v=val(s,b);if(v==null){if(seg.length)paths.push(seg);seg=[]}else seg.push([X(i),Y(v),b,v])});if(seg.length)paths.push(seg);
   paths.forEach(p=>{if(p.length>1)g+='<polyline fill="none" stroke="'+col(s)+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'"/>';
    p.forEach(q=>{const o=cell[s+'#'+q[2]];g+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4" fill="'+col(s)+'" stroke="#fff" stroke-width="2"/><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="10" fill="transparent"><title>'+esc(lab(s))+' · '+(byWeek?'week of ':'')+q[2]+'\n'+MNAME[XM]+': '+mfmt(q[3],XM)+'\n'+o.answers+' answers, '+o.wrong+' missed</title></circle>'})})});
- box.innerHTML='<div class="xleg" id="xLegTop"></div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(MNAME[XM])+' over time by '+esc(D.name)+'">'+g+'</svg><p class="lead">'+(byWeek?'Weekly':'Daily')+' points'+(XM==='rate'?'; a point needs at least 5 answers. Dashed line = 70%.':'.')+'</p>';
+ box.innerHTML='<div class="xleg" id="xLegTop"></div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(MNAME[XM])+' over time by '+esc(D.name)+'">'+g+'</svg><p class="lead">'+(byWeek?'Weekly':'Daily')+' points'+(XM==='rate'?'; a point needs at least 10 answers. Dashed line = 70%.':'.')+'</p>';
  $('xLegend').innerHTML='';$('xLegTop').innerHTML=series.map(s=>'<button type="button" data-k="'+esc(s)+'"'+(s==='__other'?' disabled':'')+'><i style="background:'+col(s)+'"></i>'+esc(lab(s))+'</button>').join('');
  $('xLegTop').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k!=='__other')drill(b.dataset.k)});
 }
