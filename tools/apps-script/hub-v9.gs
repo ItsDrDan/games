@@ -1,0 +1,205 @@
+/* ===== Chemistry Professor Hub, receiver version 9 (2026-12-01) =====
+ * Appended to Code.gs of "ItsDrDan Game Stats Receiver". The old doGet was renamed doGetLegacy_ (kept, unused).
+ * Also in Code.gs: HEADERS gained 'inst' (11th column) and doPost stores clean_(r.inst, 12).
+ *
+ *   GET ?days=N[&inst=X]          summary (same JSON as before) + slipsBy (slips by course/game/mode) + insts (answers per instructor tag)
+ *   GET ?cube=1&days=N[&inst=X]   [day, game, course, mode, answers, wrong] rows (the hub's per-day charts)
+ *   GET ?reports=1                students' "Report a problem" counts by game, question and reason (no notes: notes stay in the sheet)
+ *   GET ?items=1 …                unchanged (per-question stats)
+ *   add &fresh=1 to skip the saved copy.
+ *
+ * Speed: every answer is saved in CacheService for 15 minutes, and warmHubCache (time trigger, every 10 minutes)
+ * rebuilds the ranges the hub opens with, so pages almost never wait for the sheet.
+ * Weekly email: weeklyDigest (time trigger, Mondays about 7 am) mails the owner a one-page summary with links.
+ * Run setupHubTriggers once from the editor (it asks the owner to Allow the trigger and email permissions).
+ * cleanupBossBlanks(true) = dry run; cleanupBossBlanks(false) backs up 'events', then blanks the correct cell of old
+ * Final Boss Boss Battle rows whose question was left blank (pick empty in 'items'), so they stop counting as misses.
+ * No names, emails or student IDs exist in these tabs, and nothing here returns students' typed notes. */
+const HUB_TZ = 'America/Los_Angeles';
+const HUB_CACHE_SEC = 900;
+const HUB_DIGEST_TO = '';            // empty = the script owner's address
+const HUB_URL = 'https://itsdrdan.github.io/games/stats.html';
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.items) return itemsResponse_(e);
+  const kind = p.cube ? 'cube' : p.reports ? 'reports' : 'sum';
+  const days = Math.min(Math.max(Number(p.days) || (kind === 'cube' ? 30 : 7), 1), 120);
+  const inst = String(p.inst || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 12).toLowerCase();
+  const key = hubKey_(kind, days, inst);
+  if (!p.fresh) { const hit = hubCacheGet_(key); if (hit) return hubJson_(hit); }
+  const text = JSON.stringify(hubBuild_(kind, days, inst, kind === 'reports' ? null : hubValues_()));
+  hubCachePut_(key, text);
+  return hubJson_(text);
+}
+
+function hubJson_(text) { return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON); }
+function hubValues_() { return sheet_().getDataRange().getValues().slice(1); }
+function hubBuild_(kind, days, inst, values) {
+  if (kind === 'cube') return {generated: new Date().toISOString(), days, inst, cube: hubCube_(values, days, inst)};
+  if (kind === 'reports') return hubReports_();
+  return hubSummary_(values, days, inst);
+}
+
+/* the summary: same numbers as the old doGet, plus slipsBy and insts */
+function hubSummary_(values, days, instF) {
+  const since = Date.now() - days * 864e5;
+  const byTopic = {}, byGame = {}, byDay = {}, sessions = {}, bySlip = {}, slipsBy = {}, insts = {};
+  let answers = 0, correct = 0;
+  for (const r of values) {
+    const t = r[0], game = r[1], course = r[2], mode = r[3], topic = r[4], ok = r[5], session = r[7], slip = r[9], ins = String(r[10] || '');
+    const time = new Date(t).getTime();
+    if (!(time >= since)) continue;
+    if (ok !== '' && ok !== null) insts[ins] = (insts[ins] || 0) + 1;
+    if (instF && ins !== instF) continue;
+    const day = Utilities.formatDate(new Date(time), HUB_TZ, 'yyyy-MM-dd');
+    byGame[game] = byGame[game] || {game, answers: 0, wrong: 0, sessions: {}};
+    byDay[day] = byDay[day] || {day, answers: 0, wrong: 0};
+    if (session) { byGame[game].sessions[session] = 1; sessions[session] = 1; }
+    if (ok === '' || ok === null) continue;
+    const tk = [game, course, mode, topic].join('|');
+    byTopic[tk] = byTopic[tk] || {game, course, mode, topic, answers: 0, wrong: 0};
+    const w = Number(ok) === 0 ? 1 : 0;
+    byTopic[tk].answers++; byTopic[tk].wrong += w;
+    byGame[game].answers++; byGame[game].wrong += w;
+    byDay[day].answers++; byDay[day].wrong += w;
+    answers++; correct += 1 - w;
+    if (slip) {
+      bySlip[slip] = (bySlip[slip] || 0) + 1;
+      const sk = [course, game, mode, slip].join('|');
+      slipsBy[sk] = slipsBy[sk] || {course, game, mode, slip, n: 0}; slipsBy[sk].n++;
+    }
+  }
+  return {
+    generated: new Date().toISOString(), days, inst: instF,
+    totals: {answers, correct, sessions: Object.keys(sessions).length},
+    games: Object.values(byGame).map(g => ({game: g.game, answers: g.answers, wrong: g.wrong, sessions: Object.keys(g.sessions).length}))
+      .sort((a, b) => b.answers - a.answers),
+    topics: Object.values(byTopic).sort((a, b) => b.wrong - a.wrong),
+    slips: Object.entries(bySlip).map(([slip, n]) => ({slip, n})).sort((a, b) => b.n - a.n),
+    slipsBy: Object.values(slipsBy).sort((a, b) => b.n - a.n),
+    insts: Object.entries(insts).map(([inst, n]) => ({inst, n})).sort((a, b) => b.n - a.n),
+    daily: Object.values(byDay).sort((a, b) => a.day < b.day ? -1 : 1)
+  };
+}
+
+function hubCube_(values, days, instF) {
+  const since = Date.now() - days * 864e5, agg = {};
+  for (const r of values) {
+    const time = new Date(r[0]).getTime(), ok = r[5];
+    if (!(time >= since) || ok === '' || ok === null) continue;
+    if (instF && String(r[10] || '') !== instF) continue;
+    const k = [Utilities.formatDate(new Date(time), HUB_TZ, 'yyyy-MM-dd'), r[1], r[2], r[3]].join('\u0001');
+    const a = agg[k] || (agg[k] = [0, 0]);
+    a[0]++; if (Number(ok) === 0) a[1]++;
+  }
+  return Object.keys(agg).sort().map(k => k.split('\u0001').concat(agg[k]));
+}
+
+/* students' "Report a problem" counts; the notes they typed are NOT returned (they stay in the sheet) */
+function hubReports_() {
+  const sh = feedbackSheet_('Question reports', ['Time', 'Game', 'Question ID', 'Reason', 'Note', 'Status']);
+  const rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues() : [], agg = {};
+  for (const [t, game, qid, reason, , status] of rows) {
+    if (!qid) continue;
+    const k = [game, qid, reason].join('|');
+    const a = agg[k] || (agg[k] = {game: String(game), qid: String(qid), reason: String(reason || 'Other'), n: 0, open: 0, last: ''});
+    a.n++; if (!status || String(status).toLowerCase() === 'new') a.open++;
+    const d = t instanceof Date ? t.toISOString() : String(t); if (d > a.last) a.last = d;
+  }
+  return {generated: new Date().toISOString(), reports: Object.values(agg).sort((a, b) => b.n - a.n)};
+}
+
+/* ---------- saved copies (CacheService keeps 100 KB per key, so long answers are split) ---------- */
+function hubKey_(kind, days, inst) { return 'hub9|' + kind + '|' + days + '|' + (inst || ''); }
+function hubCachePut_(key, text) {
+  try {
+    const c = CacheService.getScriptCache(), parts = {}, size = 40000, n = Math.max(1, Math.ceil(text.length / size));
+    for (let i = 0; i < n; i++) parts[key + '#' + i] = text.slice(i * size, (i + 1) * size);
+    parts[key + '#n'] = String(n);
+    c.putAll(parts, HUB_CACHE_SEC);
+  } catch (err) {}
+}
+function hubCacheGet_(key) {
+  try {
+    const c = CacheService.getScriptCache(), n = Number(c.get(key + '#n'));
+    if (!n) return null;
+    const ks = []; for (let i = 0; i < n; i++) ks.push(key + '#' + i);
+    const got = c.getAll(ks); let s = '';
+    for (const k of ks) { if (got[k] == null) return null; s += got[k]; }
+    return s;
+  } catch (err) { return null; }
+}
+
+/* time trigger: rebuild what the hub opens with, reading the sheet once */
+function warmHubCache() {
+  const values = hubValues_(), recent = hubSummary_(values, 120, '');
+  const insts = [''].concat(recent.insts.map(x => x.inst).filter(x => x).slice(0, 4));
+  for (const inst of insts) {
+    for (const d of [1, 2, 7, 14, 30, 60, 120]) hubCachePut_(hubKey_('sum', d, inst), JSON.stringify(hubSummary_(values, d, inst)));
+    for (const d of [1, 7, 30, 120]) hubCachePut_(hubKey_('cube', d, inst), JSON.stringify({generated: new Date().toISOString(), days: d, inst, cube: hubCube_(values, d, inst)}));
+  }
+  hubCachePut_(hubKey_('reports', 7, ''), JSON.stringify(hubReports_()));
+}
+
+/* ---------- weekly email ---------- */
+function weeklyDigest() {
+  const values = hubValues_(), now = hubSummary_(values, 7, ''), two = hubSummary_(values, 14, '');
+  const by = (s) => { const o = {}; s.topics.forEach(t => { const c = String(t.course || '—'); const a = o[c] || (o[c] = {answers: 0, wrong: 0, topics: []}); a.answers += t.answers; a.wrong += t.wrong; a.topics.push(t); }); return o; };
+  const cur = by(now), all = by(two), esc = s => String(s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+  const name = c => /^\d/.test(c) ? 'CHEM ' + c : c === 'CHEM' || c === '—' ? 'Not set' : c;
+  const courses = Object.keys(cur).filter(c => cur[c].answers >= 10).sort((a, b) => cur[b].answers - cur[a].answers);
+  let html = '<div style="font-family:Arial,sans-serif;max-width:640px;color:#222"><div style="background:#8D191B;color:#fff;padding:10px 14px;border-radius:8px 8px 0 0"><b>Chemistry Professor Hub</b> · last 7 days</div><div style="border:1px solid #e2dcdc;border-top:4px solid #A80000;padding:12px 14px;border-radius:0 0 8px 8px">';
+  html += '<p><b>' + now.totals.answers.toLocaleString() + '</b> questions answered · <b>' + (now.totals.answers ? Math.round(100 * now.totals.correct / now.totals.answers) : 0) + '%</b> right on the first try · ' + now.totals.sessions + ' study sessions.</p>';
+  if (!courses.length) html += '<p>No class had 10 or more answers this week.</p>';
+  for (const c of courses) {
+    const a = cur[c], r = 1 - a.wrong / a.answers, prevA = all[c] ? all[c].answers - a.answers : 0, prevW = all[c] ? all[c].wrong - a.wrong : 0;
+    const chg = prevA >= 30 ? Math.round(100 * (r - (1 - prevW / prevA))) : null;
+    const top = a.topics.filter(t => t.answers >= 10).sort((x, y) => y.wrong / y.answers - x.wrong / x.answers).slice(0, 5);
+    html += '<h3 style="color:#8D191B;margin:16px 0 4px">' + esc(name(c)) + ': ' + Math.round(100 * r) + '% first try' + (chg == null ? '' : ' <span style="color:' + (chg >= 0 ? '#1f8a5b' : '#c9302c') + '">(' + (chg >= 0 ? '▲' : '▼') + Math.abs(chg) + ' pts)</span>') + ' · ' + a.answers + ' answers</h3>';
+    html += top.length ? '<ol style="margin:4px 0 0 18px;padding:0">' + top.map(t => '<li>' + esc(t.topic || '(no topic)') + ' <span style="color:#666">· ' + esc(t.game) + ' · ' + Math.round(100 * t.wrong / t.answers) + '% missed of ' + t.answers + '</span></li>').join('') + '</ol>' : '<p style="color:#666">No topic had 10+ answers yet.</p>';
+    html += '<p style="margin:6px 0"><a href="' + HUB_URL + '?days=7&course=' + encodeURIComponent(c) + '">Open ' + esc(name(c)) + ' in the hub</a></p>';
+  }
+  html += '<p style="margin-top:16px"><a href="' + HUB_URL + '?days=7&tab=questions" style="background:#A80000;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none">See the most-missed questions</a></p>';
+  html += '<p style="color:#888;font-size:12px">Anonymous practice data from the study games: no names or student IDs. Sent by the ItsDrDan Game Stats Receiver every Monday.</p></div></div>';
+  MailApp.sendEmail({to: HUB_DIGEST_TO || Session.getEffectiveUser().getEmail(), subject: 'Chemistry Professor Hub: last 7 days (' + Utilities.formatDate(new Date(), HUB_TZ, 'MMM d') + ')', htmlBody: html});
+}
+
+/* run once from the editor: refresh the saved copies every 10 minutes, email the summary on Mondays */
+function setupHubTriggers() {
+  ScriptApp.getProjectTriggers().filter(t => ['warmHubCache', 'weeklyDigest'].includes(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('warmHubCache').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('weeklyDigest').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).inTimezone(HUB_TZ).create();
+  warmHubCache();
+  return 'Triggers set: warmHubCache every 10 min, weeklyDigest Mondays about 7 am.';
+}
+
+/* one-time cleanup (2026-12-01): Boss Battle questions left blank at submit were sent as misses before Final Boss 5b5daf0.
+   Pairs each Final Boss Boss Battle row in 'events' with its row in 'items' (same session, same batch, same order) and,
+   where the items row has no pick, blanks the events 'correct' cell so the row stops counting. dryRun = true only counts. */
+function cleanupBossBlanks(dryRun) {
+  if (dryRun === undefined) dryRun = true;
+  const sh = sheet_(), ev = sh.getDataRange().getValues(), it = itemsSheet_().getDataRange().getValues();
+  const ih = it[0].map(h => String(h).toLowerCase()), col = n => ih.indexOf(n);
+  const iT = Math.max(0, col('time')), iG = col('game'), iP = col('pick'), iM = col('mode'), iS = col('session');
+  if (iG < 0 || iP < 0 || iM < 0 || iS < 0) return 'Stopped: the items tab headers are not what this expects (' + ih.join(', ') + ').';
+  /* every Final Boss Boss Battle answer writes one events row and one items row, in the same order; pair them per session,
+     and only where both lists are the same length and each pair is within 60 s (otherwise skip that session) */
+  const items = {}, evs = {};
+  for (let r = 1; r < it.length; r++) if (it[r][iG] === 'finalboss' && it[r][iM] === 'Boss Battle') (items[it[r][iS]] = items[it[r][iS]] || []).push([new Date(it[r][iT]).getTime(), it[r][iP]]);
+  for (let r = 1; r < ev.length; r++) if (ev[r][1] === 'finalboss' && ev[r][3] === 'Boss Battle') (evs[ev[r][7]] = evs[ev[r][7]] || []).push([new Date(ev[r][0]).getTime(), ev[r][5], r + 1]);
+  const blankRows = []; let skipped = 0, paired = 0;
+  for (const s in evs) {
+    const a = evs[s], b = items[s] || [];
+    if (a.length !== b.length || a.some((x, i) => Math.abs(x[0] - b[i][0]) > 60000)) { skipped++; continue; }
+    paired += a.length;
+    a.forEach((x, i) => { if ((b[i][1] === '' || b[i][1] === null) && x[1] !== '' && Number(x[1]) === 0) blankRows.push(x[2]); });
+  }
+  const info = paired + ' Boss Battle answers paired, ' + skipped + ' sessions skipped (rows did not line up)';
+  if (dryRun) return 'Dry run: ' + blankRows.length + ' rows would change from missed to blank. ' + info + '.';
+  const ss = SpreadsheetApp.openById(SHEET_ID), name = 'events backup ' + Utilities.formatDate(new Date(), HUB_TZ, 'yyyy-MM-dd HHmm') + ' bossblanks';
+  sh.copyTo(ss).setName(name);
+  const cCol = HEADERS.indexOf('correct') + 1, sCol = HEADERS.indexOf('slip') + 1;
+  blankRows.forEach(row => { sh.getRange(row, cCol).setValue(''); sh.getRange(row, sCol).setValue('blank'); });
+  return 'Backed up to "' + name + '", then blanked ' + blankRows.length + ' Boss Battle rows. ' + info + '.';
+}
