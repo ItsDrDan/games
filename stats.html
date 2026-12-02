@@ -404,7 +404,7 @@ function render(){
  const A=rows.reduce((s,x)=>s+x.answers,0),W=rows.reduce((s,x)=>s+x.wrong,0);
  $('kAnswers').textContent=A.toLocaleString();$('kRate').textContent=pct(A-W,A);
  const P=sumOf(PREV.filter(x=>match(x)));
- $('kAnsD').innerHTML=SUMP&&P.answers>=MINPREV?deltaPct(A,P.answers):SUMP?'too few answers the period before to compare':'';
+ $('kAnsD').innerHTML=SUMP&&cmpOK(A,P.answers)?deltaPct(A,P.answers):SUMP?'too few answers the period before to compare':'';
  $('kRateD').innerHTML=SUMP&&P.answers>=MINPREV&&A?deltaPts(1-W/A,rateOf(P)):'';
  const gm=g?SUM.games.find(x=>x.game===g):null;
  if(!c&&!$('fSearch').value.trim()){$('kSessions').textContent=(gm?gm.sessions:SUM.totals.sessions).toLocaleString();$('kSessLabel').textContent='study sessions'}
@@ -430,6 +430,8 @@ function render(){
 }
 /* ---------- hub: deltas, gauges, hardest topics, movers, trend ---------- */
 function deltaPts(r,p){if(r==null||p==null)return '';const d=Math.round(100*(r-p));return d===0?'no change from the period before':'<span class="'+(d>0?'up':'down')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+' pts</span> from the period before'}
+/* a count change only means something when the period before had real use (games were added mid-term, so early periods are tiny) */
+function cmpOK(a,p){return p>=MINPREV&&p*10>=a}
 function deltaPct(a,p){const d=Math.round(100*(a-p)/p);return (d>=0?'▲ ':'▼ ')+Math.abs(d)+'% from the period before ('+p.toLocaleString()+')'}
 function statusOf(r){return r==null?['','—']:r>=.7?['good','✓ On track']:r>=.5?['warn','⚠ Watch']:['bad','✕ Reteach']}
 const STC={good:'#1f8a5b',warn:'#d98a00',bad:'#c9302c','':'#ccc'};
@@ -786,7 +788,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
   const sl=(SUM.slips||[]).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip)).slice(0,8);
   const pm=prevMap(),reteach=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,12);
   $('report').innerHTML='<h1>Class report · '+esc(title)+'</h1><p class="meta">'+range+' · made '+new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(filt?' · '+esc(filt):'')+'</p>'+
-   '<div class="kpis"><div class="kpi"><b>'+A.answers.toLocaleString()+'</b><span>questions answered</span><em>'+(P.answers>=MINPREV?deltaPct(A.answers,P.answers):'')+'</em></div><div class="kpi"><b>'+pct(A.answers-A.wrong,A.answers)+'</b><span>right on the first try</span><em>'+(P.answers>=MINPREV?deltaPts(r,rateOf(P)):'')+'</em></div><div class="kpi"><b>'+st[1]+'</b><span>overall status</span></div><div class="kpi"><b>'+gl.length+'</b><span>games used</span></div></div>'+
+   '<div class="kpis"><div class="kpi"><b>'+A.answers.toLocaleString()+'</b><span>questions answered</span><em>'+(cmpOK(A.answers,P.answers)?deltaPct(A.answers,P.answers):'')+'</em></div><div class="kpi"><b>'+pct(A.answers-A.wrong,A.answers)+'</b><span>right on the first try</span><em>'+(P.answers>=MINPREV?deltaPts(r,rateOf(P)):'')+'</em></div><div class="kpi"><b>'+st[1]+'</b><span>overall status</span></div><div class="kpi"><b>'+gl.length+'</b><span>games used</span></div></div>'+
    (c?'':'<h2>How each class is doing</h2><div class="gauges">'+gaugeData().map(d=>gaugeHTML(d,false)).join('')+'</div>')+
    '<h2>What to reteach (highest miss rate)</h2>'+(reteach.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Answers</th><th class="n">Missed</th><th class="n">Before</th></tr></thead><tbody>'+reteach.map(x=>{const p=pm[tk(x)];return '<tr><td>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+'</td><td>'+esc(gname(x.game))+'</td><td>'+esc(courseOf(x))+'</td><td class="n">'+x.answers+'</td><td class="n"><b>'+Math.round(100*x.miss)+'%</b></td><td class="n">'+(p&&p.answers>=5?Math.round(100*p.wrong/p.answers)+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>':'<p>No topics with enough answers.</p>')+
    '<h2>Getting better and slipping</h2>'+moversHTML(min)+
