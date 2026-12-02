@@ -82,7 +82,7 @@ svg text{fill:var(--muted);font-size:11px}
 .hb .track{height:12px;border-radius:0 6px 6px 0;background:#f1ebea}
 .hb .track i{display:block;height:100%;border-radius:0 4px 4px 0}
 .hb .val{white-space:nowrap;font-size:.8rem;color:var(--muted);text-align:right}
-.hb .val b{color:var(--ink)}
+.hb .val b{color:var(--ink)}.hb .val .gave{color:#8a6d00}
 @media(max-width:600px){.hb{grid-template-columns:1fr auto}.hb .lbl{grid-column:1/-1;white-space:normal}}
 .movers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:700px){.movers{grid-template-columns:1fr}}
@@ -281,7 +281,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <div class="gauges" id="gauges"></div>
  </section>
  <div class="grid2" data-tab="overview">
-  <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">Top 10 by miss rate for these filters. “was” = the period before.</p><div id="hard"></div></section>
+  <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">Top 10 by miss rate for these filters. Answers left blank or revealed with Show answer are listed beside the rate, not counted as misses. “was” = the period before.</p><div id="hard"></div></section>
   <section class="panel" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose miss rate changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
  </div>
  <section class="panel" data-tab="overview" aria-labelledby="hTrend"><h2 id="hTrend">First-try % by day <small><span id="trendScope">all classes</span> · dashed line = 70%</small></h2><div class="chart" id="trend"></div></section>
@@ -372,9 +372,11 @@ async function load(){
 }
 const MINPREV=30;   /* answers needed in the period before to show a change */
 const tk=t=>t.game+'|'+t.course+'|'+t.mode+'|'+t.topic;
+/* misses that were not a real try: left blank, Show answer, gave up (receiver v11 sends "gave"; older data has none) */
+const gv=t=>t.gave||0,tries=t=>t.answers-gv(t),rmiss=t=>tries(t)>0?(t.wrong-gv(t))/tries(t):0;
 /* the period before = (2×range) minus (range), topic by topic */
 function prevTopics(){if(!SUMP)return [];const cur={};SUM.topics.forEach(t=>cur[tk(t)]=t);
- return SUMP.topics.map(t=>{const c=cur[tk(t)]||{answers:0,wrong:0};return {...t,answers:t.answers-c.answers,wrong:Math.max(0,t.wrong-c.wrong)}}).filter(t=>t.answers>0)}
+ return SUMP.topics.map(t=>{const c=cur[tk(t)]||{answers:0,wrong:0};return {...t,answers:t.answers-c.answers,wrong:Math.max(0,t.wrong-c.wrong),gave:Math.max(0,gv(t)-gv(c))}}).filter(t=>t.answers>0)}
 /* Lab practice (Lab Practical Prep, CHEM 3B Virtual Labs) counts any wrong number as a miss, so it can hide how lecture games are going */
 const LAB_GAMES={labpractical:1,chem3blabs:1,chem3alabs:1,virtuallabs:1};
 const typeOk=(g,t)=>!t||(t==='lab'?!!LAB_GAMES[g]:!LAB_GAMES[g]);
@@ -409,14 +411,14 @@ function render(){
  const gm=g?SUM.games.find(x=>x.game===g):null;
  if(!c&&!$('fSearch').value.trim()){$('kSessions').textContent=(gm?gm.sessions:SUM.totals.sessions).toLocaleString();$('kSessLabel').textContent='study sessions'}
  else{$('kSessions').textContent=new Set(rows.map(x=>x.game)).size;$('kSessLabel').textContent='games with answers'}
- const tops=rows.filter(x=>x.answers>=min).map(x=>({...x,miss:x.wrong/x.answers}));
+ const tops=rows.filter(x=>tries(x)>=min).map(x=>({...x,miss:rmiss(x)}));
  const by={rate:(a,b)=>b.miss-a.miss||b.wrong-a.wrong,wrong:(a,b)=>b.wrong-a.wrong||b.miss-a.miss,answers:(a,b)=>b.answers-a.answers};
  tops.sort(by[sortBy]);TOPROWS=tops;
  const best=[...tops].sort(by.rate)[0];$('kTop').textContent=best?best.topic:'—';$('kTop').style.fontSize=best?'1.1rem':'';
  $('topicsCount').textContent=tops.length?tops.length+' with at least '+min+' answers':'';
  const show=$('topics').dataset.all==='1'?tops:tops.slice(0,25);
- $('topics').innerHTML=tops.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Answers</th><th class="n">Missed</th><th>Miss rate</th></tr></thead><tbody>'+
-  show.map(x=>'<tr><td class="first">'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?'<span class="chip">'+esc(x.mode)+'</span>':'')+'</td><td data-l="Game">'+esc(gname(x.game))+'</td><td class="inl" data-l="Course">'+esc(courseOf(x))+'</td><td class="n inl" data-l="Answers">'+x.answers+'</td><td class="n inl" data-l="Missed">'+x.wrong+'</td><td class="n" data-l="Miss rate">'+barHTML(x.miss)+' <small>'+pct(x.wrong,x.answers)+'</small></td></tr>').join('')+'</tbody></table>'+
+ $('topics').innerHTML=tops.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th><th>Miss rate</th></tr></thead><tbody>'+
+  show.map(x=>'<tr><td class="first">'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?'<span class="chip">'+esc(x.mode)+'</span>':'')+'</td><td data-l="Game">'+esc(gname(x.game))+'</td><td class="inl" data-l="Course">'+esc(courseOf(x))+'</td><td class="n inl" data-l="Tries">'+tries(x)+'</td><td class="n inl" data-l="Missed">'+(x.wrong-gv(x))+'</td><td class="n inl" data-l="Blank or shown">'+gv(x)+'</td><td class="n" data-l="Miss rate">'+barHTML(x.miss)+' <small>'+pct(x.wrong-gv(x),tries(x))+'</small></td></tr>').join('')+'</tbody></table>'+
   (tops.length>25?`<div class="more"><button class="btn" type="button" id="moreTopics">${$('topics').dataset.all==='1'?'Show top 25':'Show all '+tops.length}</button></div>`:'')
   :'<div class="empty">No topics with at least '+min+' answers for these filters. Try a longer time range or a lower minimum.</div>';
  const mt=$('moreTopics');if(mt)mt.onclick=()=>{$('topics').dataset.all=$('topics').dataset.all==='1'?'':'1';render()};
@@ -453,11 +455,11 @@ function renderGauges(){const ds=gaugeData();
 function prevMap(){const m={};PREV.forEach(t=>m[tk(t)]=t);return m}
 function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,10);
  if(!list.length)return '<div class="empty">No topics with at least '+min+' answers for these filters.</div>';
- return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&p.answers>=5?Math.round(100*p.wrong/p.answers):null,m=Math.round(100*x.miss);
-  return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+x.answers+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
-function renderHard(tops,min){$('hardNote').textContent=tops.length?'miss rate':'';$('hard').innerHTML=hardHTML(tops,min)}
+ return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&tries(p)>=5?Math.round(100*rmiss(p)):null,m=Math.round(100*x.miss);
+  return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
+function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'miss rate of real tries':'miss rate'):'';$('hard').innerHTML=hardHTML(tops,min)}
 function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
- SUM.topics.filter(x=>match(x)).forEach(x=>{const p=pm[tk(x)];if(!p||x.answers<need||p.answers<need)return;out.push({...x,now:x.wrong/x.answers,was:p.wrong/p.answers,d:x.wrong/x.answers-p.wrong/p.answers})});
+ SUM.topics.filter(x=>match(x)).forEach(x=>{const p=pm[tk(x)];if(!p||tries(x)<need||tries(p)<need)return;const now=rmiss(x),was=rmiss(p);out.push({...x,now,was,d:now-was})});
  return {better:out.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0,5),worse:out.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0,5),need}}
 function moversHTML(min){if(!SUMP)return '<div class="empty">'+(2*days>120?'The stats sheet keeps 120 days, so Semester has no period before to compare. Pick 30 days or 7 days.':'Loading the period before…')+'</div>';const m=moverData(min);
  const li=x=>'<li>'+esc(x.topic||'(no topic)')+'<small>'+esc(gname(x.game))+(courseOf(x)!=='—'?' · '+esc(courseOf(x)):'')+' · missed '+Math.round(100*x.was)+'% → <b class="'+(x.d<0?'up':'down')+'">'+Math.round(100*x.now)+'%</b></small></li>';
@@ -779,7 +781,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
   await loadTopQ();
   const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,q=$('fSearch').value.trim(),min=+$('fMin').value,rows=filtered();
   const A=sumOf(rows),P=sumOf(PREV.filter(x=>match(x))),r=rateOf(A),st=statusOf(r);
-  const tops=rows.filter(x=>x.answers>=min).map(x=>({...x,miss:x.wrong/x.answers}));
+  const tops=rows.filter(x=>tries(x)>=min).map(x=>({...x,miss:rmiss(x)}));
   const range={1:'Today',7:'Last 7 days',30:'Last 30 days',120:'This semester (120 days)'}[days]||('Last '+days+' days');
   const title=(c?courseName(c):'All classes')+(g?' · '+gname(g):'');
   const filt=[$('fType').value&&($('fType').value==='lab'?'Lab practice only':'Lecture games only'),INST&&'Instructor: '+instName(INST),m&&'Mode: '+m,q&&'Topics matching “'+q+'”','Topics with at least '+min+' answers'].filter(Boolean).join(' · ');
@@ -790,7 +792,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
   $('report').innerHTML='<h1>Class report · '+esc(title)+'</h1><p class="meta">'+range+' · made '+new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(filt?' · '+esc(filt):'')+'</p>'+
    '<div class="kpis"><div class="kpi"><b>'+A.answers.toLocaleString()+'</b><span>questions answered</span><em>'+(cmpOK(A.answers,P.answers)?deltaPct(A.answers,P.answers):'')+'</em></div><div class="kpi"><b>'+pct(A.answers-A.wrong,A.answers)+'</b><span>right on the first try</span><em>'+(P.answers>=MINPREV?deltaPts(r,rateOf(P)):'')+'</em></div><div class="kpi"><b>'+st[1]+'</b><span>overall status</span></div><div class="kpi"><b>'+gl.length+'</b><span>games used</span></div></div>'+
    (c?'':'<h2>How each class is doing</h2><div class="gauges">'+gaugeData().map(d=>gaugeHTML(d,false)).join('')+'</div>')+
-   '<h2>What to reteach (highest miss rate)</h2>'+(reteach.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Answers</th><th class="n">Missed</th><th class="n">Before</th></tr></thead><tbody>'+reteach.map(x=>{const p=pm[tk(x)];return '<tr><td>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+'</td><td>'+esc(gname(x.game))+'</td><td>'+esc(courseOf(x))+'</td><td class="n">'+x.answers+'</td><td class="n"><b>'+Math.round(100*x.miss)+'%</b></td><td class="n">'+(p&&p.answers>=5?Math.round(100*p.wrong/p.answers)+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>':'<p>No topics with enough answers.</p>')+
+   '<h2>What to reteach (highest miss rate)</h2>'+(reteach.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th><th class="n">Before</th></tr></thead><tbody>'+reteach.map(x=>{const p=pm[tk(x)];return '<tr><td>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+'</td><td>'+esc(gname(x.game))+'</td><td>'+esc(courseOf(x))+'</td><td class="n">'+tries(x)+'</td><td class="n"><b>'+Math.round(100*x.miss)+'%</b></td><td class="n">'+gv(x)+'</td><td class="n">'+(p&&tries(p)>=5?Math.round(100*rmiss(p))+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>':'<p>No topics with enough answers.</p>')+
    '<h2>Getting better and slipping</h2>'+moversHTML(min)+
    '<h2>First-try % by day ('+esc(dayScope())+')</h2><div class="chart">'+trendSVG()+'</div>'+
    '<h2>Most-missed questions</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+

@@ -53,7 +53,8 @@ function hubBuild_(kind, days, inst, values) {
   return hubSummary_(values, days, inst);
 }
 
-/* the summary: same numbers as the old doGet, plus slipsBy and insts */
+const HUB_GAVE = {blank: 1, revealed: 1, 'gave-up': 1};
+/* the summary: same numbers as the old doGet, plus slipsBy and insts (v11: plus gave = misses that were blank or answer shown) */
 function hubSummary_(values, days, instF) {
   const since = Date.now() - days * 864e5;
   const byTopic = {}, byGame = {}, byDay = {}, sessions = {}, bySlip = {}, slipsBy = {}, insts = {};
@@ -63,17 +64,18 @@ function hubSummary_(values, days, instF) {
     if (!(time >= since)) continue;
     if (ok !== '' && ok !== null) insts[ins] = (insts[ins] || 0) + 1;
     if (instF && ins !== instF) continue;
-    byGame[game] = byGame[game] || {game, answers: 0, wrong: 0, sessions: {}};
+    byGame[game] = byGame[game] || {game, answers: 0, wrong: 0, gave: 0, sessions: {}};
     byDay[day] = byDay[day] || {day, answers: 0, wrong: 0};
     if (session) { byGame[game].sessions[session] = 1; sessions[session] = 1; }
     if (ok === '' || ok === null) continue;
     const tk = [game, course, mode, topic].join('|');
-    byTopic[tk] = byTopic[tk] || {game, course, mode, topic, answers: 0, wrong: 0};
+    byTopic[tk] = byTopic[tk] || {game, course, mode, topic, answers: 0, wrong: 0, gave: 0};
     const w = Number(ok) === 0 ? 1 : 0;
     byTopic[tk].answers++; byTopic[tk].wrong += w;
     byGame[game].answers++; byGame[game].wrong += w;
     byDay[day].answers++; byDay[day].wrong += w;
     answers++; correct += 1 - w;
+    if (w && HUB_GAVE[slip]) { byTopic[tk].gave++; byGame[game].gave++; }   // v11: left blank, tapped Show answer or gave up (not a real try)
     if (slip) {
       bySlip[slip] = (bySlip[slip] || 0) + 1;
       const sk = [course, game, mode, slip].join('|');
@@ -83,7 +85,7 @@ function hubSummary_(values, days, instF) {
   return {
     generated: new Date().toISOString(), days, inst: instF,
     totals: {answers, correct, sessions: Object.keys(sessions).length},
-    games: Object.values(byGame).map(g => ({game: g.game, answers: g.answers, wrong: g.wrong, sessions: Object.keys(g.sessions).length}))
+    games: Object.values(byGame).map(g => ({game: g.game, answers: g.answers, wrong: g.wrong, gave: g.gave, sessions: Object.keys(g.sessions).length}))
       .sort((a, b) => b.answers - a.answers),
     topics: Object.values(byTopic).sort((a, b) => b.wrong - a.wrong),
     slips: Object.entries(bySlip).map(([slip, n]) => ({slip, n})).sort((a, b) => b.n - a.n),
