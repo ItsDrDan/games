@@ -217,6 +217,11 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
 #report .rq ol{margin:4px 0 0;padding-left:20px}#report .rq li.k{color:#145c3d;font-weight:700}
 #report .foot{color:#666;font-size:10px;margin-top:14px}
 #report ol{margin:2px 0 6px;padding-left:20px}#report ol li{margin:1px 0}
+#report h3{font-size:12.5px;margin:10px 0 3px;color:#8D191B}#report .fcc th{width:140px;text-align:left;color:#555;font-weight:600}#report .blank{display:inline-block;min-width:260px;border-bottom:1px solid #999;height:12px}
+#report .slopage{break-before:page}#report .lines{height:150px;background:repeating-linear-gradient(transparent 0 23px,#bbb 23px 24px)}#report .muted{color:#555}
+#acsForm details{margin:10px 0}#acsForm summary{cursor:pointer;font-weight:700;color:var(--maroon);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;border:1px dashed #d9b9b6;border-radius:12px;padding:8px 12px;background:#fdf7f6}#acsForm summary::-webkit-details-marker{display:none}#acsForm summary::before{content:'▸';display:inline-block;transition:transform .15s}#acsForm details[open] summary::before{transform:rotate(90deg)}
+.acsf{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}.acsf legend{font-size:.82rem;font-weight:700;color:var(--muted);padding:0 4px}
+.acsl{display:flex;flex-direction:column;font-size:.78rem;color:var(--muted);font-weight:600;gap:3px;flex:1 1 120px}.acsl input{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%}
 </style>
 </head>
 <body>
@@ -298,7 +303,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <h2 id="hSlo">By learning outcome (SLO) <small id="sloNote"></small></h2>
   <p class="lead">Miss rate of real tries for each Student Learning Outcome in the course outline (CHEM 3A, 3B, 1A, 1B, 28A, 28B). A topic can practice more than one outcome. Tap one to see its hardest topics, or search “SLO 2”. <a href="sorting.html" class="sortlink">How topics are sorted →</a></p>
   <div id="slos"></div>
-  <div class="ptools noprint" id="sloTools" hidden><button class="btn" type="button" id="sloReportBtn">📄 SLO report (PDF)</button> <button class="btn" type="button" id="sloCsvBtn">⬇ SLO report (CSV)</button></div>
+  <div class="ptools noprint" id="sloTools" hidden><div id="acsForm"></div><button class="btn" type="button" id="sloReportBtn">📄 SLO report (PDF)</button> <button class="btn" type="button" id="sloCsvBtn">⬇ SLO report (CSV)</button></div>
  </section>
  <div class="grid2" data-tab="overview">
   <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">Top 10 by miss rate for these filters. Answers left blank or revealed with Show answer are listed beside the rate, not counted as misses. “was” = the period before.</p><div id="hard"></div></section>
@@ -501,7 +506,7 @@ function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss
 function sloGroups(){const g={};SUM.topics.forEach(x=>{if(!match(x,false,false,true))return;sloOf(x).forEach(n=>{const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)})});return g}
 function syncSortLinks(){const c=$('fCourse').value,u='sorting.html'+(c&&(hasBook(c)||hasSlo(c))?'?course='+encodeURIComponent(c)+(chapSel()?'&ch='+chapSel():'')+(sloSel()?'&slo='+sloSel():''):'');document.querySelectorAll('.sortlink').forEach(a=>a.href=u)}
 function renderSlos(){const el=$('slos');if(!el||!window.CHAPTERS)return;const c=$('fCourse').value;
- $('sloTools').hidden=!hasSlo(c);
+ $('sloTools').hidden=!hasSlo(c);sloAcsForm();
  if(!hasSlo(c)){const have=['3A','3B','1A','1B','28A','28B'].filter(k=>SUM.topics.some(x=>courseOf(x)===k));$('sloNote').textContent='';
   el.innerHTML='<div class="empty">Pick a class to see its learning outcomes: '+have.map(k=>'<button type="button" class="btn" data-pickc="'+k+'">'+esc(courseName(k))+'</button>').join(' ')+'</div>';
   el.querySelectorAll('[data-pickc]').forEach(b=>b.onclick=()=>{$('fCourse').value=b.dataset.pickc;onFilter()});return}
@@ -875,35 +880,63 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
  }finally{b.disabled=false;b.textContent='📄 Report / PDF'}
 }
 /* ---------- SLO report: for program review (eLumen); practice data per course outcome ---------- */
-const SLO_BENCH=0.70;   /* same line as "On track" on the gauges */
+/* Department success criteria, from the Chemistry department's course-level assessment reports (FA21–FA23 cycle).
+   v = the success line in %, or null when the criterion is a share of students rather than an average. */
+const SLO_CRIT={
+ '3A':{1:{v:55,how:'ACS General-Organic-Biochemistry final, SLO 1 questions',rule:'average of 55% or better (50th percentile on the ACS norms)'},2:{v:55,how:'ACS General-Organic-Biochemistry final, SLO 2 questions',rule:'average of 55% or better (50th percentile on the ACS norms)'},3:{v:70,how:'Lab practical',rule:'average of 70% or better on the lab practical'}},
+ '3B':{1:{v:50,how:'ACS General-Organic-Biochemistry final, SLO 1 questions',rule:'average of 50% or better on the SLO questions'},2:{v:50,how:'ACS final, SLO 2 questions',rule:'average of 50% or better on the SLO questions'},3:{v:50,how:'ACS final, SLO 3 questions',rule:'average of 50% or better on the SLO questions'},4:{v:50,how:'ACS final, SLO 4 questions',rule:'average of 50% or better on the SLO questions'},5:{v:null,how:'Lab experiments',rule:'share of students successful on the lab experiments'}},
+ '1A':{1:{v:59,how:'ACS General Chemistry final, SLO 1 questions',rule:'as well as or better than the national average of 59%'},2:{v:56,how:'ACS General Chemistry final, SLO 2 questions',rule:'as well as or better than the national average of 56%'},3:{v:null,how:'Redox Titration lab practical',rule:'share of students successful on the lab practical'}},
+ '1B':{1:{v:53,how:'ACS General Chemistry final, SLO 1 questions',rule:'as well as or better than the national average of 53%'},2:{v:57,how:'ACS General Chemistry final, SLO 2 questions',rule:'as well as or better than the national average of 57%'},3:{v:null,how:'Qualitative Analysis lab practical',rule:'share of students successful on the lab practical'}},
+ '28A':{1:{v:50,how:'ACS Organic final, SLO 1 questions',rule:'a student answers 50% or more of the SLO questions correctly'},2:{v:50,how:'ACS Organic final, SLO 2 questions',rule:'a student answers 50% or more of the SLO questions correctly'},3:{v:50,how:'ACS Organic final, SLO 3 questions',rule:'a student answers 50% or more of the SLO questions correctly'}},
+ '28B':{1:{v:50,how:'ACS Organic final, SLO 1 questions',rule:'a student answers 50% or more of the SLO questions correctly'},2:{v:50,how:'ACS Organic final, SLO 2 questions',rule:'a student answers 50% or more of the SLO questions correctly'},3:{v:50,how:'ACS Organic final, SLO 3 questions',rule:'a student answers 50% or more of the SLO questions correctly'},4:{v:50,how:'ACS Organic final, SLO 4 questions',rule:'a student answers 50% or more of the SLO questions correctly'},5:{v:50,how:'ACS Organic final, SLO 5 questions',rule:'a student answers 50% or more of the SLO questions correctly'}}};
+const crit=(c,n)=>(SLO_CRIT[c]||{})[n]||{v:null,how:'Department assessment',rule:'see the course-level assessment report'};
+/* Official results typed in at print time: kept only in this page's memory, never saved or sent anywhere. */
+let ACS_IN={};
+function sloAcsForm(){const c=$('fCourse').value,box=$('acsForm');if(!box)return;if(!hasSlo(c)){box.innerHTML='';return}if(box.dataset.course===c)return;box.dataset.course=c;ACS_IN={};
+ box.innerHTML='<details><summary>Add official results for this report (optional)</summary><p class="lead">Type the department’s results (ACS or lab practical) to print them next to practice. They stay on this screen only: nothing is saved or sent.</p>'+
+  '<label class="acsl">Assessment term<input type="text" id="acsTerm" placeholder="e.g. FA25" autocomplete="off"></label>'+
+  CHAPTERS.SLOS[c].map((t,i)=>{const n=i+1,cr=crit(c,n);return '<fieldset class="acsf"><legend>SLO '+n+' · '+esc(cr.how)+'</legend><label class="acsl">All students %<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-acs="'+n+'" data-k="all"></label><label class="acsl">Passing (C or better) %<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-acs="'+n+'" data-k="pass"></label><label class="acsl">Students assessed<input type="number" inputmode="numeric" min="0" step="1" data-acs="'+n+'" data-k="n"></label></fieldset>'}).join('')+'</details>';
+ box.querySelectorAll('input').forEach(el=>el.addEventListener('input',()=>{if(el.id==='acsTerm'){ACS_IN.term=el.value.trim();return}const n=el.dataset.acs,k=el.dataset.k,v=el.value===''?null:+el.value;(ACS_IN[n]=ACS_IN[n]||{})[k]=Number.isFinite(v)?v:null}))}
 function sloReportData(){const c=$('fCourse').value,L=CHAPTERS.SLOS[c],min=Math.max(5,Math.round(+$('fMin').value/2));
  const rows=SUM.topics.filter(x=>match(x,false,true,true)),prev=PREV.filter(x=>match(x,false,true,true));
  return L.map((txt,i)=>{const n=i+1,ts=rows.filter(x=>sloOf(x).includes(n)),ps=prev.filter(x=>sloOf(x).includes(n)),o=ts.reduce((a,x)=>(a.answers+=x.answers,a.wrong+=x.wrong,a.gave+=gv(x),a),{answers:0,wrong:0,gave:0}),po=ps.reduce((a,x)=>(a.answers+=x.answers,a.wrong+=x.wrong,a.gave+=gv(x),a),{answers:0,wrong:0,gave:0});
   const t=tries(o),right=t?1-rmiss(o):null,pt=tries(po),pr=pt&&rateOK(t,pt)?1-rmiss(po):null;
   const ranked=ts.filter(x=>tries(x)>=min).map(x=>({...x,right:1-rmiss(x)}));
   const games=Object.values(ts.reduce((a,x)=>{const k=x.game,g=a[k]||(a[k]={game:k,tries:0});g.tries+=tries(x);return a},{})).sort((a,b)=>b.tries-a.tries);
-  return {n,txt,tries:t,gave:o.gave,right,prev:pr,met:right==null?null:right>=SLO_BENCH,topics:ts.length,hard:[...ranked].sort((a,b)=>a.right-b.right||tries(b)-tries(a)).slice(0,5),
-   strong:[...ranked].sort((a,b)=>b.right-a.right||tries(b)-tries(a)).slice(0,3),games:games.slice(0,4),all:ts}})}
+  const chaps=Object.values(ts.reduce((a,x)=>{const k=chOf(x);if(!k)return a;const g=a[k]||(a[k]={ch:k,answers:0,wrong:0,gave:0});g.answers+=x.answers;g.wrong+=x.wrong;g.gave+=gv(x);return a},{})).filter(g=>tries(g)>=min).map(g=>({...g,right:1-rmiss(g)})).sort((a,b)=>a.right-b.right).slice(0,3);
+  return {n,txt,tries:t,gave:o.gave,right,prev:pr,crit:crit(c,n),topics:ts.length,hard:[...ranked].sort((a,b)=>a.right-b.right||tries(b)-tries(a)).slice(0,5),
+   strong:[...ranked].sort((a,b)=>b.right-a.right||tries(b)-tries(a)).slice(0,3),games:games.slice(0,4),chaps,all:ts}})}
 function sloRange(){const end=new Date(),start=new Date(end.getTime()-days*864e5),f=d=>d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
  const m=end.getMonth(),term=m>=7?'Fall '+end.getFullYear():m<=4?'Spring '+end.getFullYear():'Summer '+end.getFullYear();
  return {term,text:f(start)+' – '+f(end)+' ('+({1:'today',7:'last 7 days',30:'last 30 days',120:'this semester'}[days]||'last '+days+' days')+')'}}
-function makeSloReport(){const c=$('fCourse').value;if(!SUM||!hasSlo(c))return;const D=sloReportData(),R=sloRange();
+/* The department's Course-Level Assessment Report form, one page per SLO, with practice data as formative evidence. */
+function makeSloReport(){const c=$('fCourse').value;if(!SUM||!hasSlo(c))return;const D=sloReportData(),R=sloRange(),A=ACS_IN,term=A.term||'';
  const filt=[INST&&'Instructor: '+instName(INST),$('fGame').value&&'Game: '+gname($('fGame').value),$('fMode').value&&'Mode: '+$('fMode').value,$('fType').value&&($('fType').value==='lab'?'Lab practice only':'Lecture games only'),$('fSearch').value.trim()&&'Topics matching “'+$('fSearch').value.trim()+'”'].filter(Boolean);
- const pc=v=>v==null?'—':Math.round(100*v)+'%',chg=d=>d.prev==null||d.right==null?'—':(d.right-d.prev>=0?'▲ ':'▼ ')+Math.abs(Math.round(100*(d.right-d.prev)))+' pts';
+ const pc=v=>v==null?'—':(Math.round(10*v)/10)+'%',pr=v=>v==null?'—':Math.round(100*v)+'%';
  const topicLi=x=>'<li>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+' · '+esc(gname(x.game))+' — <b>'+Math.round(100*x.right)+'%</b> right of '+tries(x)+'</li>';
- $('report').innerHTML='<h1>SLO report · '+esc(courseName(c))+'</h1><p class="meta">'+esc(R.term)+' · '+esc(R.text)+' · made '+new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(filt.length?' · '+esc(filt.join(' · ')):'')+'</p>'+
-  '<p>Outcomes: '+esc(CHAPTERS.SLO_SOURCE[c])+'. Benchmark: <b>'+Math.round(100*SLO_BENCH)+'% right on the first try</b>.</p>'+
-  '<table><thead><tr><th>SLO</th><th>Outcome</th><th class="n">Tries</th><th class="n">Right</th><th>Benchmark</th><th class="n">Change</th><th class="n">Topics</th></tr></thead><tbody>'+
-  D.map(d=>'<tr><td style="white-space:nowrap"><b>SLO '+d.n+'</b></td><td>'+esc(d.txt)+'</td><td class="n">'+d.tries.toLocaleString()+'</td><td class="n"><b>'+pc(d.right)+'</b></td><td>'+(d.met==null?'No practice yet':d.met?'✓ Met':'✕ Not met')+'</td><td class="n">'+chg(d)+'</td><td class="n">'+d.topics+'</td></tr>').join('')+'</tbody></table>'+
-  D.map(d=>'<h2>SLO '+d.n+': '+esc(d.txt)+'</h2>'+(d.tries?'<p><b>'+pc(d.right)+'</b> right on the first try across '+d.tries.toLocaleString()+' tries'+(d.gave?' (+'+d.gave.toLocaleString()+' left blank or revealed with Show answer, not counted)':'')+'. Practiced most in: '+d.games.map(g=>esc(gname(g.game))+' ('+g.tries.toLocaleString()+')').join(', ')+'.</p>'+
-   (d.hard.length?'<p><b>Hardest topics</b></p><ol>'+d.hard.map(topicLi).join('')+'</ol>':'')+(d.strong.length?'<p><b>Strongest topics</b></p><ol>'+d.strong.map(topicLi).join('')+'</ol>':''):'<p>No practice yet in this range.</p>')).join('')+
-  '<p class="foot">How to read this: these numbers come from students’ anonymous practice in Dr. Dan’s study games (no names or student IDs), not from graded exams. Each practice topic is placed under every outcome it practices, so one topic can count toward two outcomes; the full list is at itsdrdan.github.io/games/sorting.html. “Right” leaves out answers left blank or revealed with Show answer. “Change” compares with the same length of time just before this range when both have enough answers. Chemistry Professor Hub · itsdrdan.github.io/games/stats.html</p>';
+ const field=(lbl,val)=>'<tr><th>'+lbl+'</th><td>'+val+'</td></tr>';
+ const head='<table class="fcc"><tbody>'+field('Date',new Date().toLocaleDateString([],{dateStyle:'long'}))+field('Division','MSE')+field('Department','Chemistry')+field('Course','CHEM '+esc(c))+field('Persons involved','<span class="blank"></span>')+'</tbody></table>';
+ const pages=D.map(d=>{const a=A[d.n]||{},cr=d.crit,hasA=a.all!=null||a.pass!=null,diff=hasA&&d.right!=null&&a.all!=null?Math.round(100*d.right)-Math.round(a.all):null;
+  const res='<table><thead><tr><th>Measure</th><th class="n">Students / tries</th><th class="n">All</th><th class="n">Passing (C or better)</th><th class="n">Department line</th></tr></thead><tbody>'+
+   '<tr><td>Practice · '+esc(R.term)+' (formative)</td><td class="n">'+d.tries.toLocaleString()+' tries</td><td class="n"><b>'+pr(d.right)+'</b></td><td class="n">—</td><td class="n">'+(cr.v==null?'—':cr.v+'%')+'</td></tr>'+
+   '<tr><td>Official assessment'+(term?' · '+esc(term):'')+'</td><td class="n">'+(a.n!=null?a.n.toLocaleString()+' students':'—')+'</td><td class="n"><b>'+pc(a.all)+'</b></td><td class="n">'+pc(a.pass)+'</td><td class="n">'+(cr.v==null?'—':cr.v+'%')+'</td></tr></tbody></table>'+
+   (diff!=null?'<p>Practice ran <b>'+Math.abs(diff)+' points '+(diff>=0?'above':'below')+'</b> the official result for all students.</p>':'<p class="muted">'+(hasA?'':'No official result was entered for this outcome, so practice is shown on its own. ')+'Practice and the official assessment measure different things: practice is low-stakes and can be repeated.</p>')+
+   '<p class="muted">Projection: not made yet. Once two or more semesters have both practice and official results, the usual gap between them can be used to estimate the official result from mid-semester practice.</p>';
+  return '<section class="slopage"><h2>SLO #'+d.n+': '+esc(d.txt)+'</h2>'+
+   '<h3>Assessment Methods &amp; Criteria</h3><p><b>Official assessment:</b> '+esc(cr.how)+'. Success: '+esc(cr.rule)+'.</p><p><b>Supporting evidence (this report):</b> anonymous practice in Dr. Dan’s study games, '+esc(R.text)+', '+d.tries.toLocaleString()+' first tries on '+d.topics+' topics that practice this outcome'+(d.gave?' (another '+d.gave.toLocaleString()+' were left blank or revealed with Show answer and are not counted)':'')+'. Practice is formative: ungraded and repeatable, so it is shown beside the official result, not in place of it.</p>'+
+   '<h3>Assessment Results</h3>'+res+
+   (d.tries?'<p><b>Practiced most in:</b> '+d.games.map(g=>esc(gname(g.game))+' ('+g.tries.toLocaleString()+')').join(', ')+'.</p>'+(d.chaps.length?'<p><b>Weakest chapters in practice:</b> '+d.chaps.map(g=>esc(CHAPTERS.chapterName(c,g.ch))+' ('+Math.round(100*g.right)+'% right)').join('; ')+'.</p>':'')+
+    (d.hard.length?'<p><b>Hardest topics in practice</b></p><ol>'+d.hard.map(topicLi).join('')+'</ol>':'')+(d.strong.length?'<p><b>Strongest topics in practice</b></p><ol>'+d.strong.map(topicLi).join('')+'</ol>':''):'<p>No practice on this outcome in this range.</p>')+
+   '<h3>Assessment Reflection &amp; Analysis</h3><p class="muted">What went well? What challenges did you encounter? Would you change teaching methods, the SLO itself, or the assessment? What changes resulted? What are your goals to improve student learning?</p><div class="lines"></div></section>'}).join('');
+ $('report').innerHTML='<h1>FCC Course-Level Assessment Report · CHEM '+esc(c)+'</h1><p class="meta">Practice data supplement · '+esc(R.term)+' · '+esc(R.text)+' · made '+new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(filt.length?' · '+esc(filt.join(' · ')):'')+'</p>'+head+
+  '<h2>Summary</h2><table><thead><tr><th>SLO</th><th class="n">Practice</th><th class="n">Official'+(term?' ('+esc(term)+')':'')+'</th><th class="n">Department line</th></tr></thead><tbody>'+D.map(d=>{const a=A[d.n]||{};return '<tr><td style="white-space:nowrap"><b>SLO #'+d.n+'</b></td><td class="n">'+pr(d.right)+'</td><td class="n">'+pc(a.all)+'</td><td class="n">'+(d.crit.v==null?esc(d.crit.rule):d.crit.v+'%')+'</td></tr>'}).join('')+'</tbody></table>'+pages+
+  '<p class="foot">Practice numbers: anonymous practice in Dr. Dan’s study games (no names or student IDs); “right” is the first try, leaving out answers left blank or revealed with Show answer. Each practice topic counts toward every outcome it practices (itsdrdan.github.io/games/sorting.html). Official results are typed in at print time and are not stored by the hub. Department lines are from the Chemistry department’s course-level assessment reports.</p>';
  document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
  setTimeout(()=>{window.print();setTimeout(()=>{if(!matchMedia('print').matches)done()},1500)},50)}
-function sloCsv(){const c=$('fCourse').value;if(!SUM||!hasSlo(c))return;const D=sloReportData(),R=sloRange();
- const rows=[];D.forEach(d=>{rows.push([courseName(c),R.term,'SLO '+d.n,'(all topics)','','','',d.tries,d.right==null?'':Math.round(100*d.right),d.gave,d.met==null?'':d.met?'Met':'Not met',d.txt]);
-  d.all.filter(x=>tries(x)>0).sort((a,b)=>tries(b)-tries(a)).forEach(x=>rows.push([courseName(c),R.term,'SLO '+d.n,x.topic,gname(x.game),x.mode||'',chOf(x)?CHAPTERS.chapterName(c,chOf(x)):'',tries(x),Math.round(100*(1-rmiss(x))),gv(x),'',d.txt]))});
- csv('slo-report-'+c+'-'+days+'d.csv',['Course','Term','SLO','Topic','Game','Mode','Chapter','Tries','Right %','Blank or shown','Benchmark ('+Math.round(100*SLO_BENCH)+'%)','Outcome'],rows)}
+function sloCsv(){const c=$('fCourse').value;if(!SUM||!hasSlo(c))return;const D=sloReportData(),R=sloRange(),A=ACS_IN;
+ const rows=[];D.forEach(d=>{const a=A[d.n]||{};rows.push([courseName(c),R.term,'SLO '+d.n,'(all topics)','','','',d.tries,d.right==null?'':Math.round(100*d.right),d.gave,d.crit.v==null?'':d.crit.v,a.all==null?'':a.all,a.pass==null?'':a.pass,A.term||'',d.crit.how,d.txt]);
+  d.all.filter(x=>tries(x)>0).sort((a,b)=>tries(b)-tries(a)).forEach(x=>rows.push([courseName(c),R.term,'SLO '+d.n,x.topic,gname(x.game),x.mode||'',chOf(x)?CHAPTERS.chapterName(c,chOf(x)):'',tries(x),Math.round(100*(1-rmiss(x))),gv(x),'','','','','',d.txt]))});
+ csv('slo-report-'+c+'-'+days+'d.csv',['Course','Term','SLO','Topic','Game','Mode','Chapter','Practice tries','Practice right %','Blank or shown','Department line %','Official all %','Official passing %','Official term','Official assessment','Outcome'],rows)}
 $('sloReportBtn').onclick=makeSloReport;$('sloCsvBtn').onclick=sloCsv;
 /* ---------- CSV ---------- */
 function csv(name,head,rows){const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
