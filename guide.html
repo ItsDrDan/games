@@ -7,162 +7,281 @@
 <meta name="description" content="A short guide to the Chemistry Professor Hub: reading the numbers, finding what to reteach, SLO reports, seeing only your own students, and adding practice stats to your own study game with a free AI chat.">
 <link rel="icon" href="assets/logo-32.png">
 <style>
-:root{--bg:#f6f3f2;--panel:#fff;--ink:#222222;--muted:#4f5153;--line:#e2dcdc;--maroon:#8D191B;--good:#1f8a5b;--warn:#b26a00;--bad:#c9302c;--r:18px}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#efe6e4,#f6f3f2 240px);color:var(--ink)}
-a{color:var(--maroon)}
-.fccstrip{background:var(--maroon);color:#fff;font-size:13px}
-.fccstrip a{color:#fff;text-decoration:none;font-weight:600}.fccstrip a:hover,.fccstrip a:focus-visible{text-decoration:underline}
-.fccstrip .in{max-width:900px;margin:0 auto;padding:5px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.wrap{max-width:900px;margin:0 auto;padding:18px 16px 48px}
-h1{font-size:1.6rem;margin:6px 0 4px;color:var(--maroon)}
-.lead{color:var(--muted);margin:0 0 14px}
-.panel{background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.panel h2{font-size:1.15rem;margin:0 0 8px;color:var(--maroon)}
-.panel h3{font-size:1rem;margin:14px 0 4px}
-ol,ul{padding-left:22px;margin:6px 0}li{margin:4px 0}
-.toc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;padding:0;list-style:none}
-.toc a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;text-decoration:none;font-weight:600;font-size:.92rem}
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;cursor:pointer;color:var(--maroon);font-weight:700;min-height:44px;text-decoration:none}
-.btn.primary{background:var(--maroon);color:#fff;border-color:var(--maroon)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-.key{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0}
-.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
-.task{border-left:4px solid var(--maroon);padding:2px 0 2px 12px;margin:12px 0}
-.task b{display:block}
-code{background:#f4eeee;border-radius:6px;padding:1px 5px;font-size:.9em;overflow-wrap:anywhere}
-pre{background:#f7f3f3;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
-.note{background:#fff8e6;border:1px solid #f0d9a0;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.95rem}
-.muted{color:var(--muted);font-size:.9rem}
-#copyMsg{font-weight:600;color:var(--good)}
-@media print{.fccstrip,.toc,.row .btn{display:none}.panel{break-inside:avoid;box-shadow:none}}
+/* layout and look follow the FCC-Chem CHEM 3A syllabus page (fcc-chem.github.io/tools/gilley/syllabus) */
+:root{--red:#C41230;--red-dark:#8E0D23;--coral:#E85D75;--gold:#F4B860;--cream:#FFF8F3;--paper:#FFFFFF;--ink:#2B2B2B;--ink-soft:#5A5450;
+ --line:#F0E2D8;--green:#2E7D53;--green-soft:#EAF6EF;--sky:#EAF4FB;--amber:#e8a33d}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+a{color:var(--red-dark)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.hero{background:linear-gradient(140deg,var(--red) 0%,var(--red-dark) 70%);color:#fff;padding:24px 0 30px;position:relative;overflow:hidden}
+.hero::after{content:"📊";position:absolute;right:-20px;bottom:-60px;font-size:230px;opacity:.08;transform:rotate(-12deg)}
+.school-line{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:2.5px;text-transform:uppercase;opacity:.92;flex-wrap:wrap}
+.school-line a{color:#fff;text-decoration:none}.school-line .heart{color:var(--gold)}
+.hero h1{font-size:clamp(30px,6vw,50px);line-height:1.1;margin:14px 0 4px;font-weight:800}
+.hero .sub{font-size:clamp(16px,2.6vw,20px);opacity:.95}
+.idcard{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.idcard span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:7px 14px;border-radius:999px;font-size:14px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;position:relative;z-index:1}
+.cta a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;font-weight:800;text-decoration:none;font-size:15px}
+.cta .go{background:#fff;color:var(--red-dark)}
+.cta .ghost{border:1.5px solid rgba(255,255,255,.6);color:#fff}
+.btnbar{background:var(--paper);border-bottom:2px solid var(--red);padding:14px 0 12px;position:sticky;top:0;z-index:20}
+.navgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.navgrid button{position:relative;border:1.5px solid var(--line);background:var(--cream);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:700;color:var(--ink-soft);cursor:pointer;transition:.15s;font-family:inherit;min-height:44px}
+.navgrid button:hover{border-color:var(--coral);color:var(--red);transform:translateY(-1px)}
+.navgrid button.sel{background:var(--red);border-color:var(--red);color:#fff}
+.navgrid button.all{border-style:dashed}
+.navgrid button.read::after{content:"✓";position:absolute;top:-7px;right:-7px;width:18px;height:18px;background:var(--green);color:#fff;border-radius:50%;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.progress{max-width:420px;margin:10px auto 0;text-align:center;font-size:13px;color:var(--ink-soft)}
+.pbar{height:8px;background:var(--line);border-radius:99px;margin-top:5px;overflow:hidden}
+#pfill{height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--green));border-radius:99px;transition:width .3s}
+@media(max-width:600px){.btnbar{position:static}.navgrid button{font-size:13px;padding:8px 11px}}
+section{padding:32px 0 6px}
+section.hidden{display:none}
+h2{font-size:26px;color:var(--red-dark);margin-bottom:4px;line-height:1.25}
+.kicker{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--coral);font-weight:700}
+.lede{color:var(--ink-soft);max-width:720px;margin-bottom:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:14px 0;box-shadow:0 1px 3px rgba(140,90,60,.05)}
+ol.steps{counter-reset:s;list-style:none}
+ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;background:var(--red);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+@media(max-width:760px){.duo,.trio{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(140,90,60,.05)}
+.panel .tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:10px;background:#FBE9EC;color:var(--red)}
+.panel.basics{border-top:4px solid var(--red)}
+.panel.howto{border-top:4px solid var(--green)}.panel.howto .tag{background:var(--green-soft);color:var(--green)}
+.panel.sky{border-top:4px solid #5aa7d6}.panel.sky .tag{background:var(--sky);color:#2c6f99}
+.panel h3{font-size:17px;margin-bottom:6px}
+.panel p,.panel li{font-size:14.5px}
+.panel ul{padding-left:18px}
+ul.clean{list-style:none;padding-left:0!important}
+ul.clean li{padding:5px 0 5px 24px;position:relative}
+ul.clean li::before{content:"→";position:absolute;left:0;color:var(--green);font-weight:800}
+.banner{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px 18px;margin:16px 0;font-size:15px}
+.banner .ico{font-size:20px;line-height:1.3}
+.banner.love{background:#FDEEF1;border:1px solid #F5C6CF}
+.banner.gold{background:#FEF6E7;border:1px solid #F2DDB0}
+.banner.info{background:var(--sky);border:1px solid #C9E2F2}
+.banner.green{background:var(--green-soft);border:1px solid #BFE3CE}
+.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.colors div{border-radius:12px;padding:12px 14px;color:#fff;font-weight:700;line-height:1.3}
+.colors small{display:block;font-weight:500;opacity:.95;font-size:13px}
+@media(max-width:520px){.colors{grid-template-columns:1fr}}
+details{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 18px}
+details summary{cursor:pointer;font-weight:700;padding:14px 26px 14px 0;color:var(--red-dark);list-style:none;position:relative;min-height:44px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";position:absolute;right:0;top:10px;font-size:22px;color:var(--coral)}
+details[open] summary::after{content:"–"}
+details .body{padding:0 0 16px;font-size:14.5px}
+details .body p+p,details .body ol,details .body ul{margin-top:8px}
+details .body ol,details .body ul{padding-left:20px}
+details .ico{margin-right:6px}
+code{background:#FBE9EC;border-radius:6px;padding:1px 6px;font-size:.88em;overflow-wrap:anywhere}
+pre{background:#FDFAF7;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:13px;white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.bigbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;border:2px solid var(--red)}
+.bigbtn.fill{background:var(--red);color:#fff}
+.bigbtn.line{background:#fff;color:var(--red-dark)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+#copyMsg{font-weight:700;color:var(--green)}
+.tabcard .emoji{font-size:28px;line-height:1}
+.nextbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.nextbar button{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;color:var(--red-dark);cursor:pointer;min-height:46px}
+.nextbar button:hover{border-color:var(--coral)}
+footer{background:var(--red-dark);color:#fff;margin-top:44px;padding:28px 0}
+footer a{color:var(--gold)}
+@media print{.btnbar,.cta,.nextbar,.row .bigbtn{display:none}section{display:block!important}details{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.navgrid button{transition:none}}
 </style>
 </head>
 <body>
-<div class="fccstrip"><div class="in"><span><a href="https://www.fresnocitycollege.edu/">Fresno City College</a> · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry</a></span><span>Dr. Dan’s Study Games</span></div></div>
+<header class="hero">
+ <div class="wrap">
+  <div class="school-line"><a href="https://www.fresnocitycollege.edu/">Fresno City College</a> · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry</a> <span class="heart">♥</span> Dr. Dan’s Study Games</div>
+  <h1>Chemistry Professor Hub</h1>
+  <p class="sub">How to use it, in a few minutes: what students find hard, what to reteach, and your SLO reports.</p>
+  <div class="idcard"><span>📊 Anonymous practice data</span><span>🆓 Free, no sign-up</span><span>📱 Works on phones</span></div>
+  <div class="cta"><a class="go" href="stats.html">Open the hub →</a><a class="ghost" href="#add" data-go="add">🧩 Add stats to my game</a></div>
+ </div>
+</header>
+
+<nav class="btnbar" aria-label="Guide sections">
+ <div class="wrap">
+  <div class="navgrid" id="nav">
+   <button type="button" data-sec="start">🚀 Start here</button>
+   <button type="button" data-sec="numbers">🔢 The numbers</button>
+   <button type="button" data-sec="tasks">✅ Common tasks</button>
+   <button type="button" data-sec="tabs">🗂 Each tab</button>
+   <button type="button" data-sec="mine">🧑‍🏫 Only my students</button>
+   <button type="button" data-sec="add">🧩 Add stats to a game</button>
+   <button type="button" data-sec="privacy">🔒 Privacy</button>
+   <button type="button" class="all" data-sec="all">📖 Whole guide</button>
+  </div>
+  <div class="progress" aria-live="polite"><span id="ptext">0 of 7 sections read</span><div class="pbar"><div id="pfill"></div></div></div>
+ </div>
+</nav>
+
 <main class="wrap">
-<p><a href="stats.html">← Back to the Chemistry Professor Hub</a></p>
-<h1>How to use the Chemistry Professor Hub</h1>
-<p class="lead">The hub shows how students are doing in the study games: which chapters, learning outcomes, topics and questions they find hardest. It's anonymous (no names or student IDs) and free, with nothing to sign up for.</p>
-<ul class="toc">
- <li><a href="#start">Start here</a></li>
- <li><a href="#numbers">Reading the numbers</a></li>
- <li><a href="#tasks">Common tasks</a></li>
- <li><a href="#tabs">What's on each tab</a></li>
- <li><a href="#mine">Only my students</a></li>
- <li><a href="#add">Add stats to your game</a></li>
- <li><a href="#privacy">Privacy</a></li>
-</ul>
 
-<section class="panel" id="start">
-<h2>Start here (2 minutes)</h2>
-<ol>
- <li>Open the hub: <a href="stats.html">itsdrdan.github.io/games/stats.html</a>.</li>
- <li>Pick a time range at the top: <b>Today</b>, <b>7 days</b>, <b>30 days</b> or <b>Semester</b>.</li>
- <li>Pick your class in the <b>Course</b> menu, or tap the class under <b>How each class is doing</b>.</li>
- <li>Read down the page: <b>By chapter</b> and <b>By learning outcome (SLO)</b> show where students are strong or struggling, and <b>Hardest topics</b> shows the ten topics to reteach first.</li>
- <li>Tap a chapter, an outcome or a class gauge to filter everything to it. <b>↺ Reset filters</b> clears them.</li>
-</ol>
-<p class="muted">Bookmark a view: the address bar keeps your filters, so a link like <code>stats.html?course=3A&amp;days=7</code> opens straight to that class and week.</p>
+<section id="start">
+ <div class="kicker">2 minutes</div>
+ <h2>Start here</h2>
+ <p class="lede">The hub shows how students are doing in the study games: which chapters, learning outcomes, topics and questions they find hardest.</p>
+ <div class="card"><ol class="steps">
+  <li><b>Open the hub:</b> <a href="stats.html">itsdrdan.github.io/games/stats.html</a></li>
+  <li><b>Pick a time range</b> at the top: Today, 7 days, 30 days or Semester.</li>
+  <li><b>Pick your class</b> in the Course menu, or tap its gauge under “How each class is doing”.</li>
+  <li><b>Read down the page:</b> By chapter and By learning outcome show strengths and gaps; Hardest topics lists the ten to reteach first.</li>
+  <li><b>Tap to dig in:</b> a chapter, outcome or class gauge filters everything to it. ↺ Reset filters clears them.</li>
+ </ol></div>
+ <div class="banner gold"><span class="ico">🔖</span><div><b>Bookmark a view.</b> The address bar keeps your filters, so a link like <code>stats.html?course=3A&amp;days=7</code> opens straight to that class and week.</div></div>
 </section>
 
-<section class="panel" id="numbers">
-<h2>Reading the numbers</h2>
-<ul>
- <li><b>First-try % right:</b> of the questions students answered, the share they got right on the first try. Second tries don't count, so this shows what students know before feedback.</li>
- <li><b>Real tries:</b> answers that were actually attempted. Answers left blank or revealed with <b>Show answer</b> are listed beside the rate as “blank or shown”, not counted as mistakes. (The class headline at the top counts them as misses, to be safe.)</li>
- <li><b>Colors:</b></li>
-</ul>
-<div class="key">
- <span><span class="dot" style="background:var(--good)"></span>Green</span><span>70% or more right: on track</span>
- <span><span class="dot" style="background:#e8a33d"></span>Amber</span><span>50–69% right: watch</span>
- <span><span class="dot" style="background:var(--bad)"></span>Red</span><span>under 50% right: reteach</span>
-</div>
-<ul>
- <li><b>“was” and ▲ ▼:</b> the change from the period before (the same number of days just before your range).</li>
- <li><b>“only 12 tries”:</b> too few answers for a percent to mean much yet. <b>At least</b> (in the filters) sets how many answers a topic needs before it's ranked.</li>
- <li><b>Chapters and outcomes:</b> every practice topic is sorted into a textbook chapter and the course outline's SLOs by simple word rules. See <a href="sorting.html">How topics are sorted</a> to check or question a placement.</li>
-</ul>
+<section id="numbers">
+ <div class="kicker">What it means</div>
+ <h2>Reading the numbers</h2>
+ <p class="lede">Every percent is a <b>first-try % right</b>: the share of questions students got right before any feedback.</p>
+ <div class="colors">
+  <div style="background:var(--green)">✓ 70% or more<small>On track</small></div>
+  <div style="background:var(--amber)">⚠ 50–69%<small>Watch</small></div>
+  <div style="background:var(--red)">✕ Under 50%<small>Reteach</small></div>
+ </div>
+ <details><summary><span class="ico">🎯</span>What counts as a “real try”?</summary><div class="body"><p>An answer students actually attempted. Answers left blank or revealed with <b>Show answer</b> are listed beside the rate as “blank or shown”, not counted as mistakes. The class headline at the very top counts them as misses, to be safe.</p></div></details>
+ <details><summary><span class="ico">📈</span>“was”, ▲ and ▼</summary><div class="body"><p>The change from the period before: the same number of days just before the range you picked. Semester has no period before, because the stats keep 120 days.</p></div></details>
+ <details><summary><span class="ico">🤏</span>“only 12 tries”</summary><div class="body"><p>Too few answers for a percent to mean much yet. The <b>At least</b> menu in the filters sets how many answers a topic needs before it’s ranked.</p></div></details>
+ <details><summary><span class="ico">📚</span>How topics get a chapter and an SLO</summary><div class="body"><p>Each practice topic is sorted into a textbook chapter and the course outline’s learning outcomes by simple word rules. <a href="sorting.html">How topics are sorted</a> lists every topic, so you can check or question a placement.</p></div></details>
 </section>
 
-<section class="panel" id="tasks">
-<h2>Common tasks</h2>
-<div class="task"><b>What should I reteach this week?</b>Pick your class and <b>7 days</b>. Look at <b>Hardest topics</b> (lowest % right first); each shows the game it came from. Tap <b>Easiest</b> to see topics students already know well, where you can move faster. The <b>Questions</b> tab lists the single questions with the lowest % right and the wrong answer most students picked.</div>
-<div class="task"><b>Which chapters need more practice?</b>Under <b>By chapter</b>, the <b>Needs more practice</b> list names chapters with the fewest tries, the study games that cover each one, and a link to its Study Hub page you can assign.</div>
-<div class="task"><b>Prepare an SLO assessment report.</b>Pick your class and <b>Semester</b>. Under <b>By learning outcome (SLO)</b>, open <b>Add official results</b> if you want your ACS or lab-practical numbers printed next to the practice data. They stay on your screen only and are never saved or sent. Then tap <b>📄 SLO report (PDF)</b> or <b>⬇ SLO report (CSV)</b>. The PDF follows the department's Course-Level Assessment Report form.</div>
-<div class="task"><b>Did a change I made help?</b><b style="display:inline">Term by term</b> puts each chapter and outcome side by side, one column per semester, with the change in points when both semesters have at least 30 tries.</div>
-<div class="task"><b>Is a question mis-keyed or confusing?</b>On the <b>Questions</b> tab, <b>Questions to check</b> flags questions where a wrong choice is picked more often than the right one, fewer than 40% get it right, or one wrong choice draws most of the misses. Tap a question to see it, its choices and what students picked.</div>
-<div class="task"><b>Share or save what you see.</b><b style="display:inline">📄 Report / PDF</b> at the top makes a one-page class report for the current filters. <b>⬇ Download CSV</b> buttons give the numbers for a spreadsheet.</div>
+<section id="tasks">
+ <div class="kicker">Tap a question</div>
+ <h2>Common tasks</h2>
+ <p class="lede">The things professors usually come to the hub for.</p>
+ <details open><summary><span class="ico">🧑‍🏫</span>What should I reteach this week?</summary><div class="body"><ol>
+  <li>Pick your class and <b>7 days</b>.</li>
+  <li>Look at <b>Hardest topics</b>: lowest % right first, each with the game it came from.</li>
+  <li>On the <b>❓ Questions</b> tab, see the single questions with the lowest % right and the wrong answer most students picked.</li></ol>
+  <p>Tap <b>Easiest</b> in the same panel to see what students already have down, where class time can move faster.</p></div></details>
+ <details><summary><span class="ico">📖</span>Which chapters need more practice?</summary><div class="body"><p>Under <b>By chapter</b>, the <b>Needs more practice</b> list names the chapters with the fewest tries, the study games that cover each one, and a <b>Study Hub page</b> link you can assign.</p></div></details>
+ <details><summary><span class="ico">📝</span>Prepare an SLO assessment report</summary><div class="body"><ol>
+  <li>Pick your class and <b>Semester</b>.</li>
+  <li>Under <b>By learning outcome (SLO)</b>, open <b>Add official results</b> if you want your ACS or lab-practical numbers printed next to the practice data. They stay on your screen only: never saved, never sent.</li>
+  <li>Tap <b>📄 SLO report (PDF)</b> or <b>⬇ SLO report (CSV)</b>. The PDF follows the department’s Course-Level Assessment Report form.</li></ol></div></details>
+ <details><summary><span class="ico">🔁</span>Did a change I made help?</summary><div class="body"><p><b>Term by term</b> puts each chapter and outcome side by side, one column per semester, with the change in points when both semesters have at least 30 tries.</p></div></details>
+ <details><summary><span class="ico">🔍</span>Is a question mis-keyed or confusing?</summary><div class="body"><p>On the <b>❓ Questions</b> tab, <b>Questions to check</b> flags questions where a wrong choice is picked more often than the right one, fewer than 40% get it right, or one wrong choice draws most of the misses. Tap a question to see it, its choices and what students picked, with a button that opens it in its game.</p></div></details>
+ <details><summary><span class="ico">🖨</span>Share or save what I see</summary><div class="body"><p><b>📄 Report / PDF</b> at the top makes a one-page class report for the current filters. The <b>⬇ Download CSV</b> buttons give the numbers for a spreadsheet.</p></div></details>
 </section>
 
-<section class="panel" id="tabs">
-<h2>What's on each tab</h2>
-<h3>📊 Overview</h3>
-<ul>
- <li><b>How each class is doing:</b> a gauge per course, with ✓ On track / ⚠ Watch / ✕ Reteach.</li>
- <li><b>By chapter</b> and <b>By learning outcome (SLO):</b> % right for each, with <b>Needs more practice</b> lists and the SLO report buttons.</li>
- <li><b>Term by term:</b> Fall vs Spring for each chapter and outcome.</li>
- <li><b>Hardest topics</b> (switch to <b>Easiest</b> to see what students already have down) and <b>Getting better, slipping:</b> the topics that changed most since the period before.</li>
- <li><b>First-try % by day</b>, <b>Games</b>, <b>Common slips</b> (mistakes the games can name, like a ×1000 error or °C used as K) and <b>Answers per day</b>.</li>
-</ul>
-<h3>🔎 Explore</h3>
-<p>Break the data down any way you like: by class, game, mode, chapter, outcome or topic, as bars, a chart over time, or a table. Sort by “needs help first”, compare with the period before, and download that view.</p>
-<h3>❓ Questions</h3>
-<p>The questions with the lowest % right, <b>What to reteach</b> (every topic, sortable, with a CSV), and <b>Questions to check</b> for single questions that may need a fix. Tap any question for a preview and a button that opens that question in its game.</p>
+<section id="tabs">
+ <div class="kicker">Three views</div>
+ <h2>What’s on each tab</h2>
+ <div class="trio">
+  <div class="panel basics tabcard"><div class="emoji">📊</div><span class="tag">Overview</span><h3>The big picture</h3><ul class="clean">
+   <li>How each class is doing</li><li>By chapter and by SLO, with Needs more practice</li><li>Term by term</li><li>Hardest / Easiest topics</li><li>Getting better, slipping</li><li>First-try % by day, games, common slips</li></ul></div>
+  <div class="panel sky tabcard"><div class="emoji">🔎</div><span class="tag">Explore</span><h3>Slice it your way</h3><ul class="clean">
+   <li>Break down by class, game, mode, chapter, outcome or topic</li><li>Bars, over time, or a table</li><li>Compare with the period before</li><li>Download that view</li></ul></div>
+  <div class="panel howto tabcard"><div class="emoji">❓</div><span class="tag">Questions</span><h3>Down to each question</h3><ul class="clean">
+   <li>Questions with the lowest % right</li><li>What to reteach: every topic, sortable</li><li>Questions to check (possible wrong keys)</li><li>Tap any question for a preview</li></ul></div>
+ </div>
 </section>
 
-<section class="panel" id="mine">
-<h2>See only your own students</h2>
-<ol>
- <li>Pick a short class code: 2 to 12 lowercase letters or numbers, like <code>smith</code> or <code>lee3a</code>.</li>
- <li>Add <code>?class=yourcode</code> to the end of every game link you give students. If the link already has a <code>?</code>, add <code>&amp;class=yourcode</code> instead.<br>
-  Example: <code>https://itsdrdan.github.io/finalexam/?course=3A&amp;class=smith</code></li>
- <li>The game remembers the code on that student's device, so later visits count too.</li>
- <li>In the hub, pick your code in the <b>Instructor</b> menu. Everything on the page then shows only your students.</li>
-</ol>
-<p class="muted">The code is not a name or a student ID; it only groups answers by class. Students can clear it with <code>?class=off</code>.</p>
+<section id="mine">
+ <div class="kicker">Your sections</div>
+ <h2>See only your own students</h2>
+ <div class="card"><ol class="steps">
+  <li><b>Pick a short class code:</b> 2 to 12 lowercase letters or numbers, like <code>smith</code> or <code>lee3a</code>.</li>
+  <li><b>Add it to your game links:</b> put <code>?class=yourcode</code> at the end, or <code>&amp;class=yourcode</code> if the link already has a <code>?</code>.<br>Example: <code>itsdrdan.github.io/finalexam/?course=3A&amp;class=smith</code></li>
+  <li><b>Students just play.</b> The game remembers the code on their device, so later visits count too.</li>
+  <li><b>In the hub,</b> pick your code in the <b>Instructor</b> menu. The whole page then shows only your students.</li>
+ </ol></div>
+ <div class="banner info"><span class="ico">💡</span><div>The code isn’t a name or a student ID; it only groups answers by class. A student can clear it with <code>?class=off</code>.</div></div>
 </section>
 
-<section class="panel" id="add">
-<h2>Add practice stats to your own study game</h2>
-<p>Any browser game hosted on GitHub Pages (an address like <code>username.github.io/mygame</code>) can send its anonymous answer counts to this hub. A free AI chat can make the change for you, with nothing to install:</p>
-<ol>
- <li>Tap <b>Copy the setup prompt</b> below.</li>
- <li>Open a free AI chat (ChatGPT, Claude, Gemini or Copilot) and paste it.</li>
- <li>In the same message, paste your game's code. For a long file, paste just the part that checks an answer: in GitHub, press Ctrl+F (⌘F on a Mac) and search for <code>correct</code>, <code>check</code> or <code>right</code>.</li>
- <li>The AI answers with small “find this line, add this after it” edits. In GitHub, open the file, click the pencil ✏️, make each edit, then <b>Commit changes</b>.</li>
- <li>Wait about 2 minutes, answer a few questions in the live game, and look for your game in the hub's <b>Game</b> menu about 10 minutes later.</li>
-</ol>
-<div class="row">
- <button type="button" class="btn primary" id="copyPrompt">📋 Copy the setup prompt</button>
- <a class="btn" href="ADD-STATS-PROMPT.md" download>⬇ Download it (.md)</a>
- <span id="copyMsg" role="status" aria-live="polite"></span>
-</div>
-<details><summary>What the change is, in short</summary>
-<p>Two things. One line before <code>&lt;/body&gt;</code>:</p>
-<pre>&lt;script src="https://itsdrdan.github.io/games/track.js" defer&gt;&lt;/script&gt;</pre>
-<p>And one call each time a student answers a question for the first time:</p>
-<pre>if (window.ddTrack) window.ddTrack({ game: 'mygame', course: '3A', mode: 'Practice',
-  topic: 'Molar mass', correct: true });</pre>
-<p>“Show answer” or a blank answer is sent once with <code>correct: false</code> and <code>slip: 'revealed'</code> or <code>slip: 'blank'</code>, so the hub lists it separately.</p>
-</details>
-<div class="note">Then let Dr. Dan know the game's name and which course and chapters it covers. He adds a friendly title and sorts its topics into textbook chapters and outcomes. Until then the hub shows it by its repository name.</div>
+<section id="add">
+ <div class="kicker">No coding needed</div>
+ <h2>Add practice stats to your own study game</h2>
+ <p class="lede">Any browser game on GitHub Pages (an address like <code>username.github.io/mygame</code>) can send its anonymous answer counts to this hub. A free AI chat makes the change for you.</p>
+ <div class="card"><ol class="steps">
+  <li><b>Copy the setup prompt</b> with the button below.</li>
+  <li><b>Open a free AI chat</b> (ChatGPT, Claude, Gemini or Copilot) and paste it.</li>
+  <li><b>Paste your game’s code</b> in the same message. For a long file, paste just the part that checks an answer: in GitHub press Ctrl+F (⌘F on a Mac) and search for <code>correct</code>, <code>check</code> or <code>right</code>.</li>
+  <li><b>Make the AI’s small edits</b> (“find this line, add this after it”) in GitHub: open the file, click the pencil ✏️, then <b>Commit changes</b>.</li>
+  <li><b>Check it worked:</b> wait about 2 minutes, answer a few questions in the live game, and look for your game in the hub’s Game menu about 10 minutes later.</li>
+ </ol>
+ <div class="row">
+  <button type="button" class="bigbtn fill" id="copyPrompt">📋 Copy the setup prompt</button>
+  <a class="bigbtn line" href="ADD-STATS-PROMPT.md" download>⬇ Download it (.md)</a>
+  <span id="copyMsg" role="status" aria-live="polite"></span>
+ </div></div>
+ <div class="duo">
+  <div class="panel basics"><span class="tag">What changes</span><h3>Two small additions</h3>
+   <p>One line before <code>&lt;/body&gt;</code>:</p>
+   <pre>&lt;script src="https://itsdrdan.github.io/games/track.js" defer&gt;&lt;/script&gt;</pre>
+   <p>And one call each time a student answers a question for the first time:</p>
+   <pre>if (window.ddTrack) window.ddTrack({ game: 'mygame',
+  course: '3A', mode: 'Practice',
+  topic: 'Molar mass', correct: true });</pre></div>
+  <div class="panel howto"><span class="tag">Good to know</span><h3>After it’s set up</h3><ul class="clean">
+   <li>“Show answer” and blank answers are sent with <code>slip: 'revealed'</code> or <code>'blank'</code>, so they aren’t counted as mistakes.</li>
+   <li>Nothing is sent while you test from your own computer; use the live github.io address.</li>
+   <li>Tell Dr. Dan the game’s name and the course and chapters it covers, so he can add a friendly title and sort its topics into chapters and outcomes.</li></ul></div>
+ </div>
 </section>
 
-<section class="panel" id="privacy">
-<h2>Privacy</h2>
-<ul>
- <li>The games send only the game, course, mode, topic, right or wrong, a random code for the study session, whether the student came from Canvas or a link, and the class code if the link had one.</li>
- <li>No names, emails, student IDs or typed answers are ever sent.</li>
- <li>Nothing is sent when a student's browser asks not to be tracked, or when a game is opened from a computer instead of its website.</li>
- <li>The hub's numbers are anonymous totals that anyone with the link can see. Official ACS or lab-practical results typed into the SLO report stay on your screen only.</li>
-</ul>
-<p class="muted">More: <a href="study-privacy.html">study games privacy</a> · <a href="sorting.html">How topics are sorted</a></p>
+<section id="privacy">
+ <div class="kicker">Anonymous by design</div>
+ <h2>Privacy</h2>
+ <div class="duo">
+  <div class="panel howto"><span class="tag">What’s sent</span><ul class="clean">
+   <li>The game, course, mode and topic</li><li>Right or wrong on the first try</li><li>A random code for the study session</li><li>Whether the student came from Canvas or a link</li><li>The class code, if the link had one</li></ul></div>
+  <div class="panel basics"><span class="tag">Never sent</span><ul class="clean">
+   <li>Names, emails or student IDs</li><li>Anything a student types</li><li>Anything at all when a browser asks not to be tracked, or when a game is opened from a computer instead of its website</li></ul></div>
+ </div>
+ <div class="banner love"><span class="ico">🔐</span><div>The hub’s numbers are anonymous totals that anyone with the link can see. Official ACS or lab-practical results typed into the SLO report stay on your screen only.</div></div>
+ <p class="lede">More: <a href="study-privacy.html">study games privacy</a> · <a href="sorting.html">How topics are sorted</a></p>
 </section>
+
+<div class="nextbar" id="nextbar"><button type="button" id="prevBtn">← Back</button><button type="button" id="nextBtn">Next →</button></div>
 </main>
+
+<footer><div class="wrap">Dr. Dan’s Study Games · Fresno City College Chemistry · <a href="stats.html">Open the Chemistry Professor Hub</a></div></footer>
+
 <script>
-/* copy everything after the first '---' line of the prompt file, so the person pastes only the part meant for the AI */
-/* loaded when the page opens: iPhone Safari only allows copying right inside the tap, not after waiting for a download */
+/* one section at a time (like the FCC-Chem syllabus page); ✓ and the progress bar track what's been opened on this device */
+const SECS = ['start', 'numbers', 'tasks', 'tabs', 'mine', 'add', 'privacy'];
+const RK = 'ddGuideRead', nav = document.getElementById('nav');
+let read = []; try { read = JSON.parse(localStorage.getItem(RK) || '[]').filter(s => SECS.includes(s)); } catch (e) {}
+let cur = 'start';
+function paint() {
+  nav.querySelectorAll('[data-sec]').forEach(b => { const s = b.dataset.sec; b.classList.toggle('sel', s === cur); b.classList.toggle('read', read.includes(s)); b.setAttribute('aria-pressed', String(s === cur)); });
+  document.getElementById('ptext').textContent = read.length + ' of ' + SECS.length + ' sections read';
+  document.getElementById('pfill').style.width = (100 * read.length / SECS.length) + '%';
+  const i = SECS.indexOf(cur), nb = document.getElementById('nextBtn'), pb = document.getElementById('prevBtn');
+  document.getElementById('nextbar').hidden = cur === 'all';
+  pb.style.visibility = i > 0 ? 'visible' : 'hidden';
+  nb.textContent = i < SECS.length - 1 ? 'Next: ' + nav.querySelector('[data-sec="' + SECS[i + 1] + '"]').textContent + ' →' : '📖 Whole guide';
+}
+function show(sec, scroll) {
+  cur = SECS.includes(sec) || sec === 'all' ? sec : 'start';
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('hidden', cur !== 'all' && s.id !== cur));
+  if (cur !== 'all' && !read.includes(cur)) { read.push(cur); try { localStorage.setItem(RK, JSON.stringify(read)); } catch (e) {} }
+  if (cur === 'all') { read = SECS.slice(); try { localStorage.setItem(RK, JSON.stringify(read)); } catch (e) {} }
+  paint();
+  try { history.replaceState(null, '', cur === 'start' ? location.pathname : '#' + cur); } catch (e) {}
+  if (scroll) { const t = document.querySelector('.btnbar'); const y = t.getBoundingClientRect().bottom + scrollY - (getComputedStyle(t).position === 'sticky' ? t.offsetHeight : 0); scrollTo({ top: Math.max(0, y - 4), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+}
+nav.addEventListener('click', e => { const b = e.target.closest('[data-sec]'); if (b) show(b.dataset.sec, true); });
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); show(a.dataset.go, true); }));
+document.getElementById('nextBtn').onclick = () => { const i = SECS.indexOf(cur); show(i < SECS.length - 1 ? SECS[i + 1] : 'all', true); };
+document.getElementById('prevBtn').onclick = () => { const i = SECS.indexOf(cur); if (i > 0) show(SECS[i - 1], true); };
+addEventListener('hashchange', () => show(location.hash.slice(1), true));
+addEventListener('beforeprint', () => document.querySelectorAll('main section').forEach(s => s.classList.remove('hidden')));
+addEventListener('afterprint', () => show(cur, false));
+show(location.hash.slice(1) || 'start', !!location.hash);
+
+/* setup prompt: loaded when the page opens (iPhone Safari only allows copying right inside the tap); copies the part after the first '---' line */
 let PROMPT = '';
 fetch('ADD-STATS-PROMPT.md', { cache: 'no-cache' }).then(r => r.text()).then(t => { const i = t.search(/^---\s*$/m); PROMPT = (i >= 0 ? t.slice(i).replace(/^---\s*\n/, '') : t).trim(); }).catch(() => {});
 function copyText(s) {
@@ -171,7 +290,7 @@ function copyText(s) {
 }
 document.getElementById('copyPrompt').onclick = () => {
   const msg = document.getElementById('copyMsg'), done = () => { msg.style.color = ''; msg.textContent = '✓ Copied. Paste it into the AI chat, then paste your game’s code.'; },
-    fail = () => { msg.style.color = 'var(--bad)'; msg.textContent = 'Couldn’t copy here. Use Download instead.'; };
+    fail = () => { msg.style.color = 'var(--red)'; msg.textContent = 'Couldn’t copy here. Use Download instead.'; };
   if (!PROMPT) return fail();
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PROMPT).then(done, () => (copyText(PROMPT) ? done() : fail()));
   else (copyText(PROMPT) ? done() : fail());
