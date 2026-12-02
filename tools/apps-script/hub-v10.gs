@@ -108,10 +108,13 @@ function archiveOldRows(dryRun) {
   const book = hubArchiveBook_();
   const tab = (name, head) => { let s = book.getSheetByName(name); if (!s) { s = book.insertSheet(name); s.appendRow(head); s.setFrozenRows(1); } return s; };
   if (kE) {
+    /* rows already counted by a run that timed out before deleting them are moved again but not counted twice */
+    const props = PropertiesService.getScriptProperties(), summed = Number(props.getProperty('ARCHIVE_SUMMED_TO') || 0);
     const rows = evVals.slice(1, kE + 1), agg = {};
-    rows.forEach(r => { const ok = r[5]; if (ok === '' || ok === null) return; const k = [hubTerm_(r[0]), r[1], r[2], r[3], r[4]].join('\u0001'); const a = agg[k] || (agg[k] = [0, 0, 0]); a[0]++; if (Number(ok) === 0) { a[1]++; if (HUB_GAVE[String(r[9] || '')]) a[2]++; } });
+    rows.forEach(r => { const ok = r[5]; if (ok === '' || ok === null || new Date(r[0]).getTime() <= summed) return; const k = [hubTerm_(r[0]), r[1], r[2], r[3], r[4]].join('\u0001'); const a = agg[k] || (agg[k] = [0, 0, 0]); a[0]++; if (Number(ok) === 0) { a[1]++; if (HUB_GAVE[String(r[9] || '')]) a[2]++; } });
     const ts = hubTermSheet_(), now = new Date(), sum = Object.keys(agg).map(k => k.split('\u0001').concat([agg[k][0], agg[k][1], now, agg[k][2]]));
     if (sum.length) ts.getRange(ts.getLastRow() + 1, 1, sum.length, 9).setValues(sum);
+    props.setProperty('ARCHIVE_SUMMED_TO', String(Math.max(summed, new Date(rows[rows.length - 1][0]).getTime())));
     const a = tab('events', evVals[0]); a.getRange(a.getLastRow() + 1, 1, rows.length, evVals[0].length).setValues(rows);
     ev.deleteRows(2, kE);
   }

@@ -17,7 +17,8 @@
   var off = false;
   try {
     off = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true ||
-      !/\.github\.io$/.test(location.hostname) || ENDPOINT.indexOf('https://') !== 0;
+      !/\.github\.io$/.test(location.hostname) || ENDPOINT.indexOf('https://') !== 0 ||
+      /[?&]preview=1(&|$)/.test(location.search);   // a professor previewing a question from the Chemistry Professor Hub is not practice
   } catch (e) { off = true; }
 
   var sid = '';

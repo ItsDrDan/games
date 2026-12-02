@@ -177,7 +177,7 @@ function hubDigestHtml_(now, two, month) {
     const a = cur[c], r = 1 - a.wrong / a.answers, prevA = all[c] ? all[c].answers - a.answers : 0, prevW = all[c] ? all[c].wrong - a.wrong : 0;
     const chg = prevA >= 200 && prevA * 10 >= a.answers ? Math.round(100 * (r - (1 - prevW / prevA))) : null;
     const top = a.topics.filter(t => tries(t) >= 10).sort((x, y) => rmiss(y) - rmiss(x) || tries(y) - tries(x)).slice(0, 5);
-    html += '<h3 style="color:#8D191B;margin:16px 0 4px">' + esc(cname(c)) + ': ' + Math.round(100 * r) + '% first try' + (chg == null ? '' : ' <span style="color:' + (chg >= 0 ? '#1f8a5b' : '#c9302c') + '">(' + (chg >= 0 ? '▲' : '▼') + Math.abs(chg) + ' pts)</span>') + ' · ' + a.answers + ' answers</h3>';
+    html += '<h3 style="color:#8D191B;margin:16px 0 4px">' + esc(cname(c)) + ': ' + Math.round(100 * r) + '% first try' + (chg == null ? '' : chg === 0 ? ' <span style="color:#666">(no change)</span>' : ' <span style="color:' + (chg > 0 ? '#1f8a5b' : '#c9302c') + '">(' + (chg > 0 ? '▲' : '▼') + Math.abs(chg) + ' pts)</span>') + ' · ' + a.answers + ' answers</h3>';
     /* chapters and outcomes: the last 30 days, so a quiet week still has enough tries */
     if (R && mon[c]) {
       const ts = mon[c].topics, lines = [];
@@ -195,18 +195,18 @@ function hubDigestHtml_(now, two, month) {
       }
       if (lines.length) html += '<p style="margin:4px 0 6px;line-height:1.5">' + lines.join('<br>') + '</p>';
     }
-    html += top.length ? '<ol style="margin:4px 0 0 18px;padding:0">' + top.map(t => '<li>' + esc(tname(t) || '(no topic)') + ' <span style="color:#666">· ' + esc(gname(t.game)) + ' · ' + Math.round(100 * (1 - rmiss(t))) + '% right of ' + tries(t) + (gv(t) ? ' (+' + gv(t) + ' blank or shown)' : '') + '</span></li>').join('') + '</ol>' : '<p style="color:#666">No topic had 10+ tries yet.</p>';
+    html += top.length ? '<p style="margin:6px 0 0"><b>Topics to review</b> (this week, lowest % right, 10+ real tries):</p><ol style="margin:4px 0 0 18px;padding:0">' + top.map(t => '<li>' + esc(tname(t) || '(no topic)') + ' <span style="color:#666">· ' + esc(gname(t.game)) + ' · ' + Math.round(100 * (1 - rmiss(t))) + '% right of ' + tries(t) + (gv(t) ? ' (+' + gv(t) + ' blank or shown)' : '') + '</span></li>').join('') + '</ol>' : '<p style="color:#666">No topic had 10+ tries yet.</p>';
     html += '<p style="margin:6px 0"><a href="' + HUB_URL + '?days=7&course=' + encodeURIComponent(c) + '">Open ' + esc(cname(c)) + ' in the hub</a></p>';
   }
   html += '<p style="margin-top:16px"><a href="' + HUB_URL + '?days=7&tab=questions" style="background:#A80000;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none">See the questions with the lowest % right</a></p>';
-  html += '<p style="color:#888;font-size:12px">Anonymous practice data from the study games: no names or student IDs. Percents count real tries (answers left blank or revealed with Show answer are listed separately). Chapters and outcomes follow itsdrdan.github.io/games/sorting.html. Sent by the ItsDrDan Game Stats Receiver every Monday.</p></div></div>';
+  html += '<p style="color:#888;font-size:12px">Anonymous practice data from the study games: no names or student IDs. Class headlines count every answer (blank or Show answer = a miss); chapter, outcome and topic percents count real tries, with blank or shown answers listed separately. Chapters and outcomes follow itsdrdan.github.io/games/sorting.html. Sent by the ItsDrDan Game Stats Receiver every Monday.</p></div></div>';
   return html;
 }
 /* run from the editor to check the email without sending it: logs its size and the class headings */
 function hubDigestPreview() {
   const values = hubValues_(), html = hubDigestHtml_(hubSummary_(values, 7, ''), hubSummary_(values, 14, ''), hubSummary_(values, 30, ''));
   const heads = (html.match(/<h3[^>]*>[^<]*/g) || []).map(h => h.replace(/<h3[^>]*>/, ''));
-  Logger.log('Digest preview: ' + html.length + ' characters; rules loaded: ' + (typeof CHAPTERS !== 'undefined') + '; classes: ' + heads.join(' | ') + '; chapter lines: ' + (html.match(/Weakest chapters/g) || []).length + '; SLO lines: ' + (html.match(/Learning outcomes/g) || []).length);
+  Logger.log('Digest preview: ' + html.length + ' characters; rules loaded: ' + (typeof CHAPTERS !== 'undefined') + '; classes: ' + heads.join(' | ') + '; chapter lines: ' + (html.match(/Chapters to review/g) || []).length + '; SLO lines: ' + (html.match(/Learning outcomes/g) || []).length);
   return html;
 }
 
