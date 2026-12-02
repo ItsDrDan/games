@@ -6,7 +6,7 @@
  *   GET ?items=1&game=G&days=N[&course=C][&inst=X]  per-question summary, now filterable by class and instructor.
  *       Older rows have no course: Final Boss / FBX ids (3B-90, fb-3B-0090) give it, Lab Practical is 3A, TEAS and
  *       MCAT are their own; other old rows are kept in every class (they can't be told apart).
- *   GET ?terms=1   answers and misses per term (Fall / Spring / Summer) from the archive summaries + the live sheet.
+ *   GET ?terms=1   answers, misses and gave (blank or shown; v11) per term (Fall / Spring / Summer) from the archive summaries + the live sheet.
  *
  * archiveOldRows (monthly trigger): rows older than 150 days move from 'events' and 'items' to a separate
  * spreadsheet "ItsDrDan Game Stats archive" (made on first run, id kept in Script Properties), after their counts are
@@ -57,23 +57,26 @@ function hubTerm_(t) {
 function hubTermSheet_() {
   const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName('term summaries');
-  if (!sh) { sh = ss.insertSheet('term summaries'); sh.appendRow(['term', 'game', 'course', 'mode', 'topic', 'answers', 'wrong', 'added']); sh.setFrozenRows(1); }
+  if (!sh) { sh = ss.insertSheet('term summaries'); sh.appendRow(['term', 'game', 'course', 'mode', 'topic', 'answers', 'wrong', 'added', 'gave']); sh.setFrozenRows(1); }
+  if (sh.getMaxColumns() < 9) sh.insertColumnsAfter(sh.getMaxColumns(), 9 - sh.getMaxColumns());
+  if (sh.getRange(1, 9).getValue() !== 'gave') sh.getRange(1, 9).setValue('gave');   // v11: answers left blank or shown
   return sh;
 }
 function hubTermsResponse_(p) {
-  const key = 'hub10|terms';
+  const key = 'hub11|terms';
   if (!p.fresh) { const hit = hubCacheGet_(key); if (hit) return hubJson_(hit); }
   const agg = {};
-  const add = (term, game, course, mode, topic, n, w) => {
+  const add = (term, game, course, mode, topic, n, w, g) => {
     const k = [term, game, course, mode, topic].join('|');
-    const a = agg[k] || (agg[k] = {term, game, course, mode, topic, answers: 0, wrong: 0});
-    a.answers += n; a.wrong += w;
+    const a = agg[k] || (agg[k] = {term, game, course, mode, topic, answers: 0, wrong: 0, gave: 0});
+    a.answers += n; a.wrong += w; a.gave += g || 0;
   };
   const ts = hubTermSheet_();
-  if (ts.getLastRow() > 1) ts.getRange(2, 1, ts.getLastRow() - 1, 7).getValues().forEach(r => add(r[0], r[1], r[2], r[3], r[4], Number(r[5]) || 0, Number(r[6]) || 0));
+  if (ts.getLastRow() > 1) ts.getRange(2, 1, ts.getLastRow() - 1, 9).getValues().forEach(r => add(r[0], r[1], r[2], r[3], r[4], Number(r[5]) || 0, Number(r[6]) || 0, Number(r[8]) || 0));   // v11: column 9 = blank or shown
   for (const r of sheet_().getDataRange().getValues().slice(1)) {
     const ok = r[5]; if (ok === '' || ok === null) continue;
-    add(hubTerm_(r[0]), r[1], r[2], r[3], r[4], 1, Number(ok) === 0 ? 1 : 0);
+    const w = Number(ok) === 0 ? 1 : 0;
+    add(hubTerm_(r[0]), r[1], r[2], r[3], r[4], 1, w, w && HUB_GAVE[String(r[9] || '')] ? 1 : 0);
   }
   const text = JSON.stringify({generated: new Date().toISOString(), topics: Object.values(agg)});
   hubCachePut_(key, text);
@@ -106,9 +109,9 @@ function archiveOldRows(dryRun) {
   const tab = (name, head) => { let s = book.getSheetByName(name); if (!s) { s = book.insertSheet(name); s.appendRow(head); s.setFrozenRows(1); } return s; };
   if (kE) {
     const rows = evVals.slice(1, kE + 1), agg = {};
-    rows.forEach(r => { const ok = r[5]; if (ok === '' || ok === null) return; const k = [hubTerm_(r[0]), r[1], r[2], r[3], r[4]].join('\u0001'); const a = agg[k] || (agg[k] = [0, 0]); a[0]++; if (Number(ok) === 0) a[1]++; });
-    const ts = hubTermSheet_(), now = new Date(), sum = Object.keys(agg).map(k => k.split('\u0001').concat(agg[k], [now]));
-    if (sum.length) ts.getRange(ts.getLastRow() + 1, 1, sum.length, 8).setValues(sum);
+    rows.forEach(r => { const ok = r[5]; if (ok === '' || ok === null) return; const k = [hubTerm_(r[0]), r[1], r[2], r[3], r[4]].join('\u0001'); const a = agg[k] || (agg[k] = [0, 0, 0]); a[0]++; if (Number(ok) === 0) { a[1]++; if (HUB_GAVE[String(r[9] || '')]) a[2]++; } });
+    const ts = hubTermSheet_(), now = new Date(), sum = Object.keys(agg).map(k => k.split('\u0001').concat([agg[k][0], agg[k][1], now, agg[k][2]]));
+    if (sum.length) ts.getRange(ts.getLastRow() + 1, 1, sum.length, 9).setValues(sum);
     const a = tab('events', evVals[0]); a.getRange(a.getLastRow() + 1, 1, rows.length, evVals[0].length).setValues(rows);
     ev.deleteRows(2, kE);
   }
@@ -117,7 +120,7 @@ function archiveOldRows(dryRun) {
     a.getRange(a.getLastRow() + 1, 1, rows.length, itVals[0].length).setValues(rows);
     it.deleteRows(2, kI);
   }
-  CacheService.getScriptCache().remove('hub10|terms#n');
+  CacheService.getScriptCache().remove('hub11|terms#n');
   return 'Moved ' + msg + ' to "' + book.getName() + '" (' + book.getUrl() + ').';
 }
 
