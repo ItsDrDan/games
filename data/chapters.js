@@ -142,6 +142,63 @@
     }
     return kw(b === '3A' ? K3A : b === '3B' ? K3B : KOS, lt.replace(/^exam \d+: /, ''));
   }
-  const api = { BOOKS, BOOK_NAME, bookOf, chapterOf, chapterName: (course, n) => { const b = bookOf(course); return b && n ? 'Ch ' + n + ' ' + BOOKS[b][n - 1] : '(no chapter)'; } };
+  /* ---------- Student Learning Outcomes ----------
+     CHEM 3A and 3B: the SLOs in each Course Outline of Record (github/CHEM3Atextbook/tools/COR_outline.md, github/textbook/tools/COR_outline.md).
+     CHEM 1A and 1B: the COR (Spring 2027) lists numbered course Objectives and no separate SLO list, so those are used.
+     sloOf(x) returns every outcome a topic practices (a lab calculation is both "lab data" and "quantitative"). */
+  const SLOS = {
+    '3A': ['Apply appropriate theories and techniques to solve quantitative problems.',
+      'Apply appropriate theories and techniques to solve qualitative problems.',
+      'Collect, record, organize, and analyze experimental data, and recognize the limitations of measurements.'],
+    '3B': ['Draw and name structures for common mono-functional organic molecules and differentiate functional groups when they appear in organic molecules.',
+      'Employ the concept of functional groups to predict both chemical and physical properties of an organic molecule.',
+      'Recognize functional groups in structures of biological molecules and classify biological molecules based on structure.',
+      'Employ the concept of organic functional groups to predict both chemical and physical properties of biological molecules.',
+      'Collect, record, organize and analyze experimental data and recognize the limitations of measurements.'],
+    '1A': ['Solve quantitative problems by applying appropriate theory and techniques and properly report results.',
+      'Effectively collect, record, and analyze experimental data, recognize the limitations of measurements and identify sources of error, and interpret experimental results.',
+      'Use systematic nomenclature to name and classify chemical species.',
+      'Identify types of reactions, predict the outcomes of chemical reactions, and write and balance chemical reaction equations.',
+      'Use stoichiometric relationships to calculate quantities of reactants, products, heat, limiting reactants, theoretical yields, and percent yields.',
+      'Apply the first law of thermodynamics, contrast internal energy and enthalpy, and perform thermochemical calculations.',
+      'Draw structures of molecules and apply bonding theory to predict shapes and polarities of molecules.',
+      'Compare and contrast ionic bonding, covalent bonding, and intermolecular forces. Explain properties of liquids, solids, and phase changes.',
+      'Connect atomic and kinetic theories of matter to submicroscopic properties to explain macroscopic properties.',
+      'Apply gas laws and the kinetic molecular theory to processes involving gases.',
+      'Understand colligative properties and predict the behavior of solutions based on energetics of molecular interactions.'],
+    '1B': ['Analyze quantitative and qualitative chemical data, including graphical and schematics, to identify components of mixtures and/or predict their chemical properties.',
+      'Evaluate the kinetics of chemical reactions, including the relationship between the reaction mechanism and effects of varying reaction conditions.',
+      'Analyze the reversibility of chemical reactions leading to a dynamic equilibrium and employ these principles to estimate and affect the progress of reactions.',
+      'Compare and contrast acid/base theories and predict the acid/base characteristics of various compounds and solutions.',
+      'Perform thermodynamic calculations and apply thermodynamic concepts to assess the spontaneity and outcomes of chemical reactions.',
+      'Apply thermodynamic and electromotive force criteria in predicting outcomes of electron transfer reactions.',
+      'Apply ligand field theory and predict the shapes and properties of transition metal coordination compounds.',
+      'Understand nuclear reactions (including decays, fission, and fusion), their rates, and the equivalence of mass and energy.']
+  };
+  const SLO_SOURCE = { '3A': 'CHEM 3A COR student learning outcomes', '3B': 'CHEM 3B COR student learning outcomes', '1A': 'CHEM 1A COR objectives (Spring 2027)', '1B': 'CHEM 1B COR objectives (Spring 2027)' };
+  // a calculation: numbers in, number out
+  const CALC = /calc|convert|conversion|density|molar mass|moles|grams|mass|stoich|yield|limiting|molarity|dilution|concentrat|gas law|ideal gas|boyle|charles|avogadro|dalton|combined|pressure|q ?= ?|heat of|heat with|total-heat|calorim|specific heat|percent|empirical|molecular formula|ph →|ph of|poh|→ \[|\[oh|\[h|scientific notation|sig fig|significant|round|half-?life|wavelength|frequency|photon energy|rydberg|de broglie|metric|prefix|unit|temperature|experimental r|gas constant|titrat|\bratios?\b|recipe|counting sig|how many|δh|hess|enthalpy|formation|kexpr|k expression|abundance|atomic mass|dosage|tablet|reading|measure|glassware|equipment|digital/;
+  const CALC3A = { gaslaws: 1, stoichiometry: 1, moles: 1, metric: 1, sigfig: 1, thermochemistry: 1, dosage: 1 };
+  const LABGAME = { labpractical: 1, chem3alabs: 1, chem3blabs: 1, virtuallabs: 1 };
+  // OpenStax chapter → 1A/1B objective(s)
+  const OS_SLO = { '1A': { 1: [1], 2: [3, 9], 3: [1, 5], 4: [4, 5], 5: [6], 6: [9], 7: [7], 8: [7], 9: [10], 10: [8], 11: [11] },
+    '1B': { 12: [2], 13: [3], 14: [4], 15: [3, 4], 16: [5], 17: [6], 19: [7], 21: [8] } };
+  function sloOf(x) {
+    const c = String(x.course || ''); if (!SLOS[c]) return [];
+    const g = x.game || '', lt = String(x.topic || '').toLowerCase(), lab = !!LABGAME[g] || /^exp \d|lab practical|lab:/.test(lt), ch = chapterOf(x), out = new Set();
+    if (c === '3A') { out.add(CALC3A[g] || CALC.test(lt) || [1, 5, 8, 11].includes(ch) && !/name|naming|classif|type|identify|which/.test(lt) ? 1 : 2); if (lab || /measure|sig fig|significant|glassware|equipment|accuracy|precision|reading|digital/.test(lt)) out.add(3); }
+    else if (c === '3B') {
+      if (lab) out.add(5);
+      if (ch >= 1 && ch <= 7) out.add(/name|naming|draw|structure|identify|spot|which group|functional group|classif|isomer|line|condensed|1° 2° 3°|med molecule|chiral|enantiomer|cis or trans/.test(lt) || g === 'organic' || g === 'functionalgroups' ? 1 : 2);
+      else if (ch >= 8) out.add(/classif|name|naming|structure|recogni|identify|fischer|haworth|which|spot|label|family|shorthand|omega|find α|ribose|base|nucleoside|nucleotide|codon| vs |types of|r group|r-group|amino acids &|cis or trans|saturated or|hydrolyzable or/.test(lt) ? 3 : 4);
+    } else {
+      (OS_SLO[c][ch] || []).forEach(n => out.add(n));
+      if (c === '1A') { if (lab) out.add(2); if (/nam(e|ing)|formula|polyatomic|acid|ion/.test(lt) && ch === 2) out.add(3); if (CALC.test(lt) && ch && ch !== 5 && ch !== 9) out.add(ch === 4 || ch === 3 ? 5 : 1); }
+      if (c === '1B' && (lab || /graph|data|mixture|identify/.test(lt))) out.add(1);
+    }
+    return [...out].filter(n => n >= 1 && n <= SLOS[c].length).sort((a, b) => a - b);
+  }
+  const api = { BOOKS, BOOK_NAME, bookOf, chapterOf, SLOS, SLO_SOURCE, sloOf, sloName: (course, n) => SLOS[course] && n ? 'SLO ' + n + ': ' + SLOS[course][n - 1] : '',
+    chapterName: (course, n) => { const b = bookOf(course); return b && n ? 'Ch ' + n + ' ' + BOOKS[b][n - 1] : '(no chapter)'; } };
   if (typeof module !== 'undefined') module.exports = api; else root.CHAPTERS = api;
 })(this);
