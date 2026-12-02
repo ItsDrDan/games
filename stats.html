@@ -83,6 +83,7 @@ svg text{fill:var(--muted);font-size:11px}
 .hb .track i{display:block;height:100%;border-radius:0 4px 4px 0}
 .hb .val{white-space:nowrap;font-size:.8rem;color:var(--muted);text-align:right}
 .hb .val b{color:var(--ink)}
+.sortlink{color:var(--maroon);font-weight:700;white-space:nowrap}
 #kTop .kmode{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-top:2px}
 .chlist{display:grid;gap:2px}.chrow{display:grid;grid-template-columns:minmax(0,1fr) 140px 150px;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:6px 6px;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .chrow:hover{background:#f8eded}.slorow .lbl{font-size:.9rem;line-height:1.35}.slorow .lbl b{color:var(--maroon,#8D191B)}.chrow[aria-pressed=true]{background:#f1e4e3;outline:2px solid var(--accent)}.chrow .track{height:12px;background:#eee7e6;border-radius:6px;overflow:hidden}.chrow .track i{display:block;height:100%}.chrow .val{font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap}.chrow .val b{color:var(--ink)}
@@ -290,12 +291,12 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  </section>
  <section class="panel" data-tab="overview" aria-labelledby="hChap">
   <h2 id="hChap">By chapter <small id="chapNote"></small></h2>
-  <p class="lead">Miss rate of real tries for each textbook chapter (CHEM 3A: our LibreTexts book · CHEM 3B: our LibreTexts book in development · CHEM 1A/1B: OpenStax Chemistry 2e). Tap a chapter to see its hardest topics.</p>
+  <p class="lead">Miss rate of real tries for each textbook chapter (CHEM 3A: our LibreTexts book · CHEM 3B: our LibreTexts book in development · CHEM 1A/1B: OpenStax Chemistry 2e). Tap a chapter to see its hardest topics. <a href="sorting.html" class="sortlink">How topics are sorted →</a></p>
   <div id="chaps"></div>
  </section>
  <section class="panel" data-tab="overview" aria-labelledby="hSlo">
   <h2 id="hSlo">By learning outcome (SLO) <small id="sloNote"></small></h2>
-  <p class="lead">Miss rate of real tries for each Student Learning Outcome in the course outline (CHEM 3A, 3B, 1A, 1B, 28A, 28B). A topic can practice more than one outcome. Tap one to see its hardest topics, or search “SLO 2”.</p>
+  <p class="lead">Miss rate of real tries for each Student Learning Outcome in the course outline (CHEM 3A, 3B, 1A, 1B, 28A, 28B). A topic can practice more than one outcome. Tap one to see its hardest topics, or search “SLO 2”. <a href="sorting.html" class="sortlink">How topics are sorted →</a></p>
   <div id="slos"></div>
   <div class="ptools noprint" id="sloTools" hidden><button class="btn" type="button" id="sloReportBtn">📄 SLO report (PDF)</button> <button class="btn" type="button" id="sloCsvBtn">⬇ SLO report (CSV)</button></div>
  </section>
@@ -335,14 +336,14 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  <div id="pvBody"></div>
 </aside>
 <script src="data/hub.js?v=20261129b"></script>
+<script src="data/topicnames.js?v=20261201"></script>
 <script src="data/chapters.js?v=20261201"></script>
 <script>
 const STATS_URL='https://script.google.com/macros/s/AKfycbylSKoW9GE6AkN4HiC1uts3Y5Z4oUPHY7OQ88vXrjpcanooloYRTIGW9cS5n0dulp4vQg/exec';
 const BANK_URL='https://itsdrdan.github.io/finalexam/data/bank-';
 /* tracking id -> hub repo id, when they differ */
-const ALIAS={finalboss:'finalexam',phcharge:'pHcharge',imf:'IMF',mcat:'MCAT',retakeprep:'retakeprepCHEM3A',retakeprep1a:'retakeprepCHEM1A'};
-const NAMES={hub:'Study Hub · Daily 5',finalboss:'Final Boss',labpractical:'Lab Practical Prep',teas:'TEAS Study Hub (Scrub In)',mcat:'MCAT Prep',retakeprep:'CHEM 3A Retake Prep',retakeprep1a:'CHEM 1A Retake Prep',textbook:'CHEM 3B textbook (Try It)',textbook3a:'CHEM 3A textbook (Try It)',chem1bready:'Bridge to 1B',chem3blabs:'CHEM 3B Virtual Labs',chem3alabs:'CHEM 3A Virtual Labs',virtuallabs:'CHEM 1A Virtual Labs'};
-try{(window.HUB_DATA&&HUB_DATA.games||[]).forEach(g=>{const id=String(g.id).toLowerCase();if(!NAMES[id])NAMES[id]=g.title;Object.keys(ALIAS).forEach(k=>{if(ALIAS[k]===g.id&&!NAMES[k])NAMES[k]=g.title})})}catch(e){}
+const ALIAS=HUBNAMES.ALIAS;
+const NAMES=HUBNAMES.NAMES;
 /* games that send a question code with each answer; kind 'mc' = picks are answer choices, 'lp' = picks are outcome kinds */
 const ITEM_GAMES={chem3blabs:'mix',chem3alabs:'mix',virtuallabs:'mix',labpractical:'lp',finalboss:'mc',teas:'mc',mcat:'mc',carbohydrates:'mix',aminoacids:'mix',enzymes:'mix',phcharge:'mix',stereochemistry:'mix',organicreactions:'mix',functionalgroups:'mix',metabolism:'mix',gaslaws:'mix',equilibrium:'mix',reactions:'mix',stoichiometry:'mix',redox:'mix',quantumchemistry:'mix',polyatomic:'mix',acidbase:'mix',nuclear:'mix',dosage:'mix',imf:'mix',bondingtheories:'mix',lewisstructures:'mix',ionicformula:'mix',chem1bready:'mix',lipids:'mix',nucleicacids:'mix',organic:'mix',elements:'mix',metric:'mix',sigfig:'mix',algebratrainer:'mix',moles:'mix',thermochemistry:'mix',retakeprep1a:'mix',retakeprep:'mix',hub:'mix',textbook:'mix',textbook3a:'mix'};
 /* 'mix' games send fixed multiple choice as choices, and typed or generated questions as outcomes (ver 'out1') */
@@ -466,7 +467,7 @@ function render(){
  $('gamesNote').textContent=c||$('fSearch').value.trim()?'for these filters':'';
  $('games').innerHTML=gl.length?'<table><thead><tr><th>Game</th>'+(c?'':'<th class="n ses">Sessions</th>')+'<th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+
   gl.map(x=>{const s=SUM.games.find(y=>y.game===x.game);return '<tr><td>'+esc(gname(x.game))+'</td>'+(c?'':'<td class="n ses">'+(s?s.sessions:'')+'</td>')+'<td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No games played for these filters.</div>';
- renderChips();renderExplore();renderSlips();renderDaily();renderGauges();renderChapters();renderSlos();renderHard(tops,min);renderMovers(min);renderTrend();
+ renderChips();renderExplore();renderSlips();renderDaily();renderGauges();renderChapters();renderSlos();syncSortLinks();renderHard(tops,min);renderMovers(min);renderTrend();
 }
 /* ---------- hub: deltas, gauges, hardest topics, movers, trend ---------- */
 function deltaPts(r,p){if(r==null||p==null)return '';const d=Math.round(100*(r-p));return d===0?'no change from the period before':'<span class="'+(d>0?'up':'down')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+' pts</span> from the period before'}
@@ -498,6 +499,7 @@ function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss
  return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&tries(p)>=5?Math.round(100*rmiss(p)):null,m=Math.round(100*x.miss);
   return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+modeTag(x)+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
 function sloGroups(){const g={};SUM.topics.forEach(x=>{if(!match(x,false,false,true))return;sloOf(x).forEach(n=>{const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)})});return g}
+function syncSortLinks(){const c=$('fCourse').value,u='sorting.html'+(c&&(hasBook(c)||hasSlo(c))?'?course='+encodeURIComponent(c)+(chapSel()?'&ch='+chapSel():'')+(sloSel()?'&slo='+sloSel():''):'');document.querySelectorAll('.sortlink').forEach(a=>a.href=u)}
 function renderSlos(){const el=$('slos');if(!el||!window.CHAPTERS)return;const c=$('fCourse').value;
  $('sloTools').hidden=!hasSlo(c);
  if(!hasSlo(c)){const have=['3A','3B','1A','1B','28A','28B'].filter(k=>SUM.topics.some(x=>courseOf(x)===k));$('sloNote').textContent='';
@@ -535,14 +537,7 @@ function moversHTML(min){if(!SUMP)return '<div class="empty">'+(2*days>120?'The 
 function renderMovers(min){$('moveNote').textContent='at least '+moverData(min).need+' answers in each period';$('movers').innerHTML=moversHTML(min)}
 /* the day charts: everyone (summary) when no class/game/mode is picked, otherwise the receiver's per-day cube filtered the same way */
 let CUBEDATA=null;
-/* some games send topic names with HTML (e.g. ΔH<sub>fus</sub>); show them as plain text */
-const SUBS={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋'},SUPS={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻'};
-function untag(t){if(!t||t.indexOf('<')<0&&t.indexOf('&')<0)return t;
- return t.replace(/<sub>(.*?)<\/sub>/gi,(m,x)=>/^[0-9+-]+$/.test(x)?x.replace(/./g,c=>SUBS[c]):x).replace(/<sup>(.*?)<\/sup>/gi,(m,x)=>/^[0-9+-]+$/.test(x)?x.replace(/./g,c=>SUPS[c]):x)
-  .replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ')}
-/* a few games report short codes as topics; show professors the words */
-const TOPIC_NAMES={equilibrium:{kexpr:'Write the K expression',lecCat:'Le Châtelier: add a catalyst',lecT:'Le Châtelier: change the temperature',lecP:'Le Châtelier: change the pressure',lecRem:'Le Châtelier: remove a substance',lecC:'Le Châtelier: change a concentration',dyn:'Dynamic equilibrium',calc:'K calculations',basics:'Equilibrium basics',kmag:'What the size of K means',temp:'Temperature and K',press:'Pressure and equilibrium',conc:'Concentration and equilibrium',apply:'Apply Le Châtelier',practice:'Mixed practice'},
- acidbase:{conj:'Conjugate acid–base pairs',phc:'pH calculations'},moles:{check:'Check yourself (mixed)'}};
+const untag=HUBNAMES.untag,TOPIC_NAMES=HUBNAMES.TOPIC_NAMES;   /* data/topicnames.js */
 function cleanSum(d){if(d&&d.topics)d.topics.forEach(t=>{t.topic=untag(t.topic);const n=(TOPIC_NAMES[t.game]||{})[t.topic];if(n)t.topic=n});return d}
 function dailyData(){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value;
  if(!(c||g||m||t))return {rows:SUM.daily||[],scope:INST?'all classes · '+instName(INST):'all classes'};
@@ -902,7 +897,7 @@ function makeSloReport(){const c=$('fCourse').value;if(!SUM||!hasSlo(c))return;c
   D.map(d=>'<tr><td style="white-space:nowrap"><b>SLO '+d.n+'</b></td><td>'+esc(d.txt)+'</td><td class="n">'+d.tries.toLocaleString()+'</td><td class="n"><b>'+pc(d.right)+'</b></td><td>'+(d.met==null?'No practice yet':d.met?'✓ Met':'✕ Not met')+'</td><td class="n">'+chg(d)+'</td><td class="n">'+d.topics+'</td></tr>').join('')+'</tbody></table>'+
   D.map(d=>'<h2>SLO '+d.n+': '+esc(d.txt)+'</h2>'+(d.tries?'<p><b>'+pc(d.right)+'</b> right on the first try across '+d.tries.toLocaleString()+' tries'+(d.gave?' (+'+d.gave.toLocaleString()+' left blank or revealed with Show answer, not counted)':'')+'. Practiced most in: '+d.games.map(g=>esc(gname(g.game))+' ('+g.tries.toLocaleString()+')').join(', ')+'.</p>'+
    (d.hard.length?'<p><b>Hardest topics</b></p><ol>'+d.hard.map(topicLi).join('')+'</ol>':'')+(d.strong.length?'<p><b>Strongest topics</b></p><ol>'+d.strong.map(topicLi).join('')+'</ol>':''):'<p>No practice yet in this range.</p>')).join('')+
-  '<p class="foot">How to read this: these numbers come from students’ anonymous practice in Dr. Dan’s study games (no names or student IDs), not from graded exams. Each practice topic is placed under every outcome it practices (games/data/chapters.js), so one topic can count toward two outcomes. “Right” leaves out answers left blank or revealed with Show answer. “Change” compares with the same length of time just before this range when both have enough answers. Chemistry Professor Hub · itsdrdan.github.io/games/stats.html</p>';
+  '<p class="foot">How to read this: these numbers come from students’ anonymous practice in Dr. Dan’s study games (no names or student IDs), not from graded exams. Each practice topic is placed under every outcome it practices, so one topic can count toward two outcomes; the full list is at itsdrdan.github.io/games/sorting.html. “Right” leaves out answers left blank or revealed with Show answer. “Change” compares with the same length of time just before this range when both have enough answers. Chemistry Professor Hub · itsdrdan.github.io/games/stats.html</p>';
  document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
  setTimeout(()=>{window.print();setTimeout(()=>{if(!matchMedia('print').matches)done()},1500)},50)}
 function sloCsv(){const c=$('fCourse').value;if(!SUM||!hasSlo(c))return;const D=sloReportData(),R=sloRange();
