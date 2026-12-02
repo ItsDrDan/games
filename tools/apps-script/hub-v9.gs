@@ -184,7 +184,7 @@ function hubDigestHtml_(now, two, month) {
       if (R.bookOf(c)) {
         const ch = group(ts, t => R.chapterOf({course: c, game: t.game, mode: t.mode, topic: t.topic}) || null);
         const ranked = Object.keys(ch).map(k => ({k: +k, ...ch[k]})).filter(x => tries(x) >= 20).sort((x, y) => rmiss(y) - rmiss(x)).slice(0, 2);
-        if (ranked.length) lines.push('<b>Weakest chapters</b> (30 days): ' + ranked.map(x => '<a href="' + HUB_URL + '?days=30&course=' + encodeURIComponent(c) + '&ch=' + x.k + '" style="color:#8D191B">' + esc(R.chapterName(c, x.k)) + '</a> ' + Math.round(100 * rmiss(x)) + '% missed of ' + tries(x).toLocaleString()).join('; '));
+        if (ranked.length) lines.push('<b>Chapters to review</b> (30 days, lowest right on the first try): ' + ranked.map(x => '<a href="' + HUB_URL + '?days=30&course=' + encodeURIComponent(c) + '&ch=' + x.k + '" style="color:#8D191B">' + esc(R.chapterName(c, x.k)) + '</a> ' + Math.round(100 * (1 - rmiss(x))) + '% right of ' + tries(x).toLocaleString()).join('; '));
       }
       if (R.SLOS && R.SLOS[c]) {
         const sl = group(ts, t => R.sloOf({course: c, game: t.game, mode: t.mode, topic: t.topic}).map(String));
@@ -195,11 +195,11 @@ function hubDigestHtml_(now, two, month) {
       }
       if (lines.length) html += '<p style="margin:4px 0 6px;line-height:1.5">' + lines.join('<br>') + '</p>';
     }
-    html += top.length ? '<ol style="margin:4px 0 0 18px;padding:0">' + top.map(t => '<li>' + esc(tname(t) || '(no topic)') + ' <span style="color:#666">· ' + esc(gname(t.game)) + ' · ' + Math.round(100 * rmiss(t)) + '% missed of ' + tries(t) + (gv(t) ? ' (+' + gv(t) + ' blank or shown)' : '') + '</span></li>').join('') + '</ol>' : '<p style="color:#666">No topic had 10+ tries yet.</p>';
+    html += top.length ? '<ol style="margin:4px 0 0 18px;padding:0">' + top.map(t => '<li>' + esc(tname(t) || '(no topic)') + ' <span style="color:#666">· ' + esc(gname(t.game)) + ' · ' + Math.round(100 * (1 - rmiss(t))) + '% right of ' + tries(t) + (gv(t) ? ' (+' + gv(t) + ' blank or shown)' : '') + '</span></li>').join('') + '</ol>' : '<p style="color:#666">No topic had 10+ tries yet.</p>';
     html += '<p style="margin:6px 0"><a href="' + HUB_URL + '?days=7&course=' + encodeURIComponent(c) + '">Open ' + esc(cname(c)) + ' in the hub</a></p>';
   }
-  html += '<p style="margin-top:16px"><a href="' + HUB_URL + '?days=7&tab=questions" style="background:#A80000;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none">See the most-missed questions</a></p>';
-  html += '<p style="color:#888;font-size:12px">Anonymous practice data from the study games: no names or student IDs. Miss rates count real tries (answers left blank or revealed with Show answer are listed separately). Chapters and outcomes follow itsdrdan.github.io/games/sorting.html. Sent by the ItsDrDan Game Stats Receiver every Monday.</p></div></div>';
+  html += '<p style="margin-top:16px"><a href="' + HUB_URL + '?days=7&tab=questions" style="background:#A80000;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none">See the questions with the lowest % right</a></p>';
+  html += '<p style="color:#888;font-size:12px">Anonymous practice data from the study games: no names or student IDs. Percents count real tries (answers left blank or revealed with Show answer are listed separately). Chapters and outcomes follow itsdrdan.github.io/games/sorting.html. Sent by the ItsDrDan Game Stats Receiver every Monday.</p></div></div>';
   return html;
 }
 /* run from the editor to check the email without sending it: logs its size and the class headings */

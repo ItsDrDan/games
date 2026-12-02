@@ -257,7 +257,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <div class="kpi"><b id="kAnswers">—</b><span>questions answered</span><em id="kAnsD"></em></div>
   <div class="kpi"><b id="kRate">—</b><span>right on the first try</span><em id="kRateD"></em></div>
   <div class="kpi"><b id="kSessions">—</b><span id="kSessLabel">study sessions</span></div>
-  <div class="kpi"><b id="kTop">—</b><span>most-missed topic</span></div>
+  <div class="kpi"><b id="kTop">—</b><span>lowest % right topic</span></div>
  </div>
  <section class="panel" data-tab="explore" aria-labelledby="xTitle" hidden>
   <div class="ex">
@@ -297,35 +297,35 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  </section>
  <section class="panel" data-tab="overview" aria-labelledby="hChap">
   <h2 id="hChap">By chapter <small id="chapNote"></small></h2>
-  <p class="lead">Miss rate of real tries for each textbook chapter (CHEM 3A: our LibreTexts book · CHEM 3B: our LibreTexts book in development · CHEM 1A/1B: OpenStax Chemistry 2e). Tap a chapter to see its hardest topics. <a href="sorting.html" class="sortlink">How topics are sorted →</a></p>
+  <p class="lead">First-try % right of real tries for each textbook chapter (CHEM 3A: our LibreTexts book · CHEM 3B: our LibreTexts book in development · CHEM 1A/1B: OpenStax Chemistry 2e). Tap a chapter to see its hardest topics. <a href="sorting.html" class="sortlink">How topics are sorted →</a></p>
   <div id="chaps"></div>
  </section>
  <section class="panel" data-tab="overview" aria-labelledby="hSlo">
   <h2 id="hSlo">By learning outcome (SLO) <small id="sloNote"></small></h2>
-  <p class="lead">Miss rate of real tries for each Student Learning Outcome in the course outline (CHEM 3A, 3B, 1A, 1B, 28A, 28B). A topic can practice more than one outcome. Tap one to see its hardest topics, or search “SLO 2”. <a href="sorting.html" class="sortlink">How topics are sorted →</a></p>
+  <p class="lead">First-try % right of real tries for each Student Learning Outcome in the course outline (CHEM 3A, 3B, 1A, 1B, 28A, 28B). A topic can practice more than one outcome. Tap one to see its hardest topics, or search “SLO 2”. <a href="sorting.html" class="sortlink">How topics are sorted →</a></p>
   <div id="slos"></div>
   <div class="ptools noprint" id="sloTools" hidden><div id="acsForm"></div><button class="btn" type="button" id="sloReportBtn">📄 SLO report (PDF)</button> <button class="btn" type="button" id="sloCsvBtn">⬇ SLO report (CSV)</button></div>
  </section>
  <div class="grid2" data-tab="overview">
-  <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">Top 10 by miss rate for these filters. Answers left blank or revealed with Show answer are listed beside the rate, not counted as misses. “was” = the period before.</p><div id="hard"></div></section>
-  <section class="panel" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose miss rate changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
+  <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">The 10 topics with the lowest first-try % right for these filters. Answers left blank or revealed with Show answer are listed beside the rate, not counted as tries. “was” = the period before.</p><div id="hard"></div></section>
+  <section class="panel" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose % right changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
  </div>
  <section class="panel" data-tab="overview" aria-labelledby="hTrend"><h2 id="hTrend">First-try % by day <small><span id="trendScope">all classes</span> · dashed line = 70%</small></h2><div class="chart" id="trend"></div></section>
  <section class="panel" data-tab="questions" aria-labelledby="hTopQ">
-  <h2 id="hTopQ">Most-missed questions <small id="topQNote"></small></h2>
-  <p class="lead">The questions students miss most, across the games in these filters, with the wrong answer they pick most often.</p>
+  <h2 id="hTopQ">Questions with the lowest % right <small id="topQNote"></small></h2>
+  <p class="lead">The questions with the lowest % right across the games in these filters, with the wrong answer they pick most often.</p>
   <div class="scroll stack" id="topQ"><div class="empty">Loading…</div></div>
  </section>
  <section class="panel" data-tab="questions" aria-labelledby="hTopics">
   <h2 id="hTopics">What to reteach <small id="topicsCount"></small></h2>
-  <p class="lead">Each topic, mode and course a game reported. "Tries" leaves out answers left blank or revealed with Show answer (counted under "Blank or shown"); "Missed" is a wrong first try.</p>
-  <div class="ptools"><div class="seg" role="group" aria-label="Sort topics"><button data-sort="rate" aria-pressed="true">Miss rate</button><button data-sort="wrong">Most misses</button><button data-sort="answers">Most answers</button></div><button class="btn" id="csvTopics" type="button">⬇ Download CSV</button></div>
+  <p class="lead">Each topic, mode and course a game reported. "Tries" leaves out answers left blank or revealed with Show answer (counted under "Blank or shown"); "Right" is right on the first try.</p>
+  <div class="ptools"><div class="seg" role="group" aria-label="Sort topics"><button data-sort="rate" aria-pressed="true">Lowest % right</button><button data-sort="wrong">Most misses</button><button data-sort="answers">Most answers</button></div><button class="btn" id="csvTopics" type="button">⬇ Download CSV</button></div>
   <div class="scroll stack" id="topics"></div>
  </section>
  <section class="panel" data-tab="questions" aria-labelledby="hItems">
   <h2 id="hItems">Questions to check <small id="itemsCount"></small></h2>
   <p class="lead" id="itemsLead">Games that report each question by its code. A question is flagged when a wrong choice is picked more often than the right one (the key or the wording may be off), when under 40% get it right, or when one wrong choice draws most of the misses.</p>
-  <div class="ptools"><label class="sr" for="iGame">Game for questions</label><select id="iGame" class="btn" style="font-weight:600"></select><div class="seg" role="group" aria-label="Which questions"><button data-iview="flag" aria-pressed="true">Flagged first</button><button data-iview="miss">Miss rate</button><button data-iview="n">Most answers</button></div><button class="btn" id="csvItems" type="button">⬇ Download CSV</button></div>
+  <div class="ptools"><label class="sr" for="iGame">Game for questions</label><select id="iGame" class="btn" style="font-weight:600"></select><div class="seg" role="group" aria-label="Which questions"><button data-iview="flag" aria-pressed="true">Flagged first</button><button data-iview="miss">Lowest % right</button><button data-iview="n">Most answers</button></div><button class="btn" id="csvItems" type="button">⬇ Download CSV</button></div>
   <div class="scroll stack" id="items"><div class="empty">Loading…</div></div>
  </section>
  <div class="grid2" data-tab="overview">
@@ -462,8 +462,8 @@ function render(){
  const best=[...tops].sort(by.rate)[0];$('kTop').innerHTML=best?esc(shortTopic(best.topic))+(best.mode&&best.mode!=='Practice'?'<small class="kmode">'+esc(best.mode)+'</small>':''):'—';$('kTop').title=best?best.topic:'';$('kTop').style.fontSize=best?'1.1rem':'';
  $('topicsCount').textContent=tops.length?tops.length+' with at least '+min+' answers':'';
  const show=$('topics').dataset.all==='1'?tops:tops.slice(0,25);
- $('topics').innerHTML=tops.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th><th>Miss rate</th></tr></thead><tbody>'+
-  show.map(x=>'<tr><td class="first">'+esc(x.topic||'(no topic)')+modeTag(x)+'</td><td data-l="Game">'+esc(gname(x.game))+'</td><td class="inl" data-l="Course">'+esc(courseOf(x))+'</td><td class="n inl" data-l="Tries">'+tries(x)+'</td><td class="n inl" data-l="Missed">'+(x.wrong-gv(x))+'</td><td class="n inl" data-l="Blank or shown">'+gv(x)+'</td><td class="n" data-l="Miss rate">'+barHTML(x.miss)+' <small>'+pct(x.wrong-gv(x),tries(x))+'</small></td></tr>').join('')+'</tbody></table>'+
+ $('topics').innerHTML=tops.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Right</th><th class="n">Blank or shown</th><th>% right</th></tr></thead><tbody>'+
+  show.map(x=>'<tr><td class="first">'+esc(x.topic||'(no topic)')+modeTag(x)+'</td><td data-l="Game">'+esc(gname(x.game))+'</td><td class="inl" data-l="Course">'+esc(courseOf(x))+'</td><td class="n inl" data-l="Tries">'+tries(x)+'</td><td class="n inl" data-l="Right">'+(tries(x)-(x.wrong-gv(x)))+'</td><td class="n inl" data-l="Blank or shown">'+gv(x)+'</td><td class="n" data-l="% right">'+barHTML(1-x.miss)+' <small>'+pct(tries(x)-(x.wrong-gv(x)),tries(x))+'</small></td></tr>').join('')+'</tbody></table>'+
   (tops.length>25?`<div class="more"><button class="btn" type="button" id="moreTopics">${$('topics').dataset.all==='1'?'Show top 25':'Show all '+tops.length}</button></div>`:'')
   :'<div class="empty">No topics with at least '+min+' answers for these filters. Try a longer time range or a lower minimum.</div>';
  const mt=$('moreTopics');if(mt)mt.onclick=()=>{$('topics').dataset.all=$('topics').dataset.all==='1'?'':'1';render()};
@@ -502,8 +502,8 @@ function renderGauges(){const ds=gaugeData();
 function prevMap(){const m={};PREV.forEach(t=>m[tk(t)]=t);return m}
 function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,10);
  if(!list.length)return '<div class="empty">No topics with at least '+min+' answers for these filters.</div>';
- return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&tries(p)>=5?Math.round(100*rmiss(p)):null,m=Math.round(100*x.miss);
-  return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+modeTag(x)+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
+ return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&tries(p)>=5?Math.round(100*(1-rmiss(p))):null,m=Math.round(100*(1-x.miss));
+  return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+modeTag(x)+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% right"><i style="width:'+m+'%;background:'+rcol(1-x.miss)+'"></i></div><div class="val"><b>'+m+'%</b> right of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
 function sloGroups(){const g={};SUM.topics.forEach(x=>{if(!match(x,false,false,true))return;sloOf(x).forEach(n=>{const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)})});return g}
 function syncSortLinks(){const c=$('fCourse').value,u='sorting.html'+(c&&(hasBook(c)||hasSlo(c))?'?course='+encodeURIComponent(c)+(chapSel()?'&ch='+chapSel():'')+(sloSel()?'&slo='+sloSel():''):'');document.querySelectorAll('.sortlink').forEach(a=>a.href=u)}
 function renderSlos(){const el=$('slos');if(!el||!window.CHAPTERS)return;const c=$('fCourse').value;
@@ -512,19 +512,19 @@ function renderSlos(){const el=$('slos');if(!el||!window.CHAPTERS)return;const c
   el.innerHTML='<div class="empty">Pick a class to see its learning outcomes: '+have.map(k=>'<button type="button" class="btn" data-pickc="'+k+'">'+esc(courseName(k))+'</button>').join(' ')+'</div>';
   el.querySelectorAll('[data-pickc]').forEach(b=>b.onclick=()=>{$('fCourse').value=b.dataset.pickc;onFilter()});return}
  const L=CHAPTERS.SLOS[c],g=sloGroups(),sel=sloSel(),min=Math.max(5,Math.round(+$('fMin').value/2));$('sloNote').textContent=CHAPTERS.SLO_SOURCE[c];
- el.innerHTML='<div class="chlist">'+L.map((txt,i)=>{const n=i+1,o=g[n],t=o?tries(o):0,m=t>=min?Math.round(100*rmiss(o)):null;
-  return '<button type="button" class="chrow slorow" data-slo="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl"><b>SLO '+n+'</b> '+esc(txt)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+(m>50?'var(--bad)':m>30?'#e8a33d':'var(--good)')+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> missed of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>';
+ el.innerHTML='<div class="chlist">'+L.map((txt,i)=>{const n=i+1,o=g[n],t=o?tries(o):0,m=t>=min?Math.round(100*(1-rmiss(o))):null;
+  return '<button type="button" class="chrow slorow" data-slo="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl"><b>SLO '+n+'</b> '+esc(txt)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+rcol(m/100)+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> right of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>';
  (()=>{const ts=L.map((_,i)=>g[i+1]?tries(g[i+1]):0),cut=lowCut(ts),low=L.map((t,i)=>({n:i+1,t:ts[i],txt:t})).filter(x=>x.t<cut);
   if(low.length)el.insertAdjacentHTML('beforeend',lowLine(low.map(x=>({html:'<b>SLO '+x.n+'</b> · '+(x.t?x.t.toLocaleString()+(x.t===1?' try':' tries'):'no practice yet')+'<br><span class="muted">'+esc(x.txt)+'</span>'}))))})();
  el.querySelectorAll('[data-slo]').forEach(b=>b.onclick=()=>{$('fSlo').value=sel===b.dataset.slo?'':b.dataset.slo;onFilter()})}
 function sloTableHTML(){const c=$('fCourse').value;if(!hasSlo(c))return '';const L=CHAPTERS.SLOS[c],g=sloGroups(),rows=L.map((t,i)=>({n:i+1,t,o:g[i+1]})).filter(r=>r.o&&tries(r.o)>0);if(!rows.length)return '';
- return '<h2>By learning outcome ('+esc(CHAPTERS.SLO_SOURCE[c])+')</h2><table><thead><tr><th>Outcome</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th></tr></thead><tbody>'+
-  rows.map(r=>'<tr><td><b>SLO '+r.n+'</b> '+esc(r.t)+'</td><td class="n">'+tries(r.o)+'</td><td class="n"><b>'+Math.round(100*rmiss(r.o))+'%</b></td><td class="n">'+gv(r.o)+'</td></tr>').join('')+'</tbody></table>'}
+ return '<h2>By learning outcome ('+esc(CHAPTERS.SLO_SOURCE[c])+')</h2><table><thead><tr><th>Outcome</th><th class="n">Tries</th><th class="n">Right</th><th class="n">Blank or shown</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td><b>SLO '+r.n+'</b> '+esc(r.t)+'</td><td class="n">'+tries(r.o)+'</td><td class="n"><b>'+Math.round(100*(1-rmiss(r.o)))+'%</b></td><td class="n">'+gv(r.o)+'</td></tr>').join('')+'</tbody></table>'}
 function chapTableHTML(){const c=$('fCourse').value;if(!hasBook(c))return '';const names=CHAPTERS.BOOKS[CHAPTERS.bookOf(c)],g={};
  SUM.topics.forEach(x=>{if(!match(x,false,true))return;const n=chOf(x);if(!n)return;const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)});
  const rows=names.map((nm,i)=>({n:i+1,nm,o:g[i+1]})).filter(r=>r.o&&tries(r.o)>0);if(!rows.length)return '';
- return '<h2>By chapter ('+esc(CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)])+')</h2><table><thead><tr><th>Chapter</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th></tr></thead><tbody>'+
-  rows.map(r=>'<tr><td>Ch '+r.n+' '+esc(r.nm)+'</td><td class="n">'+tries(r.o)+'</td><td class="n"><b>'+Math.round(100*rmiss(r.o))+'%</b></td><td class="n">'+gv(r.o)+'</td></tr>').join('')+'</tbody></table>'}
+ return '<h2>By chapter ('+esc(CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)])+')</h2><table><thead><tr><th>Chapter</th><th class="n">Tries</th><th class="n">Right</th><th class="n">Blank or shown</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td>Ch '+r.n+' '+esc(r.nm)+'</td><td class="n">'+tries(r.o)+'</td><td class="n"><b>'+Math.round(100*(1-rmiss(r.o)))+'%</b></td><td class="n">'+gv(r.o)+'</td></tr>').join('')+'</tbody></table>'}
 /* ---------- where students need more practice: taught chapters / outcomes with few tries, and the Study Hub games for them ---------- */
 const HUB_SITE='https://itsdrdan.github.io/games/';
 function hubCourse(c){return (window.HUB_DATA&&HUB_DATA.courses||[]).find(x=>x.id===c)}
@@ -541,18 +541,18 @@ function renderChapters(){const el=$('chaps');if(!el||!window.CHAPTERS)return;co
  const names=CHAPTERS.BOOKS[CHAPTERS.bookOf(c)],g={},sel=chapSel(),min=Math.max(5,Math.round(+$('fMin').value/2));
  let unplaced=0;SUM.topics.forEach(x=>{if(!match(x,false,true))return;const n=chOf(x);if(!n){unplaced+=tries(x);return}const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)});
  $('chapNote').textContent=CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)];
- el.innerHTML='<div class="chlist">'+names.map((nm,i)=>{const n=i+1,o=g[n],t=o?tries(o):0,m=t>=min?Math.round(100*rmiss(o)):null;
-  return '<button type="button" class="chrow" data-ch="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl">Ch '+n+' '+esc(nm)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+(m>50?'var(--bad)':m>30?'#e8a33d':'var(--good)')+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> missed of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>'+(unplaced?'<p class="lead" style="margin-top:6px">'+unplaced.toLocaleString()+' tries are not in one chapter (review sets that mix chapters).</p>':'')+(()=>{
+ el.innerHTML='<div class="chlist">'+names.map((nm,i)=>{const n=i+1,o=g[n],t=o?tries(o):0,m=t>=min?Math.round(100*(1-rmiss(o))):null;
+  return '<button type="button" class="chrow" data-ch="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl">Ch '+n+' '+esc(nm)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+rcol(m/100)+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> right of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>'+(unplaced?'<p class="lead" style="margin-top:6px">'+unplaced.toLocaleString()+' tries are not in one chapter (review sets that mix chapters).</p>':'')+(()=>{
   const taught=taughtChapters(c),cut=lowCut(taught.map(n=>g[n]?tries(g[n]):0));
   const low=taught.map(n=>({n,t:g[n]?tries(g[n]):0})).filter(x=>x.t<cut).sort((a,b)=>a.t-b.t).slice(0,6);
   return lowLine(low.map(x=>{const gs=gamesFor(c,x.n),hc=hubChaptersFor(c,x.n)[0];return {html:'<b>'+esc(CHAPTERS.chapterName(c,x.n))+'</b> · '+(x.t?x.t.toLocaleString()+(x.t===1?' try':' tries'):'no practice yet')+(gs.length?'<br><span class="muted">Assign: '+esc(gs.join(', '))+'</span>':'<br><span class="muted">No study game covers this chapter yet</span>')+(hc?' · <a href="'+HUB_SITE+'#/course/'+encodeURIComponent(c)+'/'+encodeURIComponent(hc.id)+'" target="_blank" rel="noopener">Study Hub page</a>':'')}}))})();
  el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{$('fChap').value=sel===b.dataset.ch?'':b.dataset.ch;onFilter()})}
-function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'miss rate of real tries':'miss rate'):'';$('hard').innerHTML=hardHTML(tops,min)}
+function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'% right of real tries':'% right'):'';$('hard').innerHTML=hardHTML(tops,min)}
 function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
  SUM.topics.filter(x=>match(x)).forEach(x=>{const p=pm[tk(x)];if(!p||tries(x)<need||tries(p)<need)return;const now=rmiss(x),was=rmiss(p);out.push({...x,now,was,d:now-was})});
  return {better:out.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0,5),worse:out.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0,5),need}}
 function moversHTML(min){if(!SUMP)return '<div class="empty">'+(2*days>120?'The stats sheet keeps 120 days, so Semester has no period before to compare. Pick 30 days or 7 days.':'Loading the period before…')+'</div>';const m=moverData(min);
- const li=x=>'<li>'+esc(x.topic||'(no topic)')+modeTag(x)+'<small>'+esc(gname(x.game))+(courseOf(x)!=='—'?' · '+esc(courseOf(x)):'')+' · missed '+Math.round(100*x.was)+'% → <b class="'+(x.d<0?'up':'down')+'">'+Math.round(100*x.now)+'%</b></small></li>';
+ const li=x=>'<li>'+esc(x.topic||'(no topic)')+modeTag(x)+'<small>'+esc(gname(x.game))+(courseOf(x)!=='—'?' · '+esc(courseOf(x)):'')+' · right '+Math.round(100*(1-x.was))+'% → <b class="'+(x.d<0?'up':'down')+'">'+Math.round(100*(1-x.now))+'%</b></small></li>';
  return '<div class="movers"><div><h3 class="up">▲ Getting better</h3>'+(m.better.length?'<ul>'+m.better.map(li).join('')+'</ul>':'<div class="empty">None yet.</div>')+'</div><div><h3 class="down">▼ Slipping</h3>'+(m.worse.length?'<ul>'+m.worse.map(li).join('')+'</ul>':'<div class="empty">None.</div>')+'</div></div>'}
 function renderMovers(min){$('moveNote').textContent='at least '+moverData(min).need+' answers in each period';$('movers').innerHTML=moversHTML(min)}
 /* the day charts: everyone (summary) when no class/game/mode is picked, otherwise the receiver's per-day cube filtered the same way */
@@ -604,7 +604,8 @@ async function loadTopQ(){const seq=++topQSeq,c=$('fCourse').value,min=5;   /* p
 function qLabel(g,id){if(g==='labpractical'){const m=/^([0-9]+[a-z]?)\.(.+)$/.exec(id);if(m)return 'Exp '+m[1]+' · '+m[2].replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase();
   const v=/^vlab\.([^.]+)\.(.+)$/.exec(id);if(v)return 'Virtual lab · '+(v[1]==='ph'?'pH':v[1])+' · '+v[2].replace(/[-_]/g,' ');
   const t=/^phet\.([^.]+)\.t([0-9]+)$/.exec(id);if(t)return 'PhET '+t[1].replace(/-/g,' ')+' · task '+t[2]}return String(id)}
-function barHTML(m){return '<span class="bar" aria-hidden="true"><i style="width:'+Math.round(m*100)+'%;background:'+(m>.5?'var(--bad)':m>.3?'#e8a33d':'var(--good)')+'"></i></span>'}
+function rcol(r){return r<.5?'var(--bad)':r<.7?'#e8a33d':'var(--good)'}
+function barHTML(r){return '<span class="bar" aria-hidden="true"><i style="width:'+Math.round(r*100)+'%;background:'+rcol(r)+'"></i></span>'}
 /* ---------- Questions to check ---------- */
 async function loadItems(){
  const g=iGame,key=IKEY(g);if(!g)return;
@@ -883,13 +884,13 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
   $('report').innerHTML='<h1>Class report · '+esc(title)+'</h1><p class="meta">'+range+' · made '+new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(filt?' · '+esc(filt):'')+'</p>'+
    '<div class="kpis"><div class="kpi"><b>'+A.answers.toLocaleString()+'</b><span>questions answered</span><em>'+(cmpOK(A.answers,P.answers)?deltaPct(A.answers,P.answers):'')+'</em></div><div class="kpi"><b>'+pct(A.answers-A.wrong,A.answers)+'</b><span>right on the first try</span><em>'+(rateOK(A.answers,P.answers)?deltaPts(r,rateOf(P)):'')+'</em></div><div class="kpi"><b>'+st[1]+'</b><span>overall status</span></div><div class="kpi"><b>'+gl.length+'</b><span>games used</span></div></div>'+
    (c?'':'<h2>How each class is doing</h2><div class="gauges">'+gaugeData().map(d=>gaugeHTML(d,false)).join('')+'</div>')+
-   '<h2>What to reteach (highest miss rate)</h2>'+(reteach.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th><th class="n">Before</th></tr></thead><tbody>'+reteach.map(x=>{const p=pm[tk(x)];return '<tr><td>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+'</td><td>'+esc(gname(x.game))+'</td><td>'+esc(courseOf(x))+'</td><td class="n">'+tries(x)+'</td><td class="n"><b>'+Math.round(100*x.miss)+'%</b></td><td class="n">'+gv(x)+'</td><td class="n">'+(p&&tries(p)>=5?Math.round(100*rmiss(p))+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>':'<p>No topics with enough answers.</p>')+
+   '<h2>What to reteach (lowest % right)</h2>'+(reteach.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Right</th><th class="n">Blank or shown</th><th class="n">Before</th></tr></thead><tbody>'+reteach.map(x=>{const p=pm[tk(x)];return '<tr><td>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+'</td><td>'+esc(gname(x.game))+'</td><td>'+esc(courseOf(x))+'</td><td class="n">'+tries(x)+'</td><td class="n"><b>'+Math.round(100*(1-x.miss))+'%</b></td><td class="n">'+gv(x)+'</td><td class="n">'+(p&&tries(p)>=5?Math.round(100*(1-rmiss(p)))+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>':'<p>No topics with enough answers.</p>')+
    '<h2>Getting better and slipping</h2>'+moversHTML(min)+
    '<h2>First-try % by day ('+esc(dayScope())+')</h2><div class="chart">'+trendSVG()+'</div>'+
-   '<h2>Most-missed questions</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+
+   '<h2>Questions with the lowest % right</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+
    sloTableHTML()+chapTableHTML()+'<h2>Games</h2><table><thead><tr><th>Game</th><th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+gl.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>').join('')+'</tbody></table>'+
    (sl.length?'<h2>Common slips (all classes)</h2><table><tbody>'+sl.map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'')+
-   '<p class="foot">Dr. Dan’s Study Games · Chemistry Professor Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. Tables: “Missed” = wrong first try; answers left blank or revealed with Show answer are counted separately. KPIs: first-try right counts those as misses. “Before” = the same length of time just before this range.</p>';
+   '<p class="foot">Dr. Dan’s Study Games · Chemistry Professor Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. Tables: “Right” = right on the first try; answers left blank or revealed with Show answer are counted separately. KPIs: first-try right counts those as misses. “Before” = the same length of time just before this range.</p>';
   document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
   setTimeout(()=>{window.print();setTimeout(()=>{if(!matchMedia('print').matches)done()},1500)},50);
  }finally{b.disabled=false;b.textContent='📄 Report / PDF'}
@@ -956,7 +957,7 @@ $('sloReportBtn').onclick=makeSloReport;$('sloCsvBtn').onclick=sloCsv;
 /* ---------- CSV ---------- */
 function csv(name,head,rows){const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const blob=new Blob([[head,...rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-$('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode','Game','Course','Tries','Missed','Blank or shown','Miss rate %'],TOPROWS.map(x=>[x.topic,x.mode,gname(x.game),courseOf(x),tries(x),x.wrong-gv(x),gv(x),Math.round(100*x.miss)]));
+$('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode','Game','Course','Tries','Right','Blank or shown','Right %'],TOPROWS.map(x=>[x.topic,x.mode,gname(x.game),courseOf(x),tries(x),tries(x)-(x.wrong-gv(x)),gv(x),Math.round(100*(1-x.miss))]));
 $('csvItems').onclick=()=>csv('game-stats-questions-'+iGame+'-'+days+'d.csv',['Question','Game','Answers','Right %','Key','Picks (bank order)','Flags'],IROWS.map(x=>[x.item,gname(iGame),x.n,Math.round(100*x.correct/x.n),kindOf(ITEM_GAMES[iGame],x)==='lp'?'':x.key,x.picks.join(' / '),x.flags.map(f=>f[1]).join('; ')]));
 /* ---------- events ---------- */
 function syncURL(){const p=new URLSearchParams(),fv=(id,k)=>FIRST?(Q.get(k)||''):$(id).value;   /* before the first data arrives the filter menus are empty: keep the link's own values */
