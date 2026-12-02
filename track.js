@@ -43,6 +43,9 @@
     inst = localStorage.getItem('ddInst') || (localStorage.getItem('hub-class') === 'drdan' ? 'drdan' : '');
   } catch (e) { inst = ''; }
 
+  /* read again at each answer, so a game that sets the code after this file loads (Lab Practical's ?prof= links) still counts */
+  function curInst() { try { var v = localStorage.getItem('ddInst') || ''; return /^[a-z0-9_-]{2,12}$/.test(v) ? v : inst; } catch (e) { return inst; } }
+
   var queue = [], timer = null;
   function flush() {
     if (!queue.length) return;
@@ -86,7 +89,7 @@
         key: (ev.key === 0 || ev.key > 0) ? Number(ev.key) : '',
         ver: String(ev.ver == null ? '' : ev.ver).slice(0, 12),
         ex: String(ev.ex == null ? '' : ev.ex).replace(/[^a-z0-9]/gi, '').slice(0, 12),
-        sec: (ev.sec >= 0 && ev.sec <= 3600) ? Math.round(Number(ev.sec)) : '', inst: inst});
+        sec: (ev.sec >= 0 && ev.sec <= 3600) ? Math.round(Number(ev.sec)) : '', inst: curInst()});
       clearTimeout(timer);
       timer = setTimeout(flush, queue.length >= 10 ? 0 : 5000);
     } catch (e) {}

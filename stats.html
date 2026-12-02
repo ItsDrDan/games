@@ -434,7 +434,7 @@ async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)thr
    and then updates when the stats sheet answers (it takes 10-30 seconds). Anonymous counts only. */
 const LSK=k=>'ddProfHub.v1.'+k+'.'+days+(INST?'.'+INST:'');
 /* instructor tag (games send ?class=<code> from a professor's class link); '' = everyone */
-const INST_NAMES={drdan:'Dr. Dan'};
+const INST_NAMES={drdan:'Dr. Dan',aloia:'Alexandra Aloia',cherry:'Rebecca Cherry',corsepius:'Nicholas Corsepius',gilley:'Rob Gilley',gruet:'Karin Gruet',halloran:'Mitch Halloran',kawagoe:'Jodi Kawagoe',lacey:'Marina Lacey',mushibe:'Eliud Mushibe',uvarov:'Catherine Uvarov',vellandi:'Christian Vellandi',xiong:'Pa Houa Xiong',yates:'Seth Yates'};   /* FCC chemistry faculty: class code = last name (same keys as labpractical/classes.js) */
 const instName=i=>INST_NAMES[i]||i;
 let INST=(()=>{const v=(new URLSearchParams(location.search).get('inst')||'').toLowerCase();return /^[a-z0-9_-]{2,12}$/.test(v)?v:''})();
 const IQ=()=>INST?'&inst='+encodeURIComponent(INST):'';
