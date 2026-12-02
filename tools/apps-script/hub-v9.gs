@@ -156,25 +156,58 @@ function warmHubCache() {
 
 /* ---------- weekly email ---------- */
 function weeklyDigest() {
-  const values = hubValues_(), now = hubSummary_(values, 7, ''), two = hubSummary_(values, 14, '');
-  const by = (s) => { const o = {}; s.topics.forEach(t => { const c = String(t.course || '—'); const a = o[c] || (o[c] = {answers: 0, wrong: 0, topics: []}); a.answers += t.answers; a.wrong += t.wrong; a.topics.push(t); }); return o; };
-  const cur = by(now), all = by(two), esc = s => String(s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
-  const name = c => /^\d/.test(c) ? 'CHEM ' + c : c === 'CHEM' || c === '—' ? 'Not set' : c;
+  const values = hubValues_(), now = hubSummary_(values, 7, ''), two = hubSummary_(values, 14, ''), month = hubSummary_(values, 30, '');
+  MailApp.sendEmail({to: HUB_DIGEST_TO || Session.getEffectiveUser().getEmail(), subject: 'Chemistry Professor Hub: last 7 days (' + Utilities.formatDate(new Date(), HUB_TZ, 'MMM d') + ')', htmlBody: hubDigestHtml_(now, two, month)});
+}
+/* v12: the email body, separate so it can be previewed without sending (hubDigestPreview). Chapters and SLOs come from the
+   HubRules block at the end of Code.gs (a copy of games/data/chapters.js and topicnames.js); without it they are left out. */
+function hubDigestHtml_(now, two, month) {
+  const R = typeof CHAPTERS !== 'undefined' ? CHAPTERS : null, N = typeof HUBNAMES !== 'undefined' ? HUBNAMES : null;
+  const gv = t => t.gave || 0, tries = t => t.answers - gv(t), rmiss = t => tries(t) > 0 ? Math.max(0, Math.min(1, (t.wrong - gv(t)) / tries(t))) : 0;
+  const cname = c => /^\d/.test(c) ? 'CHEM ' + c : c === 'CHEM' || c === '—' ? 'Not set' : c, courseOf = t => String(t.course || '—').replace(/^CHEM\s*/, '') || '—';
+  const tname = t => N ? N.cleanTopic(t.game, t.topic) : t.topic, gname = g => N ? N.gname(g) : g;
+  const by = (s) => { const o = {}; s.topics.forEach(t => { const c = courseOf(t); const a = o[c] || (o[c] = {answers: 0, wrong: 0, gave: 0, topics: []}); a.answers += t.answers; a.wrong += t.wrong; a.gave += gv(t); a.topics.push(t); }); return o; };
+  const cur = by(now), all = by(two), mon = by(month), esc = s => String(s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+  const group = (ts, keyOf) => { const o = {}; ts.forEach(t => { [].concat(keyOf(t)).forEach(k => { if (!k) return; const a = o[k] || (o[k] = {answers: 0, wrong: 0, gave: 0}); a.answers += t.answers; a.wrong += t.wrong; a.gave += gv(t); }); }); return o; };
   const courses = Object.keys(cur).filter(c => cur[c].answers >= 10).sort((a, b) => cur[b].answers - cur[a].answers);
   let html = '<div style="font-family:Arial,sans-serif;max-width:640px;color:#222"><div style="background:#8D191B;color:#fff;padding:10px 14px;border-radius:8px 8px 0 0"><b>Chemistry Professor Hub</b> · last 7 days</div><div style="border:1px solid #e2dcdc;border-top:4px solid #A80000;padding:12px 14px;border-radius:0 0 8px 8px">';
   html += '<p><b>' + now.totals.answers.toLocaleString() + '</b> questions answered · <b>' + (now.totals.answers ? Math.round(100 * now.totals.correct / now.totals.answers) : 0) + '%</b> right on the first try · ' + now.totals.sessions + ' study sessions.</p>';
   if (!courses.length) html += '<p>No class had 10 or more answers this week.</p>';
   for (const c of courses) {
     const a = cur[c], r = 1 - a.wrong / a.answers, prevA = all[c] ? all[c].answers - a.answers : 0, prevW = all[c] ? all[c].wrong - a.wrong : 0;
-    const chg = prevA >= 30 ? Math.round(100 * (r - (1 - prevW / prevA))) : null;
-    const top = a.topics.filter(t => t.answers >= 10).sort((x, y) => y.wrong / y.answers - x.wrong / x.answers).slice(0, 5);
-    html += '<h3 style="color:#8D191B;margin:16px 0 4px">' + esc(name(c)) + ': ' + Math.round(100 * r) + '% first try' + (chg == null ? '' : ' <span style="color:' + (chg >= 0 ? '#1f8a5b' : '#c9302c') + '">(' + (chg >= 0 ? '▲' : '▼') + Math.abs(chg) + ' pts)</span>') + ' · ' + a.answers + ' answers</h3>';
-    html += top.length ? '<ol style="margin:4px 0 0 18px;padding:0">' + top.map(t => '<li>' + esc(t.topic || '(no topic)') + ' <span style="color:#666">· ' + esc(t.game) + ' · ' + Math.round(100 * t.wrong / t.answers) + '% missed of ' + t.answers + '</span></li>').join('') + '</ol>' : '<p style="color:#666">No topic had 10+ answers yet.</p>';
-    html += '<p style="margin:6px 0"><a href="' + HUB_URL + '?days=7&course=' + encodeURIComponent(c) + '">Open ' + esc(name(c)) + ' in the hub</a></p>';
+    const chg = prevA >= 200 && prevA * 10 >= a.answers ? Math.round(100 * (r - (1 - prevW / prevA))) : null;
+    const top = a.topics.filter(t => tries(t) >= 10).sort((x, y) => rmiss(y) - rmiss(x) || tries(y) - tries(x)).slice(0, 5);
+    html += '<h3 style="color:#8D191B;margin:16px 0 4px">' + esc(cname(c)) + ': ' + Math.round(100 * r) + '% first try' + (chg == null ? '' : ' <span style="color:' + (chg >= 0 ? '#1f8a5b' : '#c9302c') + '">(' + (chg >= 0 ? '▲' : '▼') + Math.abs(chg) + ' pts)</span>') + ' · ' + a.answers + ' answers</h3>';
+    /* chapters and outcomes: the last 30 days, so a quiet week still has enough tries */
+    if (R && mon[c]) {
+      const ts = mon[c].topics, lines = [];
+      if (R.bookOf(c)) {
+        const ch = group(ts, t => R.chapterOf({course: c, game: t.game, mode: t.mode, topic: t.topic}) || null);
+        const ranked = Object.keys(ch).map(k => ({k: +k, ...ch[k]})).filter(x => tries(x) >= 20).sort((x, y) => rmiss(y) - rmiss(x)).slice(0, 2);
+        if (ranked.length) lines.push('<b>Weakest chapters</b> (30 days): ' + ranked.map(x => '<a href="' + HUB_URL + '?days=30&course=' + encodeURIComponent(c) + '&ch=' + x.k + '" style="color:#8D191B">' + esc(R.chapterName(c, x.k)) + '</a> ' + Math.round(100 * rmiss(x)) + '% missed of ' + tries(x).toLocaleString()).join('; '));
+      }
+      if (R.SLOS && R.SLOS[c]) {
+        const sl = group(ts, t => R.sloOf({course: c, game: t.game, mode: t.mode, topic: t.topic}).map(String));
+        const parts = R.SLOS[c].map((txt, i) => { const o = sl[String(i + 1)]; return o && tries(o) >= 20 ? {n: i + 1, right: 1 - rmiss(o), t: tries(o)} : null; }).filter(Boolean);
+        if (parts.length) { const lo = parts.reduce((m, x) => x.right < m.right ? x : m);
+          lines.push('<b>Learning outcomes</b> (30 days, right on the first try): ' + parts.map(x => (x === lo && parts.length > 1 ? '<b>' : '') + 'SLO ' + x.n + ' ' + Math.round(100 * x.right) + '%' + (x === lo && parts.length > 1 ? '</b>' : '')).join(' · ') +
+            (parts.length > 1 ? '<br><span style="color:#666">Lowest: SLO ' + lo.n + ', ' + esc(R.SLOS[c][lo.n - 1]) + '</span>' : '')); }
+      }
+      if (lines.length) html += '<p style="margin:4px 0 6px;line-height:1.5">' + lines.join('<br>') + '</p>';
+    }
+    html += top.length ? '<ol style="margin:4px 0 0 18px;padding:0">' + top.map(t => '<li>' + esc(tname(t) || '(no topic)') + ' <span style="color:#666">· ' + esc(gname(t.game)) + ' · ' + Math.round(100 * rmiss(t)) + '% missed of ' + tries(t) + (gv(t) ? ' (+' + gv(t) + ' blank or shown)' : '') + '</span></li>').join('') + '</ol>' : '<p style="color:#666">No topic had 10+ tries yet.</p>';
+    html += '<p style="margin:6px 0"><a href="' + HUB_URL + '?days=7&course=' + encodeURIComponent(c) + '">Open ' + esc(cname(c)) + ' in the hub</a></p>';
   }
   html += '<p style="margin-top:16px"><a href="' + HUB_URL + '?days=7&tab=questions" style="background:#A80000;color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none">See the most-missed questions</a></p>';
-  html += '<p style="color:#888;font-size:12px">Anonymous practice data from the study games: no names or student IDs. Sent by the ItsDrDan Game Stats Receiver every Monday.</p></div></div>';
-  MailApp.sendEmail({to: HUB_DIGEST_TO || Session.getEffectiveUser().getEmail(), subject: 'Chemistry Professor Hub: last 7 days (' + Utilities.formatDate(new Date(), HUB_TZ, 'MMM d') + ')', htmlBody: html});
+  html += '<p style="color:#888;font-size:12px">Anonymous practice data from the study games: no names or student IDs. Miss rates count real tries (answers left blank or revealed with Show answer are listed separately). Chapters and outcomes follow itsdrdan.github.io/games/sorting.html. Sent by the ItsDrDan Game Stats Receiver every Monday.</p></div></div>';
+  return html;
+}
+/* run from the editor to check the email without sending it: logs its size and the class headings */
+function hubDigestPreview() {
+  const values = hubValues_(), html = hubDigestHtml_(hubSummary_(values, 7, ''), hubSummary_(values, 14, ''), hubSummary_(values, 30, ''));
+  const heads = (html.match(/<h3[^>]*>[^<]*/g) || []).map(h => h.replace(/<h3[^>]*>/, ''));
+  Logger.log('Digest preview: ' + html.length + ' characters; rules loaded: ' + (typeof CHAPTERS !== 'undefined') + '; classes: ' + heads.join(' | ') + '; chapter lines: ' + (html.match(/Weakest chapters/g) || []).length + '; SLO lines: ' + (html.match(/Learning outcomes/g) || []).length);
+  return html;
 }
 
 /* run once from the editor: refresh the saved copies every 10 minutes, email the summary on Mondays */
