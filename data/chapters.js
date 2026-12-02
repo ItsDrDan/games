@@ -144,7 +144,7 @@
   }
   /* ---------- Student Learning Outcomes ----------
      CHEM 3A and 3B: the SLOs in each Course Outline of Record (github/CHEM3Atextbook/tools/COR_outline.md, github/textbook/tools/COR_outline.md).
-     CHEM 1A and 1B: the COR (Spring 2027) lists numbered course Objectives and no separate SLO list, so those are used.
+     CHEM 1A, 1B, 28A, 28B: the Learning Outcomes section of each Spring 2027 COR on fresno.curriqunet.com (course ids 12843, 12734, 12841, 12844).
      sloOf(x) returns every outcome a topic practices (a lab calculation is both "lab data" and "quantitative"). */
   const SLOS = {
     '3A': ['Apply appropriate theories and techniques to solve quantitative problems.',
@@ -155,34 +155,31 @@
       'Recognize functional groups in structures of biological molecules and classify biological molecules based on structure.',
       'Employ the concept of organic functional groups to predict both chemical and physical properties of biological molecules.',
       'Collect, record, organize and analyze experimental data and recognize the limitations of measurements.'],
-    '1A': ['Solve quantitative problems by applying appropriate theory and techniques and properly report results.',
-      'Effectively collect, record, and analyze experimental data, recognize the limitations of measurements and identify sources of error, and interpret experimental results.',
-      'Use systematic nomenclature to name and classify chemical species.',
-      'Identify types of reactions, predict the outcomes of chemical reactions, and write and balance chemical reaction equations.',
-      'Use stoichiometric relationships to calculate quantities of reactants, products, heat, limiting reactants, theoretical yields, and percent yields.',
-      'Apply the first law of thermodynamics, contrast internal energy and enthalpy, and perform thermochemical calculations.',
-      'Draw structures of molecules and apply bonding theory to predict shapes and polarities of molecules.',
-      'Compare and contrast ionic bonding, covalent bonding, and intermolecular forces. Explain properties of liquids, solids, and phase changes.',
-      'Connect atomic and kinetic theories of matter to submicroscopic properties to explain macroscopic properties.',
-      'Apply gas laws and the kinetic molecular theory to processes involving gases.',
-      'Understand colligative properties and predict the behavior of solutions based on energetics of molecular interactions.'],
-    '1B': ['Analyze quantitative and qualitative chemical data, including graphical and schematics, to identify components of mixtures and/or predict their chemical properties.',
-      'Evaluate the kinetics of chemical reactions, including the relationship between the reaction mechanism and effects of varying reaction conditions.',
-      'Analyze the reversibility of chemical reactions leading to a dynamic equilibrium and employ these principles to estimate and affect the progress of reactions.',
-      'Compare and contrast acid/base theories and predict the acid/base characteristics of various compounds and solutions.',
-      'Perform thermodynamic calculations and apply thermodynamic concepts to assess the spontaneity and outcomes of chemical reactions.',
-      'Apply thermodynamic and electromotive force criteria in predicting outcomes of electron transfer reactions.',
-      'Apply ligand field theory and predict the shapes and properties of transition metal coordination compounds.',
-      'Understand nuclear reactions (including decays, fission, and fusion), their rates, and the equivalence of mass and energy.']
+    '1A': ['Apply appropriate theories and techniques to solve quantitative problems.',
+      'Apply appropriate theories and techniques to solve qualitative problems.',
+      'Collect, record, organize, and analyze experimental data, recognize the limitations of measurements, and identify sources of error.'],
+    '1B': ['Apply appropriate theories and techniques to solve quantitative problems.',
+      'Apply appropriate theories and techniques to solve qualitative problems.',
+      'Collect, record, organize, and analyze experimental data to draw conclusions, make predictions, and identify unknowns.'],
+    '28A': ['Apply concepts of reactivity to organic chemical compounds.',
+      'Apply the principles of structural analysis and nomenclature for organic compounds.',
+      'Apply the principles of various instrumental and/or chemical methods used in organic chemistry for the determination or verification of structures.'],
+    '28B': ['Apply concepts of reactivity to organic chemical compounds.',
+      'Apply the principles of structural analysis and nomenclature for organic compounds.',
+      'Apply the principles of various instrumental and/or chemical methods used in organic chemistry for the determination or verification of structures.',
+      'Apply principles of multistep synthesis to the formation of specific compounds.',
+      'Apply the concepts of structural analysis to chemical reactivity and reaction mechanisms.']
   };
-  const SLO_SOURCE = { '3A': 'CHEM 3A COR student learning outcomes', '3B': 'CHEM 3B COR student learning outcomes', '1A': 'CHEM 1A COR objectives (Spring 2027)', '1B': 'CHEM 1B COR objectives (Spring 2027)' };
+  const SLO_SOURCE = { '3A': 'CHEM 3A COR learning outcomes', '3B': 'CHEM 3B COR learning outcomes', '1A': 'CHEM 1A COR learning outcomes', '1B': 'CHEM 1B COR learning outcomes', '28A': 'CHEM 28A COR learning outcomes', '28B': 'CHEM 28B COR learning outcomes' };
   // a calculation: numbers in, number out
   const CALC = /calc|convert|conversion|density|molar mass|moles|grams|mass|stoich|yield|limiting|molarity|dilution|concentrat|gas law|ideal gas|boyle|charles|avogadro|dalton|combined|pressure|q ?= ?|heat of|heat with|total-heat|calorim|specific heat|percent|empirical|molecular formula|ph →|ph of|poh|→ \[|\[oh|\[h|scientific notation|sig fig|significant|round|half-?life|wavelength|frequency|photon energy|rydberg|de broglie|metric|prefix|unit|temperature|experimental r|gas constant|titrat|\bratios?\b|recipe|counting sig|how many|δh|hess|enthalpy|formation|kexpr|k expression|abundance|atomic mass|dosage|tablet|reading|measure|glassware|equipment|digital/;
+  const CALC1 = { gaslaws: 1, stoichiometry: 1, thermochemistry: 1 };
   const CALC3A = { gaslaws: 1, stoichiometry: 1, moles: 1, metric: 1, sigfig: 1, thermochemistry: 1, dosage: 1 };
   const LABGAME = { labpractical: 1, chem3alabs: 1, chem3blabs: 1, virtuallabs: 1 };
   // OpenStax chapter → 1A/1B objective(s)
-  const OS_SLO = { '1A': { 1: [1], 2: [3, 9], 3: [1, 5], 4: [4, 5], 5: [6], 6: [9], 7: [7], 8: [7], 9: [10], 10: [8], 11: [11] },
-    '1B': { 12: [2], 13: [3], 14: [4], 15: [3, 4], 16: [5], 17: [6], 19: [7], 21: [8] } };
+  // organic chemistry (28A/28B): spectra → structure determination, synthesis, mechanisms, naming/structure, else reactivity
+  const ORG_SPEC = /nmr|\bir\b|infrared|mass spec|\bms\b|spectr|chemical shift|splitting|uv/, ORG_SYN = /synthes|multistep|retrosynth|route/, ORG_MECH = /mechanism|curved arrow|arrow push|intermediate|carbocation|sn1|sn2|e1|e2/,
+    ORG_STRUCT = /nam(e|ing)|nomenclature|structure|isomer|stereo|chiral|conformation|newman|chair|resonance|hybrid|bonding|functional group|acid|base|pka/;
   function sloOf(x) {
     const c = String(x.course || ''); if (!SLOS[c]) return [];
     const g = x.game || '', lt = String(x.topic || '').toLowerCase(), lab = !!LABGAME[g] || /^exp \d|lab practical|lab:/.test(lt), ch = chapterOf(x), out = new Set();
@@ -191,10 +188,15 @@
       if (lab) out.add(5);
       if (ch >= 1 && ch <= 7) out.add(/name|naming|draw|structure|identify|spot|which group|functional group|classif|isomer|line|condensed|1° 2° 3°|med molecule|chiral|enantiomer|cis or trans/.test(lt) || g === 'organic' || g === 'functionalgroups' ? 1 : 2);
       else if (ch >= 8) out.add(/classif|name|naming|structure|recogni|identify|fischer|haworth|which|spot|label|family|shorthand|omega|find α|ribose|base|nucleoside|nucleotide|codon| vs |types of|r group|r-group|amino acids &|cis or trans|saturated or|hydrolyzable or/.test(lt) ? 3 : 4);
-    } else {
-      (OS_SLO[c][ch] || []).forEach(n => out.add(n));
-      if (c === '1A') { if (lab) out.add(2); if (/nam(e|ing)|formula|polyatomic|acid|ion/.test(lt) && ch === 2) out.add(3); if (CALC.test(lt) && ch && ch !== 5 && ch !== 9) out.add(ch === 4 || ch === 3 ? 5 : 1); }
-      if (c === '1B' && (lab || /graph|data|mixture|identify/.test(lt))) out.add(1);
+    } else if (c === '1A' || c === '1B') {   // same three outcomes as 3A: quantitative, qualitative, lab data
+      out.add(CALC1[g] || CALC.test(lt) || [4, 9].includes(ch) && !/name|naming|classif|type|identify|which|predict|law\b|kinetic molecular/.test(lt) ? 1 : 2);
+      if (lab) out.add(3);
+    } else {   // 28A / 28B
+      if (ORG_SPEC.test(lt)) out.add(3);
+      if (c === '28B' && ORG_SYN.test(lt)) out.add(4);
+      if (ORG_MECH.test(lt)) { out.add(1); if (c === '28B') out.add(5); }
+      if (ORG_STRUCT.test(lt)) out.add(2);
+      if (!out.size) out.add(1);
     }
     return [...out].filter(n => n >= 1 && n <= SLOS[c].length).sort((a, b) => a - b);
   }

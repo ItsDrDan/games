@@ -293,7 +293,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  </section>
  <section class="panel" data-tab="overview" aria-labelledby="hSlo">
   <h2 id="hSlo">By learning outcome (SLO) <small id="sloNote"></small></h2>
-  <p class="lead">Miss rate of real tries for each course Student Learning Outcome (CHEM 3A and 3B: the SLOs in the course outline · CHEM 1A and 1B: the course outline's objectives). A topic can practice more than one outcome. Tap one to see its hardest topics, or search “SLO 2”.</p>
+  <p class="lead">Miss rate of real tries for each Student Learning Outcome in the course outline (CHEM 3A, 3B, 1A, 1B, 28A, 28B). A topic can practice more than one outcome. Tap one to see its hardest topics, or search “SLO 2”.</p>
   <div id="slos"></div>
  </section>
  <div class="grid2" data-tab="overview">
@@ -404,7 +404,7 @@ const typeOk=(g,t)=>!t||(t==='lab'?!!LAB_GAMES[g]:!LAB_GAMES[g]);
 const chOf=x=>x._ch!=null?x._ch:(x._ch=window.CHAPTERS?CHAPTERS.chapterOf({course:courseOf(x),game:x.game,mode:x.mode,topic:x.topic}):0);
 const hasBook=c=>!!(window.CHAPTERS&&CHAPTERS.bookOf(c));
 const chapSel=()=>hasBook($('fCourse').value)?$('fChap').value:'';
-/* Student Learning Outcomes (3A/3B COR SLOs, 1A/1B COR objectives): a topic can practice more than one */
+/* Student Learning Outcomes from each course outline (3A, 3B, 1A, 1B, 28A, 28B): a topic can practice more than one */
 const sloOf=x=>x._slo||(x._slo=window.CHAPTERS?CHAPTERS.sloOf({course:courseOf(x),game:x.game,mode:x.mode,topic:x.topic}):[]);
 const hasSlo=c=>!!(window.CHAPTERS&&CHAPTERS.SLOS[c]);
 const sloSel=()=>hasSlo($('fCourse').value)?$('fSlo').value:'';
@@ -497,7 +497,7 @@ function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss
   return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+modeTag(x)+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
 function sloGroups(){const g={};SUM.topics.forEach(x=>{if(!match(x,false,false,true))return;sloOf(x).forEach(n=>{const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)})});return g}
 function renderSlos(){const el=$('slos');if(!el||!window.CHAPTERS)return;const c=$('fCourse').value;
- if(!hasSlo(c)){const have=['3A','3B','1A','1B'].filter(k=>SUM.topics.some(x=>courseOf(x)===k));$('sloNote').textContent='';
+ if(!hasSlo(c)){const have=['3A','3B','1A','1B','28A','28B'].filter(k=>SUM.topics.some(x=>courseOf(x)===k));$('sloNote').textContent='';
   el.innerHTML='<div class="empty">Pick a class to see its learning outcomes: '+have.map(k=>'<button type="button" class="btn" data-pickc="'+k+'">'+esc(courseName(k))+'</button>').join(' ')+'</div>';
   el.querySelectorAll('[data-pickc]').forEach(b=>b.onclick=()=>{$('fCourse').value=b.dataset.pickc;onFilter()});return}
  const L=CHAPTERS.SLOS[c],g=sloGroups(),sel=sloSel(),min=Math.max(5,Math.round(+$('fMin').value/2));$('sloNote').textContent=CHAPTERS.SLO_SOURCE[c];
