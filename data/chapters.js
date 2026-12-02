@@ -211,7 +211,7 @@
     }
     return [...out].filter(n => n >= 1 && n <= SLOS[c].length).sort((a, b) => a - b);
   }
-  const api = { BOOKS, BOOK_NAME, bookOf, chapterOf, SLOS, SLO_SOURCE, sloOf, sloName: (course, n) => SLOS[course] && n ? 'SLO ' + n + ': ' + SLOS[course][n - 1] : '',
+  const api = { UNIT3B, BOOKS, BOOK_NAME, bookOf, chapterOf, SLOS, SLO_SOURCE, sloOf, sloName: (course, n) => SLOS[course] && n ? 'SLO ' + n + ': ' + SLOS[course][n - 1] : '',
     chapterName: (course, n) => { const b = bookOf(course); return b && n ? 'Ch ' + n + ' ' + BOOKS[b][n - 1] : '(no chapter)'; } };
   if (typeof module !== 'undefined') module.exports = api; else root.CHAPTERS = api;
 })(this);

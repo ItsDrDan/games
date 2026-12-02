@@ -86,6 +86,7 @@ svg text{fill:var(--muted);font-size:11px}
 .sortlink{color:var(--maroon);font-weight:700;white-space:nowrap}
 #kTop .kmode{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-top:2px}
 .chlist{display:grid;gap:2px}.chrow{display:grid;grid-template-columns:minmax(0,1fr) 140px 150px;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:6px 6px;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.needs{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.needs h3{font-size:.95rem;margin:0 0 4px;color:var(--maroon)}.needs h3 small{color:var(--muted);font-weight:400;font-size:.8rem}.needs ul{margin:0;padding-left:18px}.needs li{margin:5px 0}.needs .muted{color:var(--muted);font-size:.85rem}.needs a{color:var(--maroon);font-weight:600}
 .chrow:hover{background:#f8eded}.slorow .lbl{font-size:.9rem;line-height:1.35}.slorow .lbl b{color:var(--maroon,#8D191B)}.chrow[aria-pressed=true]{background:#f1e4e3;outline:2px solid var(--accent)}.chrow .track{height:12px;background:#eee7e6;border-radius:6px;overflow:hidden}.chrow .track i{display:block;height:100%}.chrow .val{font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap}.chrow .val b{color:var(--ink)}
 @media(max-width:600px){.chrow{grid-template-columns:1fr auto}.chrow .lbl{grid-column:1/-1}}.hb .val .gave{color:#8a6d00}
 @media(max-width:600px){.hb{grid-template-columns:1fr auto}.hb .lbl{grid-column:1/-1;white-space:normal}}
@@ -513,6 +514,8 @@ function renderSlos(){const el=$('slos');if(!el||!window.CHAPTERS)return;const c
  const L=CHAPTERS.SLOS[c],g=sloGroups(),sel=sloSel(),min=Math.max(5,Math.round(+$('fMin').value/2));$('sloNote').textContent=CHAPTERS.SLO_SOURCE[c];
  el.innerHTML='<div class="chlist">'+L.map((txt,i)=>{const n=i+1,o=g[n],t=o?tries(o):0,m=t>=min?Math.round(100*rmiss(o)):null;
   return '<button type="button" class="chrow slorow" data-slo="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl"><b>SLO '+n+'</b> '+esc(txt)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+(m>50?'var(--bad)':m>30?'#e8a33d':'var(--good)')+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> missed of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>';
+ (()=>{const ts=L.map((_,i)=>g[i+1]?tries(g[i+1]):0),cut=lowCut(ts),low=L.map((t,i)=>({n:i+1,t:ts[i],txt:t})).filter(x=>x.t<cut);
+  if(low.length)el.insertAdjacentHTML('beforeend',lowLine(low.map(x=>({html:'<b>SLO '+x.n+'</b> · '+(x.t?x.t.toLocaleString()+(x.t===1?' try':' tries'):'no practice yet')+'<br><span class="muted">'+esc(x.txt)+'</span>'}))))})();
  el.querySelectorAll('[data-slo]').forEach(b=>b.onclick=()=>{$('fSlo').value=sel===b.dataset.slo?'':b.dataset.slo;onFilter()})}
 function sloTableHTML(){const c=$('fCourse').value;if(!hasSlo(c))return '';const L=CHAPTERS.SLOS[c],g=sloGroups(),rows=L.map((t,i)=>({n:i+1,t,o:g[i+1]})).filter(r=>r.o&&tries(r.o)>0);if(!rows.length)return '';
  return '<h2>By learning outcome ('+esc(CHAPTERS.SLO_SOURCE[c])+')</h2><table><thead><tr><th>Outcome</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th></tr></thead><tbody>'+
@@ -522,6 +525,15 @@ function chapTableHTML(){const c=$('fCourse').value;if(!hasBook(c))return '';con
  const rows=names.map((nm,i)=>({n:i+1,nm,o:g[i+1]})).filter(r=>r.o&&tries(r.o)>0);if(!rows.length)return '';
  return '<h2>By chapter ('+esc(CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)])+')</h2><table><thead><tr><th>Chapter</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th></tr></thead><tbody>'+
   rows.map(r=>'<tr><td>Ch '+r.n+' '+esc(r.nm)+'</td><td class="n">'+tries(r.o)+'</td><td class="n"><b>'+Math.round(100*rmiss(r.o))+'%</b></td><td class="n">'+gv(r.o)+'</td></tr>').join('')+'</tbody></table>'}
+/* ---------- where students need more practice: taught chapters / outcomes with few tries, and the Study Hub games for them ---------- */
+const HUB_SITE='https://itsdrdan.github.io/games/';
+function hubCourse(c){return (window.HUB_DATA&&HUB_DATA.courses||[]).find(x=>x.id===c)}
+function taughtChapters(c){const b=CHAPTERS.bookOf(c);if(b!=='OS')return CHAPTERS.BOOKS[b].map((_,i)=>i+1);const hc=hubCourse(c);return hc?hc.chapters.map(h=>+h.id).filter(n=>n>=1&&n<=21):[]}
+function hubChaptersFor(c,n){const hc=hubCourse(c);if(!hc)return [];return c==='3B'?hc.chapters.filter(h=>CHAPTERS.UNIT3B[+h.id]===n):hc.chapters.filter(h=>String(h.id)===String(n))}
+function gamesFor(c,n){const seen=new Set();hubChaptersFor(c,n).forEach(h=>(h.games||[]).forEach(g=>seen.add(String(g))));return [...seen].map(g=>gname(String(g).toLowerCase())).filter(Boolean)}
+function lowLine(list,label){if(!list.length)return '';
+ return '<div class="needs"><h3>Needs more practice <small>fewest tries in this range</small></h3><ul>'+list.map(x=>'<li>'+x.html+'</li>').join('')+'</ul></div>'}
+function lowCut(vals){const s=[...vals].sort((a,b)=>a-b),med=s.length?s[Math.floor(s.length/2)]:0;return Math.max(30,Math.round(med/4))}
 function renderChapters(){const el=$('chaps');if(!el||!window.CHAPTERS)return;const c=$('fCourse').value;
  if(!hasBook(c)){const have=['3A','3B','1A','1B'].filter(k=>SUM.topics.some(x=>courseOf(x)===k));$('chapNote').textContent='';
   el.innerHTML='<div class="empty">Pick a class to see its chapters: '+have.map(k=>'<button type="button" class="btn" data-pickc="'+k+'">'+esc(courseName(k))+'</button>').join(' ')+'</div>';
@@ -530,7 +542,10 @@ function renderChapters(){const el=$('chaps');if(!el||!window.CHAPTERS)return;co
  let unplaced=0;SUM.topics.forEach(x=>{if(!match(x,false,true))return;const n=chOf(x);if(!n){unplaced+=tries(x);return}const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)});
  $('chapNote').textContent=CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)];
  el.innerHTML='<div class="chlist">'+names.map((nm,i)=>{const n=i+1,o=g[n],t=o?tries(o):0,m=t>=min?Math.round(100*rmiss(o)):null;
-  return '<button type="button" class="chrow" data-ch="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl">Ch '+n+' '+esc(nm)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+(m>50?'var(--bad)':m>30?'#e8a33d':'var(--good)')+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> missed of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>'+(unplaced?'<p class="lead" style="margin-top:6px">'+unplaced.toLocaleString()+' tries are not in one chapter (review sets that mix chapters).</p>':'');
+  return '<button type="button" class="chrow" data-ch="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl">Ch '+n+' '+esc(nm)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+(m>50?'var(--bad)':m>30?'#e8a33d':'var(--good)')+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> missed of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>'+(unplaced?'<p class="lead" style="margin-top:6px">'+unplaced.toLocaleString()+' tries are not in one chapter (review sets that mix chapters).</p>':'')+(()=>{
+  const taught=taughtChapters(c),cut=lowCut(taught.map(n=>g[n]?tries(g[n]):0));
+  const low=taught.map(n=>({n,t:g[n]?tries(g[n]):0})).filter(x=>x.t<cut).sort((a,b)=>a.t-b.t).slice(0,6);
+  return lowLine(low.map(x=>{const gs=gamesFor(c,x.n),hc=hubChaptersFor(c,x.n)[0];return {html:'<b>'+esc(CHAPTERS.chapterName(c,x.n))+'</b> · '+(x.t?x.t.toLocaleString()+(x.t===1?' try':' tries'):'no practice yet')+(gs.length?'<br><span class="muted">Assign: '+esc(gs.join(', '))+'</span>':'<br><span class="muted">No study game covers this chapter yet</span>')+(hc?' · <a href="'+HUB_SITE+'#/course/'+encodeURIComponent(c)+'/'+encodeURIComponent(hc.id)+'" target="_blank" rel="noopener">Study Hub page</a>':'')}}))})();
  el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{$('fChap').value=sel===b.dataset.ch?'':b.dataset.ch;onFilter()})}
 function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'miss rate of real tries':'miss rate'):'';$('hard').innerHTML=hardHTML(tops,min)}
 function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
