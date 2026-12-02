@@ -17,10 +17,10 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;back
 a{color:var(--red-dark)}
 .wrap{max-width:980px;margin:0 auto;padding:0 20px}
 .hero{background:linear-gradient(140deg,var(--red) 0%,var(--red-dark) 70%);color:#fff;padding:24px 0 30px;position:relative;overflow:hidden}
-/* FCC ram, tilted: in the header, and faintly behind the whole page like the hub */
-.hero::after{content:"";position:absolute;right:-40px;bottom:-70px;width:340px;aspect-ratio:1573/1370;background:url(assets/brand/ram.png) center/contain no-repeat;filter:brightness(0) invert(1);opacity:.10;transform:rotate(-14deg);pointer-events:none}
+/* stat-sheet emoji in the header; the FCC ram, tilted, faintly behind the whole page like the hub */
+.hero::after{content:"📊";position:absolute;right:-20px;bottom:-60px;font-size:230px;opacity:.08;transform:rotate(-12deg);pointer-events:none}
 body::after{content:"";position:fixed;z-index:-1;left:50%;top:58%;width:min(720px,80vw);aspect-ratio:1573/1370;transform:translate(-50%,-50%) rotate(-14deg);background:url(assets/brand/ram.png) center/contain no-repeat;opacity:.06;pointer-events:none}
-@media(max-width:600px){.hero::after{width:220px;right:-50px;bottom:-40px}body::after{width:95vw;opacity:.05}}
+@media(max-width:600px){.hero::after{font-size:170px;right:-30px;bottom:-40px}body::after{width:95vw;opacity:.05}}
 .school-line{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:2.5px;text-transform:uppercase;opacity:.92;flex-wrap:wrap}
 .school-line a{color:#fff;text-decoration:none}.school-line .heart{color:var(--gold)}
 .hero h1{font-size:clamp(30px,6vw,50px);line-height:1.1;margin:14px 0 4px;font-weight:800}
