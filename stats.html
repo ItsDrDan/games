@@ -86,6 +86,7 @@ svg text{fill:var(--muted);font-size:11px}
 .sortlink{color:var(--maroon);font-weight:700;white-space:nowrap}
 #kTop .kmode{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-top:2px}
 .chlist{display:grid;gap:2px}.chrow{display:grid;grid-template-columns:minmax(0,1fr) 140px 150px;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:6px 6px;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.termt td,.termt th{text-align:right}.termt td:first-child,.termt th:first-child{text-align:left}.termt .up{color:var(--good);font-weight:700;white-space:nowrap}.termt .down{color:var(--bad);font-weight:700;white-space:nowrap}.termt small{color:var(--muted)}.termt tr.sub th{background:none;color:var(--maroon);text-align:left;padding-top:10px}@media(max-width:600px){.termt small{display:block}.termt td,.termt th{padding:6px 4px}.termt td:first-child{min-width:0}.termt th{font-size:.7rem}.termt .nm{font-size:.8rem;color:var(--muted)}}
 .needs{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.needs h3{font-size:.95rem;margin:0 0 4px;color:var(--maroon)}.needs h3 small{color:var(--muted);font-weight:400;font-size:.8rem}.needs ul{margin:0;padding-left:18px}.needs li{margin:5px 0}.needs .muted{color:var(--muted);font-size:.85rem}.needs a{color:var(--maroon);font-weight:600}
 .chrow:hover{background:#f8eded}.slorow .lbl{font-size:.9rem;line-height:1.35}.slorow .lbl b{color:var(--maroon,#8D191B)}.chrow[aria-pressed=true]{background:#f1e4e3;outline:2px solid var(--accent)}.chrow .track{height:12px;background:#eee7e6;border-radius:6px;overflow:hidden}.chrow .track i{display:block;height:100%}.chrow .val{font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap}.chrow .val b{color:var(--ink)}
 @media(max-width:600px){.chrow{grid-template-columns:1fr auto}.chrow .lbl{grid-column:1/-1}}.hb .val .gave{color:#8a6d00}
@@ -306,6 +307,11 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <div id="slos"></div>
   <div class="ptools noprint" id="sloTools" hidden><div id="acsForm"></div><button class="btn" type="button" id="sloReportBtn">📄 SLO report (PDF)</button> <button class="btn" type="button" id="sloCsvBtn">⬇ SLO report (CSV)</button></div>
  </section>
+ <section class="panel" data-tab="overview" aria-labelledby="hTerms">
+  <h2 id="hTerms">Term by term <small id="termNote"></small></h2>
+  <p class="lead">First-try % right for each chapter and learning outcome, one column per semester (Fall = Aug–Dec, Spring = Jan–May, Summer = Jun–Jul), so you can see if a change you made helped. A change is shown when both terms have at least 30 answers. Answers left blank or shown count as misses here, so these run a little lower than the panels above.</p>
+  <div id="terms"><div class="empty">Pick a class to compare its semesters.</div></div>
+ </section>
  <div class="grid2" data-tab="overview">
   <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">The 10 topics with the lowest first-try % right for these filters. Answers left blank or revealed with Show answer are listed beside the rate, not counted as tries. “was” = the period before.</p><div id="hard"></div></section>
   <section class="panel" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose % right changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
@@ -473,7 +479,7 @@ function render(){
  $('gamesNote').textContent=c||$('fSearch').value.trim()?'for these filters':'';
  $('games').innerHTML=gl.length?'<table><thead><tr><th>Game</th>'+(c?'':'<th class="n ses">Sessions</th>')+'<th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+
   gl.map(x=>{const s=SUM.games.find(y=>y.game===x.game);return '<tr><td>'+esc(gname(x.game))+'</td>'+(c?'':'<td class="n ses">'+(s?s.sessions:'')+'</td>')+'<td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No games played for these filters.</div>';
- renderChips();renderExplore();renderSlips();renderDaily();renderGauges();renderChapters();renderSlos();syncSortLinks();renderHard(tops,min);renderMovers(min);renderTrend();
+ renderChips();renderExplore();renderSlips();renderDaily();renderGauges();renderChapters();renderSlos();renderTerms();syncSortLinks();renderHard(tops,min);renderMovers(min);renderTrend();
 }
 /* ---------- hub: deltas, gauges, hardest topics, movers, trend ---------- */
 function deltaPts(r,p){if(r==null||p==null)return '';const d=Math.round(100*(r-p));return d===0?'no change from the period before':'<span class="'+(d>0?'up':'down')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+' pts</span> from the period before'}
@@ -547,6 +553,29 @@ function renderChapters(){const el=$('chaps');if(!el||!window.CHAPTERS)return;co
   const low=taught.map(n=>({n,t:g[n]?tries(g[n]):0})).filter(x=>x.t<cut).sort((a,b)=>a.t-b.t).slice(0,6);
   return lowLine(low.map(x=>{const gs=gamesFor(c,x.n),hc=hubChaptersFor(c,x.n)[0];return {html:'<b>'+esc(CHAPTERS.chapterName(c,x.n))+'</b> · '+(x.t?x.t.toLocaleString()+(x.t===1?' try':' tries'):'no practice yet')+(gs.length?'<br><span class="muted">Assign: '+esc(gs.join(', '))+'</span>':'<br><span class="muted">No study game covers this chapter yet</span>')+(hc?' · <a href="'+HUB_SITE+'#/course/'+encodeURIComponent(c)+'/'+encodeURIComponent(hc.id)+'" target="_blank" rel="noopener">Study Hub page</a>':'')}}))})();
  el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{$('fChap').value=sel===b.dataset.ch?'':b.dataset.ch;onFilter()})}
+/* ---------- term by term: ?terms=1 (receiver v10) gives answers and misses per semester from the archive + live sheet ---------- */
+let TERMS=null,termsLoading=false;
+function termKey(t){const m=/^(Spring|Summer|Fall) (\d{4})$/.exec(t)||[];return (+m[2]||0)*10+({Spring:1,Summer:2,Fall:3}[m[1]]||0)}
+function loadTerms(){if(TERMS||termsLoading)return;termsLoading=true;
+ fetch(STATS_URL+'?terms=1').then(r=>r.json()).then(d=>{TERMS=d;termsLoading=false;renderTerms()}).catch(()=>{termsLoading=false;$('terms').innerHTML='<div class="empty">Could not load the semester summary. Try Refresh.</div>'})}
+function renderTerms(){const el=$('terms');if(!el||!window.CHAPTERS)return;const c=$('fCourse').value;
+ if(!hasBook(c)&&!hasSlo(c)){$('termNote').textContent='';el.innerHTML='<div class="empty">Pick a class to compare its semesters.</div>';return}
+ if(!TERMS){el.innerHTML='<div class="empty">Loading semesters…</div>';loadTerms();return}
+ const ts=TERMS.topics.filter(x=>String(x.course||'').replace(/^CHEM\s*/,'')===c);
+ const terms=[...new Set(ts.map(x=>x.term))].sort((a,b)=>termKey(a)-termKey(b)).slice(-4);
+ if(!terms.length){el.innerHTML='<div class="empty">No practice saved for '+esc(courseName(c))+' yet.</div>';return}
+ const ch={},sl={},add=(o,k,t,x)=>{const a=(o[k]=o[k]||{})[t]||(o[k][t]={answers:0,wrong:0});a.answers+=x.answers;a.wrong+=x.wrong};
+ ts.forEach(x=>{if(!terms.includes(x.term))return;const y={course:c,game:x.game,mode:x.mode,topic:x.topic},n=CHAPTERS.chapterOf(y);if(n)add(ch,n,x.term,x);CHAPTERS.sloOf(y).forEach(k=>add(sl,k,x.term,x))});
+ const last=terms[terms.length-1],prev=terms[terms.length-2];
+ const cell=a=>a&&a.answers?'<b>'+Math.round(100*(1-a.wrong/a.answers))+'%</b> <small>of '+a.answers.toLocaleString()+'</small>':'<small>—</small>';
+ const chg=o=>{if(!prev)return '';const a=o[last],b=o[prev];if(!a||!b||a.answers<30||b.answers<30)return '<td></td>';const d=Math.round(100*((1-a.wrong/a.answers)-(1-b.wrong/b.answers)));return '<td class="'+(d>0?'up':d<0?'down':'')+'">'+(d>0?'▲ +':d<0?'▼ ':'')+d+'</td>'};
+ const row=(lbl,o)=>'<tr><td>'+lbl+'</td>'+terms.map(t=>'<td class="n">'+cell(o[t])+'</td>').join('')+(prev?chg(o):'')+'</tr>';
+ const head='<tr><th>'+esc(courseName(c))+'</th>'+terms.map(t=>'<th class="n" title="'+esc(t)+'">'+esc(t.replace(/ 20(\d\d)$/,' ’$1'))+'</th>').join('')+(prev?'<th class="n" title="Change in points">+/−</th>':'')+'</tr>',span=terms.length+1+(prev?1:0);
+ let body='';
+ if(hasBook(c)){const names=CHAPTERS.BOOKS[CHAPTERS.bookOf(c)];body+='<tr class="sub"><th colspan="'+span+'">By chapter ('+esc(CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)])+')</th></tr>'+names.map((nm,i)=>ch[i+1]?row('Ch '+(i+1)+' <span class="nm">'+esc(nm)+'</span>',ch[i+1]):'').join('')}
+ if(hasSlo(c))body+='<tr class="sub"><th colspan="'+span+'">By learning outcome</th></tr>'+CHAPTERS.SLOS[c].map((t,i)=>sl[i+1]?row('<span title="'+esc(t)+'">SLO '+(i+1)+'</span>',sl[i+1]):'').join('');
+ $('termNote').textContent=terms.length>1?prev+' → '+last:'';
+ el.innerHTML='<div class="scroll"><table class="termt"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+(terms.length<2?'<p class="lead" style="margin-top:6px">Only '+esc(last)+' so far. The next semester gets its own column as soon as students start practicing, with the change from '+esc(last)+' beside it.</p>':'')}
 function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'% right of real tries':'% right'):'';$('hard').innerHTML=hardHTML(tops,min)}
 function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
  SUM.topics.filter(x=>match(x)).forEach(x=>{const p=pm[tk(x)];if(!p||tries(x)<need||tries(p)<need)return;const now=rmiss(x),was=rmiss(p);out.push({...x,now,was,d:now-was})});
