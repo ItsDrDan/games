@@ -225,21 +225,83 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
 #acsForm details{margin:10px 0}#acsForm summary{cursor:pointer;font-weight:700;color:var(--maroon);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;border:1px dashed #d9b9b6;border-radius:12px;padding:8px 12px;background:#fdf7f6}#acsForm summary::-webkit-details-marker{display:none}#acsForm summary::before{content:'▸';display:inline-block;transition:transform .15s}#acsForm details[open] summary::before{transform:rotate(90deg)}
 .acsf{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}.acsf legend{font-size:.82rem;font-weight:700;color:var(--muted);padding:0 4px}
 .acsl{display:flex;flex-direction:column;font-size:.78rem;color:var(--muted);font-weight:600;gap:3px;flex:1 1 120px}.acsl input{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%}
+
+/* ---------- guide-style layout (red header like guide.html, FCC colors) ---------- */
+.fccstrip{display:none}
+body{padding-top:0}
+.hhero{display:block;background:linear-gradient(140deg,#A80000 0%,#8D191B 70%);color:#fff;padding:16px 0 18px;position:relative;overflow:hidden;border:0;margin:0 0 12px}
+.hhero::after{content:"📊";position:absolute;right:-20px;bottom:-60px;font-size:230px;opacity:.08;transform:rotate(-12deg);pointer-events:none}
+.hhero .wrap{position:relative;z-index:1;padding-top:0;padding-bottom:0}
+.hhero .school-line{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.95;flex-wrap:wrap}
+.hhero .school-line a{color:#fff;text-decoration:none}.hhero .heart{color:#F2C14E}
+.hhero .hublogo img{display:block;background:#fff;border-radius:8px;padding:2px}
+.hhero h1{color:#fff;font-size:clamp(26px,5vw,42px);line-height:1.1;margin:10px 0 4px;font-weight:800}
+.hhero .sub{color:#fff;opacity:.95;margin:0 0 12px;max-width:760px}
+.hhero .sub a{color:#F2C14E;font-weight:700}
+.hhero .controls{margin:0 0 12px;justify-content:flex-start}
+.hhero .controls button{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35);color:#fff;font-weight:700}
+.hhero .controls button[aria-pressed=true]{background:#fff;color:#8D191B;border-color:#fff}
+.hhero .kpis{margin:6px 0 10px;gap:10px}
+.hhero .kpi{background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.25);border-top:1px solid rgba(255,255,255,.25);color:#fff;box-shadow:none;border-radius:14px}
+.hhero .kpi span,.hhero .kpi em,.hhero .kpi small,.hhero #kTop .kmode{color:#fff!important;opacity:.92}
+.hhero .kpi em .up,.hhero .kpi em .down{color:#fff!important;font-weight:800}
+.hhero .live{color:#fff;opacity:.95}
+.hhero .live .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+@media(max-width:600px){.hhero{padding:10px 0 12px}.hhero .school-line{font-size:10px;letter-spacing:1.5px}.hhero .school-line .sl-extra{display:none}
+ .hhero h1{font-size:26px;margin:6px 0 2px}.hhero .sub{font-size:14px;margin-bottom:8px}.hhero .sub .sub-extra{display:none}
+ .hhero .controls{gap:6px;margin-bottom:8px}.hhero .controls button{padding:6px 12px;font-size:.88rem;min-height:40px}
+ .hhero .kpis{grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 8px}.hhero .kpi{padding:8px 10px}.hhero .kpi b{font-size:1.45rem}.hhero .kpi span{font-size:.8rem}.hhero .kpi em{font-size:.72rem}
+ .hhero #kTop{font-size:.95rem!important}.hhero .live{font-size:.75rem;gap:6px}.hhero .live .btn{min-height:36px;padding:4px 10px;font-size:.8rem}}
+.newbie{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#FEF6E7;border:1px solid #F2DDB0;border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.newbie span{flex:1 1 240px}.newbie .x{border:0;background:none;font-size:18px;cursor:pointer;min-width:44px;min-height:44px;color:#8D191B}
+.fbar{display:flex;gap:10px;align-items:end;flex-wrap:nowrap;margin:0 0 6px}.fbar .morebtn{flex:none;white-space:nowrap}
+.fbar label{display:flex;flex-direction:column;font-size:.78rem;color:var(--muted);font-weight:600;gap:3px;flex:1 1 0;min-width:0;max-width:340px}
+.fbar select{font:inherit;font-size:1rem;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:46px;font-weight:700;color:#8D191B}
+#filtersBox{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}#filtersBox[hidden]{display:none}#filtersBox label{min-width:0}#filtersBox label[hidden]{display:none}
+.morebtn{min-height:46px;border-radius:12px!important;font-weight:700}
+.morebtn[aria-expanded=true]{background:#8D191B;color:#fff;border-color:#8D191B}
+.fcount{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:99px;background:#A80000;color:#fff;font-size:.75rem;margin-left:4px}
+.morebtn[aria-expanded=true] .fcount{background:#fff;color:#8D191B}
+.jump{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:15;background:rgba(247,244,243,.96);backdrop-filter:blur(6px);padding:8px 0;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.jump button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 12px;font:inherit;font-size:.86rem;font-weight:700;color:#58595B;cursor:pointer;min-height:40px}
+.jump button:hover{border-color:#C4474F;color:#A80000}
+.jump button.sel{background:#A80000;border-color:#A80000;color:#fff}
+@media(max-width:600px){.jump{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}.jump button{flex:none}}
+.panel h2{scroll-margin-top:64px}
+.fold>h2{cursor:pointer;user-select:none;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:0}
+.fold>h2::after{content:"–";margin-left:auto;color:#C4474F;font-size:1.3rem;line-height:1}
+.fold.folded>h2::after{content:"+"}
+.fold:not(.folded)>h2{margin-bottom:8px}
+.fold.folded>:not(h2){display:none!important}
+.fold.folded{align-self:start}.fold>h2 small{flex:1 1 100%;order:3}
+@media print{.hhero{background:#fff;color:#000}.hhero *{color:#000!important}.jump,.fbar .morebtn,.newbie{display:none!important}.fold.folded>:not(h2){display:revert!important}}
 </style>
 </head>
 <body>
-<div class="fccstrip"><div class="in"><span><a href="https://www.fresnocitycollege.edu/">Fresno City College</a> · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry</a></span><span>Dr. Dan’s Study Games</span></div></div>
-<div class="wrap">
- <header>
-  <a class="hublogo" href="https://itsdrdan.github.io/games/" title="Open Dr. Dan’s Study Hub"><img src="assets/logo-mark.svg" alt="Dr. Dan’s Study Hub" width="40" height="40"></a>
-  <div><h1>Chemistry Professor Hub</h1><p class="sub">Live, anonymous practice data from Dr. Dan's study games: how each class is doing, what to reteach, and which questions to check. <a href="guide.html">How to use this hub →</a></p></div>
+<header class="hhero">
+ <div class="wrap">
+  <div class="school-line"><a class="hublogo" href="https://itsdrdan.github.io/games/" title="Open Dr. Dan’s Study Hub"><img src="assets/logo-mark.svg" alt="" width="28" height="28"></a><a href="https://www.fresnocitycollege.edu/">Fresno City College</a> · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry</a> <span class="sl-extra"><span class="heart">♥</span> Dr. Dan’s Study Games</span></div>
+  <h1>Chemistry Professor Hub</h1>
+  <p class="sub"><span class="sub-extra">Live, anonymous practice data: how each class is doing, what to reteach, and which questions to check. </span><a href="guide.html">How to use this hub →</a></p>
   <div class="controls" role="group" aria-label="Time range">
    <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="120">Semester</button>
   </div>
- </header>
- <div class="live" aria-live="polite"><i aria-hidden="true"></i><span id="liveNote">Loading live data…</span><button class="btn" id="refresh" type="button">↻ Refresh</button><a class="btn" id="privLink" hidden href="https://script.google.com/macros/s/AKfycbz9QXm7nXjcR82P4CBqi3Y5bIv-AiHm5NmfpT0GqXYeqQ5CNuuEJAIjSACXqSmGpHU_/exec" target="_blank" rel="noopener" title="Attendance, lab reports, retakes: opens only for Dr. Dan's Google account">🔒 Private Class Hub</a><button class="btn primary" id="report-btn" type="button" title="Builds a printable report for the filters you picked. In the print window, choose Save as PDF.">📄 Report / PDF</button></div>
- <div class="filters" role="group" aria-label="Filters">
+  <div class="kpis">
+  <div class="kpi"><b id="kAnswers">—</b><span>questions answered</span><em id="kAnsD"></em></div>
+  <div class="kpi"><b id="kRate">—</b><span>right on the first try</span><em id="kRateD"></em></div>
+  <div class="kpi"><b id="kSessions">—</b><span id="kSessLabel">study sessions</span></div>
+  <div class="kpi"><b id="kTop">—</b><span>lowest % right topic</span></div>
+ </div>
+  <div class="live" aria-live="polite"><i aria-hidden="true"></i><span id="liveNote">Loading live data…</span><button class="btn" id="refresh" type="button">↻ Refresh</button><a class="btn" id="privLink" hidden href="https://script.google.com/macros/s/AKfycbz9QXm7nXjcR82P4CBqi3Y5bIv-AiHm5NmfpT0GqXYeqQ5CNuuEJAIjSACXqSmGpHU_/exec" target="_blank" rel="noopener" title="Attendance, lab reports, retakes: opens only for Dr. Dan's Google account">🔒 Private Class Hub</a><button class="btn primary" id="report-btn" type="button" title="Builds a printable report for the filters you picked. In the print window, choose Save as PDF.">📄 Report / PDF</button></div>
+ </div>
+</header>
+<div class="wrap">
+ <div class="newbie" id="newbie" hidden><span>👋 <b>New here?</b> The guide shows what each part means and how to find what to reteach.</span><a class="btn" href="guide.html">How to use this hub →</a><button type="button" class="x" id="newbieX" aria-label="Hide this tip">✕</button></div>
+ <div class="fbar">
   <label>Course<select id="fCourse"><option value="">All courses</option></select></label>
+  <button type="button" class="btn morebtn" id="moreF" aria-expanded="false" aria-controls="filtersBox">🔎 More filters <span id="fCount" class="fcount" hidden></span></button>
+ </div>
+ <div class="filters" id="filtersBox" role="group" aria-label="More filters" hidden>
   <label>Game<select id="fGame"><option value="">All games</option></select></label>
   <label>Mode<select id="fMode"><option value="">All modes</option></select></label>
   <label id="chapWrap" hidden>Chapter<select id="fChap"><option value="">All chapters</option></select></label>
@@ -255,12 +317,9 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <button role="tab" data-tabbtn="explore" aria-selected="false">🔎 Explore</button>
   <button role="tab" data-tabbtn="questions" aria-selected="false">❓ Questions</button>
  </nav>
- <div class="kpis">
-  <div class="kpi"><b id="kAnswers">—</b><span>questions answered</span><em id="kAnsD"></em></div>
-  <div class="kpi"><b id="kRate">—</b><span>right on the first try</span><em id="kRateD"></em></div>
-  <div class="kpi"><b id="kSessions">—</b><span id="kSessLabel">study sessions</span></div>
-  <div class="kpi"><b id="kTop">—</b><span>lowest % right topic</span></div>
- </div>
+ <nav class="jump" id="jump" data-tab="overview" aria-label="Jump to a section">
+  <button type="button" data-to="hGauges">🏫 Classes</button><button type="button" data-to="hChap">📖 Chapters</button><button type="button" data-to="hSlo">🎯 SLOs</button><button type="button" data-to="hTerms">📅 Term by term</button><button type="button" data-to="hHard">🔥 Topics</button><button type="button" data-to="hTrend">📈 Trend</button><button type="button" data-to="hGames">🗂 More</button>
+ </nav>
  <section class="panel" data-tab="explore" aria-labelledby="xTitle" hidden>
   <div class="ex">
    <aside class="exside">
@@ -315,7 +374,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  </section>
  <div class="grid2" data-tab="overview">
   <section class="panel" aria-labelledby="hHard"><h2 id="hHard"><span id="hardTitle">Hardest topics</span> <small id="hardNote"></small></h2><div class="seg" role="group" aria-label="Show hardest or easiest topics" style="margin:0 0 8px"><button type="button" data-easy="0" aria-pressed="true">Hardest</button><button type="button" data-easy="1" aria-pressed="false">Easiest</button></div><p class="lead"><span id="hardWhat">The 10 topics with the lowest first-try % right for these filters.</span> Answers left blank or revealed with Show answer are listed beside the rate, not counted as tries. “was” = the period before.</p><div id="hard"></div></section>
-  <section class="panel" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose % right changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
+  <section class="panel fold folded" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose % right changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
  </div>
  <section class="panel" data-tab="overview" aria-labelledby="hTrend"><h2 id="hTrend">First-try % by day <small><span id="trendScope">all classes</span> · dashed line = 70%</small></h2><div class="chart" id="trend"></div></section>
  <section class="panel" data-tab="questions" aria-labelledby="hTopQ">
@@ -336,9 +395,9 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <div class="scroll stack" id="items"><div class="empty">Loading…</div></div>
  </section>
  <div class="grid2" data-tab="overview">
-  <section class="panel"><h2>Games <small id="gamesNote"></small></h2><div class="scroll" id="games"></div></section>
-  <section class="panel"><h2>Common slips <small id="slipScope">all classes · first wrong answers the games could name</small></h2><div class="scroll" id="slips"></div></section>
-  <section class="panel"><h2>Answers per day <small><span id="dailyScope">all classes</span> · red = missed first try</small></h2><div id="daily"></div></section>
+  <section class="panel fold folded"><h2 id="hGames">Games <small id="gamesNote"></small></h2><div class="scroll" id="games"></div></section>
+  <section class="panel fold folded"><h2>Common slips <small id="slipScope">all classes · first wrong answers the games could name</small></h2><div class="scroll" id="slips"></div></section>
+  <section class="panel fold folded"><h2>Answers per day <small><span id="dailyScope">all classes</span> · red = missed first try</small></h2><div id="daily"></div></section>
  </div>
  <p class="note" id="note">Loading…</p>
 </div>
@@ -1031,6 +1090,28 @@ $('report-btn').onclick=makeReport;
 {const d=+Q.get('days');if([1,7,30,120].includes(d)){days=d;document.querySelectorAll('[data-days]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.days===d)))}}
 syncURL();   /* keep ?days= in the link (showTab ran before the range was read) */
 load();setInterval(()=>{if(document.visibilityState==='visible'&&!document.querySelector('details.q[open]')&&$('pv').hidden)load()},300000);
+</script>
+
+<script>
+/* guide-style layout: More filters drawer with a count, jump pills, folding panels, first-visit tip */
+(function(){
+ const box=document.getElementById('filtersBox'),more=document.getElementById('moreF'),cnt=document.getElementById('fCount');
+ more.onclick=()=>{const open=box.hidden;box.hidden=!open;more.setAttribute('aria-expanded',String(open));};
+ function count(){const ids=['fGame','fMode','fChap','fSlo','fType','fInst'];let n=ids.filter(id=>{const e=document.getElementById(id);return e&&e.value}).length;
+  if(document.getElementById('fSearch').value.trim())n++;if(document.getElementById('fMin').value!=='10')n++;cnt.textContent=n;cnt.hidden=!n;}
+ box.addEventListener('change',count);box.addEventListener('input',count);new MutationObserver(count).observe(document.getElementById('chips'),{childList:true,subtree:true});count();
+ if([...box.querySelectorAll('select,input')].some(e=>e.type==='search'?e.value.trim():e.id!=='fMin'&&e.value))more.click();
+ const jump=document.getElementById('jump');
+ jump.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const h=document.getElementById(b.dataset.to);if(!h)return;
+  const sec=h.closest('.fold');if(sec&&sec.classList.contains('folded'))sec.classList.remove('folded');
+  h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  jump.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));});
+ document.querySelectorAll('.fold>h2').forEach(h=>{h.tabIndex=0;h.setAttribute('role','button');
+  const t=()=>{const s=h.parentElement;s.classList.toggle('folded');h.setAttribute('aria-expanded',String(!s.classList.contains('folded')));};
+  h.setAttribute('aria-expanded','false');h.addEventListener('click',t);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});});
+ const nb=document.getElementById('newbie');let seen=false;try{seen=localStorage.getItem('ddHubGuideSeen')==='1'}catch(e){}
+ if(!seen)nb.hidden=false;document.getElementById('newbieX').onclick=()=>{nb.hidden=true;try{localStorage.setItem('ddHubGuideSeen','1')}catch(e){}};
+})();
 </script>
 </body>
 </html>
