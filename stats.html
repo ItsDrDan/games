@@ -82,7 +82,10 @@ svg text{fill:var(--muted);font-size:11px}
 .hb .track{height:12px;border-radius:0 6px 6px 0;background:#f1ebea}
 .hb .track i{display:block;height:100%;border-radius:0 4px 4px 0}
 .hb .val{white-space:nowrap;font-size:.8rem;color:var(--muted);text-align:right}
-.hb .val b{color:var(--ink)}.hb .val .gave{color:#8a6d00}
+.hb .val b{color:var(--ink)}
+.chlist{display:grid;gap:2px}.chrow{display:grid;grid-template-columns:minmax(0,1fr) 140px 150px;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:6px 6px;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.chrow:hover{background:#f8eded}.chrow[aria-pressed=true]{background:#f1e4e3;outline:2px solid var(--accent)}.chrow .track{height:12px;background:#eee7e6;border-radius:6px;overflow:hidden}.chrow .track i{display:block;height:100%}.chrow .val{font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap}.chrow .val b{color:var(--ink)}
+@media(max-width:600px){.chrow{grid-template-columns:1fr auto}.chrow .lbl{grid-column:1/-1}}.hb .val .gave{color:#8a6d00}
 @media(max-width:600px){.hb{grid-template-columns:1fr auto}.hb .lbl{grid-column:1/-1;white-space:normal}}
 .movers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:700px){.movers{grid-template-columns:1fr}}
@@ -227,6 +230,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <label>Course<select id="fCourse"><option value="">All courses</option></select></label>
   <label>Game<select id="fGame"><option value="">All games</option></select></label>
   <label>Mode<select id="fMode"><option value="">All modes</option></select></label>
+  <label id="chapWrap" hidden>Chapter<select id="fChap"><option value="">All chapters</option></select></label>
   <label>Practice<select id="fType"><option value="">All practice</option><option value="lecture">Lecture games only</option><option value="lab">Lab practice only</option></select></label>
   <label id="instWrap" hidden>Instructor<select id="fInst"><option value="">All instructors</option></select></label>
   <label>At least<select id="fMin"><option value="5">5 answers</option><option value="10" selected>10 answers</option><option value="25">25 answers</option><option value="50">50 answers</option></select></label>
@@ -252,7 +256,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
      <label><input type="radio" name="xm" value="answers"> Answers</label>
      <label><input type="radio" name="xm" value="wrong"> Misses</label>
     </fieldset>
-    <label class="exl">Break down by<select id="xDim"><option value="course">Class</option><option value="game">Game</option><option value="mode">Mode</option><option value="topic">Topic</option></select></label>
+    <label class="exl">Break down by<select id="xDim"><option value="course">Class</option><option value="game">Game</option><option value="mode">Mode</option><option value="chapter">Chapter</option><option value="topic">Topic</option></select></label>
     <fieldset><legend>Chart type</legend><div class="seg" id="xType">
      <button type="button" data-xt="bars" aria-pressed="true" title="Bars">▤ Bars</button><button type="button" data-xt="time" aria-pressed="false" title="Over time">📈 Over time</button><button type="button" data-xt="table" aria-pressed="false" title="Table">▦ Table</button></div>
     </fieldset>
@@ -279,6 +283,11 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <h2 id="hGauges">How each class is doing <small id="gaugeNote"></small></h2>
   <p class="lead">First-try % for each course, with the change from the period before. Tap a class to filter everything below. ✓ On track = 70% or more, ⚠ Watch = 50–69%, ✕ Reteach = under 50%.</p>
   <div class="gauges" id="gauges"></div>
+ </section>
+ <section class="panel" data-tab="overview" aria-labelledby="hChap">
+  <h2 id="hChap">By chapter <small id="chapNote"></small></h2>
+  <p class="lead">Miss rate of real tries for each textbook chapter (CHEM 3A: our LibreTexts book · CHEM 3B: our LibreTexts book in development · CHEM 1A/1B: OpenStax Chemistry 2e). Tap a chapter to see its hardest topics.</p>
+  <div id="chaps"></div>
  </section>
  <div class="grid2" data-tab="overview">
   <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">Top 10 by miss rate for these filters. Answers left blank or revealed with Show answer are listed beside the rate, not counted as misses. “was” = the period before.</p><div id="hard"></div></section>
@@ -316,6 +325,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  <div id="pvBody"></div>
 </aside>
 <script src="data/hub.js?v=20261129b"></script>
+<script src="data/chapters.js?v=20261201"></script>
 <script>
 const STATS_URL='https://script.google.com/macros/s/AKfycbylSKoW9GE6AkN4HiC1uts3Y5Z4oUPHY7OQ88vXrjpcanooloYRTIGW9cS5n0dulp4vQg/exec';
 const BANK_URL='https://itsdrdan.github.io/finalexam/data/bank-';
@@ -381,8 +391,15 @@ function prevTopics(){if(!SUMP)return [];const cur={};SUM.topics.forEach(t=>cur[
 /* Lab practice (Lab Practical Prep, CHEM 3B Virtual Labs) counts any wrong number as a miss, so it can hide how lecture games are going */
 const LAB_GAMES={labpractical:1,chem3blabs:1,chem3alabs:1,virtuallabs:1};
 const typeOk=(g,t)=>!t||(t==='lab'?!!LAB_GAMES[g]:!LAB_GAMES[g]);
-function match(x,noCourse){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value,q=$('fSearch').value.trim().toLowerCase();
- return (noCourse||!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&typeOk(x.game,t)&&(!q||(x.topic+' '+x.mode+' '+gname(x.game)).toLowerCase().includes(q))}
+/* textbook chapters (data/chapters.js): 3A LibreTexts book, 3B book in development, 1A/1B OpenStax Chemistry 2e */
+const chOf=x=>x._ch!=null?x._ch:(x._ch=window.CHAPTERS?CHAPTERS.chapterOf({course:courseOf(x),game:x.game,mode:x.mode,topic:x.topic}):0);
+const hasBook=c=>!!(window.CHAPTERS&&CHAPTERS.bookOf(c));
+const chapSel=()=>hasBook($('fCourse').value)?$('fChap').value:'';
+function fillChapters(){const c=$('fCourse').value,w=$('chapWrap'),f=$('fChap'),cur=FIRST?Q.get('ch')||'':f.value;w.hidden=!hasBook(c);if(w.hidden){f.value='';return}
+ const names=CHAPTERS.BOOKS[CHAPTERS.bookOf(c)];if(f.dataset.book!==c){f.dataset.book=c;f.innerHTML='<option value="">All chapters</option>'+names.map((n,i)=>'<option value="'+(i+1)+'">Ch '+(i+1)+' '+esc(n)+'</option>').join('')}
+ f.value=+cur>=1&&+cur<=names.length?cur:''}
+function match(x,noCourse,noChap){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value,q=$('fSearch').value.trim().toLowerCase(),ch=noChap?'':chapSel();
+ return (!ch||(courseOf(x)===c&&chOf(x)===+ch))&&(noCourse||!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&typeOk(x.game,t)&&(!q||(x.topic+' '+x.mode+' '+gname(x.game)).toLowerCase().includes(q))}
 function sumOf(rows){return rows.reduce((o,x)=>(o.answers+=x.answers,o.wrong+=x.wrong,o),{answers:0,wrong:0})}
 const rateOf=o=>o&&o.answers?1-o.wrong/o.answers:null;
 function courseName(c){return c==='—'?'Not set':/^\d/.test(c)?'CHEM '+c:c}
@@ -403,12 +420,13 @@ function filtered(){
  return SUM.topics.filter(x=>match(x));
 }
 function render(){
+ fillChapters();
  const c=$('fCourse').value,g=$('fGame').value,min=+$('fMin').value,rows=filtered();
  const A=rows.reduce((s,x)=>s+x.answers,0),W=rows.reduce((s,x)=>s+x.wrong,0);
  $('kAnswers').textContent=A.toLocaleString();$('kRate').textContent=pct(A-W,A);
  const P=sumOf(PREV.filter(x=>match(x)));
  $('kAnsD').innerHTML=SUMP&&cmpOK(A,P.answers)?deltaPct(A,P.answers):SUMP?'too few answers the period before to compare':'';
- $('kRateD').innerHTML=SUMP&&P.answers>=MINPREV&&A?deltaPts(1-W/A,rateOf(P)):'';
+ $('kRateD').innerHTML=SUMP&&A?(rateOK(A,P.answers)?deltaPts(1-W/A,rateOf(P)):'too few answers the period before to compare'):'';
  const gm=g?SUM.games.find(x=>x.game===g):null;
  if(!c&&!$('fSearch').value.trim()){$('kSessions').textContent=(gm?gm.sessions:SUM.totals.sessions).toLocaleString();$('kSessLabel').textContent='study sessions'}
  else{$('kSessions').textContent=new Set(rows.map(x=>x.game)).size;$('kSessLabel').textContent='games with answers'}
@@ -429,12 +447,14 @@ function render(){
  $('gamesNote').textContent=c||$('fSearch').value.trim()?'for these filters':'';
  $('games').innerHTML=gl.length?'<table><thead><tr><th>Game</th>'+(c?'':'<th class="n ses">Sessions</th>')+'<th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+
   gl.map(x=>{const s=SUM.games.find(y=>y.game===x.game);return '<tr><td>'+esc(gname(x.game))+'</td>'+(c?'':'<td class="n ses">'+(s?s.sessions:'')+'</td>')+'<td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">No games played for these filters.</div>';
- renderChips();renderExplore();renderSlips();renderDaily();renderGauges();renderHard(tops,min);renderMovers(min);renderTrend();
+ renderChips();renderExplore();renderSlips();renderDaily();renderGauges();renderChapters();renderHard(tops,min);renderMovers(min);renderTrend();
 }
 /* ---------- hub: deltas, gauges, hardest topics, movers, trend ---------- */
 function deltaPts(r,p){if(r==null||p==null)return '';const d=Math.round(100*(r-p));return d===0?'no change from the period before':'<span class="'+(d>0?'up':'down')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+' pts</span> from the period before'}
 /* a count change only means something when the period before had real use (games were added mid-term, so early periods are tiny) */
 function cmpOK(a,p){return p>=MINPREV&&p*10>=a}
+/* a first-try % from under 200 answers swings several points by chance, so the change needs 200 in the period before */
+const MINRATE=200;function rateOK(a,p){return p>=MINRATE&&cmpOK(a,p)}
 function deltaPct(a,p){const d=Math.round(100*(a-p)/p);return (d>=0?'▲ ':'▼ ')+Math.abs(d)+'% from the period before ('+p.toLocaleString()+')'}
 function statusOf(r){return r==null?['','—']:r>=.7?['good','✓ On track']:r>=.5?['warn','⚠ Watch']:['bad','✕ Reteach']}
 const STC={good:'#1f8a5b',warn:'#d98a00',bad:'#c9302c','':'#ccc'};
@@ -458,6 +478,21 @@ function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss
  if(!list.length)return '<div class="empty">No topics with at least '+min+' answers for these filters.</div>';
  return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&tries(p)>=5?Math.round(100*rmiss(p)):null,m=Math.round(100*x.miss);
   return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+modeTag(x)+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
+function chapTableHTML(){const c=$('fCourse').value;if(!hasBook(c))return '';const names=CHAPTERS.BOOKS[CHAPTERS.bookOf(c)],g={};
+ SUM.topics.forEach(x=>{if(!match(x,false,true))return;const n=chOf(x);if(!n)return;const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)});
+ const rows=names.map((nm,i)=>({n:i+1,nm,o:g[i+1]})).filter(r=>r.o&&tries(r.o)>0);if(!rows.length)return '';
+ return '<h2>By chapter ('+esc(CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)])+')</h2><table><thead><tr><th>Chapter</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th></tr></thead><tbody>'+
+  rows.map(r=>'<tr><td>Ch '+r.n+' '+esc(r.nm)+'</td><td class="n">'+tries(r.o)+'</td><td class="n"><b>'+Math.round(100*rmiss(r.o))+'%</b></td><td class="n">'+gv(r.o)+'</td></tr>').join('')+'</tbody></table>'}
+function renderChapters(){const el=$('chaps');if(!el||!window.CHAPTERS)return;const c=$('fCourse').value;
+ if(!hasBook(c)){const have=['3A','3B','1A','1B'].filter(k=>SUM.topics.some(x=>courseOf(x)===k));$('chapNote').textContent='';
+  el.innerHTML='<div class="empty">Pick a class to see its chapters: '+have.map(k=>'<button type="button" class="btn" data-pickc="'+k+'">'+esc(courseName(k))+'</button>').join(' ')+'</div>';
+  el.querySelectorAll('[data-pickc]').forEach(b=>b.onclick=()=>{$('fCourse').value=b.dataset.pickc;onFilter()});return}
+ const names=CHAPTERS.BOOKS[CHAPTERS.bookOf(c)],g={},sel=chapSel(),min=Math.max(5,Math.round(+$('fMin').value/2));
+ SUM.topics.forEach(x=>{if(!match(x,false,true))return;const n=chOf(x);if(!n)return;const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)});
+ $('chapNote').textContent=CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)];
+ el.innerHTML='<div class="chlist">'+names.map((nm,i)=>{const n=i+1,o=g[n],t=o?tries(o):0,m=t>=min?Math.round(100*rmiss(o)):null;
+  return '<button type="button" class="chrow" data-ch="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl">Ch '+n+' '+esc(nm)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+(m>50?'var(--bad)':m>30?'#e8a33d':'var(--good)')+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> missed of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>';
+ el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{$('fChap').value=sel===b.dataset.ch?'':b.dataset.ch;onFilter()})}
 function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'miss rate of real tries':'miss rate'):'';$('hard').innerHTML=hardHTML(tops,min)}
 function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
  SUM.topics.filter(x=>match(x)).forEach(x=>{const p=pm[tk(x)];if(!p||tries(x)<need||tries(p)<need)return;const now=rmiss(x),was=rmiss(p);out.push({...x,now,was,d:now-was})});
@@ -476,7 +511,7 @@ function untag(t){if(!t||t.indexOf('<')<0&&t.indexOf('&')<0)return t;
 function cleanSum(d){if(d&&d.topics)d.topics.forEach(t=>{t.topic=untag(t.topic)});return d}
 function dailyData(){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value;
  if(!(c||g||m||t))return {rows:SUM.daily||[],scope:INST?'all classes · '+instName(INST):'all classes'};
- const scope=[c&&courseName(c),g&&gname(g),m&&('mode: '+m),t&&(t==='lab'?'lab practice':'lecture games'),INST&&instName(INST)].filter(Boolean).join(' · ');
+ const scope=[c&&courseName(c),chapSel()&&'all chapters (days are counted by class and game)',g&&gname(g),m&&('mode: '+m),t&&(t==='lab'?'lab practice':'lecture games'),INST&&instName(INST)].filter(Boolean).join(' · ');
  if(CUBEDATA===false)return {rows:SUM.daily||[],scope:'all classes (the days for this filter could not load; try ↻ Refresh)'};
  if(!CUBEDATA)return {rows:null,scope};
  const map={};CUBEDATA.forEach(r=>{const x={game:r[1],course:r[2],mode:r[3]};if((c&&courseOf(x)!==c)||(g&&x.game!==g)||(m&&x.mode!==m)||!typeOk(x.game,t))return;
@@ -698,17 +733,19 @@ function showTab(t){TAB=t;document.querySelectorAll('[data-tabbtn]').forEach(b=>
 function renderChips(){const f=[],c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,q=$('fSearch').value.trim();
  if(c)f.push(['Class: '+courseName(c),()=>$('fCourse').value='']);if(g)f.push(['Game: '+gname(g),()=>$('fGame').value='']);
  if(m)f.push(['Mode: '+m,()=>$('fMode').value='']);
+ if(chapSel())f.push([CHAPTERS.chapterName(c,+chapSel()),()=>$('fChap').value='']);
  if($('fType').value)f.push([$('fType').value==='lab'?'Lab practice only':'Lecture games only',()=>$('fType').value='']);
  if(INST)f.push(['Instructor: '+instName(INST),()=>{$('fInst').value='';setInst('')}]);if(q)f.push(['Topic: “'+q+'”',()=>$('fSearch').value='']);
  $('chips').innerHTML='<span>Selected filters:</span>'+(f.length?f.map((x,i)=>'<button type="button" data-chip="'+i+'" title="Remove this filter">'+esc(x[0])+' ✕</button>').join('')+(f.length>1?'<button type="button" data-chip="all">↺ Reset all</button>':''):' <span>none (showing everything)</span>');
  $('chips').querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{if(b.dataset.chip==='all')resetFilters();else{f[+b.dataset.chip][1]();onFilter()}})}
-function resetFilters(){['fCourse','fGame','fMode','fType','fSearch'].forEach(id=>$(id).value='');if(INST){$('fInst').value='';setInst('');return}onFilter()}
+function resetFilters(){['fCourse','fGame','fMode','fChap','fType','fSearch'].forEach(id=>$(id).value='');if(INST){$('fInst').value='';setInst('');return}onFilter()}
 /* ---------- Explore: pick a measure, break it down, drill in (like Tableau, fewer clicks) ---------- */
 const PALETTE=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#6250d6','#e34948'],OTHER='#9a9a9c';
 const MNAME={rate:'First-try % right',answers:'Answers',wrong:'Misses'};
 const DIMS={course:{name:'Class',key:x=>courseOf(x),label:k=>courseName(k)},game:{name:'Game',key:x=>x.game,label:k=>gname(k)},mode:{name:'Mode',key:x=>x.mode||'(none)',label:k=>k},
- topic:{name:'Topic',key:x=>x.game+'|'+(x.topic||'(no topic)'),label:k=>k.slice(k.indexOf('|')+1)}};
-let XM='rate',XD=['course','game','mode','topic'].includes(Q.get('by'))?Q.get('by'):'course',XT='bars',XS='worst',XP=true,XALL=false,XROWS=[];
+ topic:{name:'Topic',key:x=>x.game+'|'+(x.topic||'(no topic)'),label:k=>k.slice(k.indexOf('|')+1)},
+ chapter:{name:'Chapter',key:x=>courseOf(x)+'|'+chOf(x),label:k=>{const i=k.indexOf('|'),c=k.slice(0,i);return ($('fCourse').value?'':courseName(c)+' · ')+CHAPTERS.chapterName(c,+k.slice(i+1))}}};
+let XM='rate',XD=['course','game','mode','topic','chapter'].includes(Q.get('by'))?Q.get('by'):'course',XT='bars',XS='worst',XP=true,XALL=false,XROWS=[];
 function groupBy(rows,f){const o={};rows.forEach(x=>{const k=f(x),a=o[k]||(o[k]={answers:0,wrong:0});a.answers+=x.answers;a.wrong+=x.wrong});return o}
 /* color follows the entity (ranked on all data, not the filtered view), so a filter never repaints a series */
 function colorOf(dim,k){const D=dim==='topic'?DIMS.game:DIMS[dim];if(dim==='topic')k=k.split('|')[0];
@@ -716,15 +753,15 @@ function colorOf(dim,k){const D=dim==='topic'?DIMS.game:DIMS[dim];if(dim==='topi
 const mval=(o,m)=>!o||!o.answers?null:m==='rate'?1-o.wrong/o.answers:o[m];
 const mfmt=(v,m)=>v==null?'—':m==='rate'?Math.round(100*v)+'%':Math.round(v).toLocaleString();
 function exploreList(){const D=DIMS[XD],min=+$('fMin').value,cur=groupBy(filtered(),D.key),prev=groupBy(PREV.filter(x=>match(x)),D.key);
- let list=Object.keys(cur).map(k=>({k,label:D.label(k),sub:XD==='topic'?gname(k.split('|')[0]):'',...cur[k],v:mval(cur[k],XM),p:prev[k]&&(XM!=='rate'||prev[k].answers>=Math.max(5,Math.round(min/2)))?mval(prev[k],XM):null,pa:prev[k]?prev[k].answers:0,po:prev[k]}));
+ let list=Object.keys(cur).filter(k=>XD!=='chapter'||(hasBook(k.split('|')[0])&&!/\|0$/.test(k))).map(k=>({k,label:D.label(k),sub:XD==='topic'?gname(k.split('|')[0]):'',...cur[k],v:mval(cur[k],XM),p:prev[k]&&(XM!=='rate'||prev[k].answers>=Math.max(5,Math.round(min/2)))?mval(prev[k],XM):null,pa:prev[k]?prev[k].answers:0,po:prev[k]}));
  const hidden=XM==='rate'?list.filter(x=>x.answers<min).length:0;if(XM==='rate')list=list.filter(x=>x.answers>=min);
  const up=XM==='rate'?1:-1;   /* "needs help first": lowest first-try %, most misses, fewest answers */
  const S={worst:(a,b)=>XM==='answers'?a.v-b.v:up*(a.v-b.v),best:(a,b)=>XM==='answers'?b.v-a.v:-up*(a.v-b.v),n:(a,b)=>b.answers-a.answers,az:(a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true})};
  list.sort((a,b)=>S[XS](a,b)||b.answers-a.answers);return {list,hidden,min}}
-function drill(k){if(XD==='course'){$('fCourse').value=k;XD='game'}else if(XD==='game'){$('fGame').value=k;XD='topic'}else if(XD==='mode'){$('fMode').value=k;XD='topic'}
+function drill(k){if(XD==='chapter'){const i=k.indexOf('|');$('fCourse').value=k.slice(0,i);fillChapters();$('fChap').value=k.slice(i+1);XD='topic'}else if(XD==='course'){$('fCourse').value=k;XD='game'}else if(XD==='game'){$('fGame').value=k;XD='topic'}else if(XD==='mode'){$('fMode').value=k;XD='topic'}
  else{const i=k.indexOf('|');$('fGame').value=k.slice(0,i);$('fSearch').value=k.slice(i+1);showTab('questions')}
  $('xDim').value=XD;onFilter()}
-const NEXT={course:'its games',game:'its topics',mode:'its topics',topic:'its questions (Questions tab)'};
+const NEXT={chapter:'its topics',course:'its games',game:'its topics',mode:'its topics',topic:'its questions (Questions tab)'};
 function renderExplore(){if(!SUM||TAB!=='explore')return;const D=DIMS[XD],{list,hidden,min}=exploreList();XROWS=list;
  $('xTitle').innerHTML=esc(MNAME[XM])+' by <em>'+esc(D.name)+'</em>'+($('fCourse').value&&XD!=='course'?' · '+esc(courseName($('fCourse').value)):'')+($('fGame').value&&XD==='topic'?' · '+esc(gname($('fGame').value)):'');
  $('xHint').textContent=XT==='time'?'Each line is one '+D.name.toLowerCase()+'. Tap a name in the legend to drill in.':'Tap a '+D.name.toLowerCase()+' to drill into '+NEXT[XD]+'.'+(XP&&SUMP?' The dark tick is the period before.':'')+(hidden?' '+hidden+' with fewer than '+min+' answers are hidden (change “At least”).':'');
@@ -791,13 +828,13 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
   const sl=(SUM.slips||[]).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip)).slice(0,8);
   const pm=prevMap(),reteach=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,12);
   $('report').innerHTML='<h1>Class report · '+esc(title)+'</h1><p class="meta">'+range+' · made '+new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(filt?' · '+esc(filt):'')+'</p>'+
-   '<div class="kpis"><div class="kpi"><b>'+A.answers.toLocaleString()+'</b><span>questions answered</span><em>'+(cmpOK(A.answers,P.answers)?deltaPct(A.answers,P.answers):'')+'</em></div><div class="kpi"><b>'+pct(A.answers-A.wrong,A.answers)+'</b><span>right on the first try</span><em>'+(P.answers>=MINPREV?deltaPts(r,rateOf(P)):'')+'</em></div><div class="kpi"><b>'+st[1]+'</b><span>overall status</span></div><div class="kpi"><b>'+gl.length+'</b><span>games used</span></div></div>'+
+   '<div class="kpis"><div class="kpi"><b>'+A.answers.toLocaleString()+'</b><span>questions answered</span><em>'+(cmpOK(A.answers,P.answers)?deltaPct(A.answers,P.answers):'')+'</em></div><div class="kpi"><b>'+pct(A.answers-A.wrong,A.answers)+'</b><span>right on the first try</span><em>'+(rateOK(A.answers,P.answers)?deltaPts(r,rateOf(P)):'')+'</em></div><div class="kpi"><b>'+st[1]+'</b><span>overall status</span></div><div class="kpi"><b>'+gl.length+'</b><span>games used</span></div></div>'+
    (c?'':'<h2>How each class is doing</h2><div class="gauges">'+gaugeData().map(d=>gaugeHTML(d,false)).join('')+'</div>')+
    '<h2>What to reteach (highest miss rate)</h2>'+(reteach.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th><th class="n">Before</th></tr></thead><tbody>'+reteach.map(x=>{const p=pm[tk(x)];return '<tr><td>'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?' <small>('+esc(x.mode)+')</small>':'')+'</td><td>'+esc(gname(x.game))+'</td><td>'+esc(courseOf(x))+'</td><td class="n">'+tries(x)+'</td><td class="n"><b>'+Math.round(100*x.miss)+'%</b></td><td class="n">'+gv(x)+'</td><td class="n">'+(p&&tries(p)>=5?Math.round(100*rmiss(p))+'%':'—')+'</td></tr>'}).join('')+'</tbody></table>':'<p>No topics with enough answers.</p>')+
    '<h2>Getting better and slipping</h2>'+moversHTML(min)+
    '<h2>First-try % by day ('+esc(dayScope())+')</h2><div class="chart">'+trendSVG()+'</div>'+
    '<h2>Most-missed questions</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+
-   '<h2>Games</h2><table><thead><tr><th>Game</th><th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+gl.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>').join('')+'</tbody></table>'+
+   chapTableHTML()+'<h2>Games</h2><table><thead><tr><th>Game</th><th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+gl.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>').join('')+'</tbody></table>'+
    (sl.length?'<h2>Common slips (all classes)</h2><table><tbody>'+sl.map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'')+
    '<p class="foot">Dr. Dan’s Study Games · Chemistry Professor Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. “Missed” = first answer wrong or answer shown. “Before” = the same length of time just before this range.</p>';
   document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
@@ -811,9 +848,9 @@ $('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode'
 $('csvItems').onclick=()=>csv('game-stats-questions-'+iGame+'-'+days+'d.csv',['Question','Game','Answers','Right %','Key','Picks (bank order)','Flags'],IROWS.map(x=>[x.item,gname(iGame),x.n,Math.round(100*x.correct/x.n),kindOf(ITEM_GAMES[iGame],x)==='lp'?'':x.key,x.picks.join(' / '),x.flags.map(f=>f[1]).join('; ')]));
 /* ---------- events ---------- */
 function syncURL(){const p=new URLSearchParams(),fv=(id,k)=>FIRST?(Q.get(k)||''):$(id).value;   /* before the first data arrives the filter menus are empty: keep the link's own values */
- if(fv('fCourse','course'))p.set('course',fv('fCourse','course'));if(fv('fGame','game'))p.set('game',fv('fGame','game'));if(fv('fMode','mode'))p.set('mode',fv('fMode','mode'));if(days!==30)p.set('days',days);if(INST)p.set('inst',INST);if(typeof TAB!=='undefined'&&TAB!=='overview')p.set('tab',TAB);if(typeof TAB!=='undefined'&&TAB==='explore'&&XD!=='course')p.set('by',XD);if($('fSearch').value.trim())p.set('q',$('fSearch').value.trim());if($('fType').value)p.set('type',$('fType').value);try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
+ if(fv('fCourse','course'))p.set('course',fv('fCourse','course'));if(fv('fGame','game'))p.set('game',fv('fGame','game'));if(fv('fMode','mode'))p.set('mode',fv('fMode','mode'));if(FIRST?Q.get('ch'):chapSel())p.set('ch',FIRST?Q.get('ch'):chapSel());if(days!==30)p.set('days',days);if(INST)p.set('inst',INST);if(typeof TAB!=='undefined'&&TAB!=='overview')p.set('tab',TAB);if(typeof TAB!=='undefined'&&TAB==='explore'&&XD!=='course')p.set('by',XD);if($('fSearch').value.trim())p.set('q',$('fSearch').value.trim());if($('fType').value)p.set('type',$('fType').value);try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''))}catch(e){}}
 function onFilter(){if(!SUM)return;$('topics').dataset.all='';$('items').dataset.all='';syncURL();render();loadTopQ();const g=$('fGame').value;if(ITEM_GAMES[g]&&g!==iGame){iGame=g;$('iGame').value=g;loadItems()}else renderItems()}
-['fCourse','fGame','fMode','fType','fMin'].forEach(id=>$(id).addEventListener('change',onFilter));
+['fCourse','fGame','fMode','fChap','fType','fMin'].forEach(id=>$(id).addEventListener('change',onFilter));
 $('fInst').addEventListener('change',()=>setInst($('fInst').value));
 {const t=Q.get('type');if(t==='lab'||t==='lecture')$('fType').value=t}
 let st=0;$('fSearch').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(onFilter,200)});
