@@ -8,15 +8,19 @@
 <link rel="icon" href="assets/logo-32.png">
 <style>
 /* layout and look follow the FCC-Chem CHEM 3A syllabus page (fcc-chem.github.io/tools/gilley/syllabus) */
-:root{--red:#C41230;--red-dark:#8E0D23;--coral:#E85D75;--gold:#F4B860;--cream:#FFF8F3;--paper:#FFFFFF;--ink:#2B2B2B;--ink-soft:#5A5450;
- --line:#F0E2D8;--green:#2E7D53;--green-soft:#EAF6EF;--sky:#EAF4FB;--amber:#e8a33d}
+/* Fresno City College colors (FCC graphic standards, as on the Chemistry Professor Hub): red #A80000, maroon #8D191B, gray #58595B */
+:root{--red:#A80000;--red-dark:#8D191B;--coral:#C4474F;--gold:#F2C14E;--cream:#F7F4F3;--paper:#FFFFFF;--ink:#222222;--ink-soft:#58595B;
+ --line:#E6DEDC;--green:#2E7D53;--green-soft:#EAF6EF;--sky:#EAF4FB;--amber:#e8a33d}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
 a{color:var(--red-dark)}
 .wrap{max-width:980px;margin:0 auto;padding:0 20px}
 .hero{background:linear-gradient(140deg,var(--red) 0%,var(--red-dark) 70%);color:#fff;padding:24px 0 30px;position:relative;overflow:hidden}
-.hero::after{content:"📊";position:absolute;right:-20px;bottom:-60px;font-size:230px;opacity:.08;transform:rotate(-12deg)}
+/* FCC ram, tilted: in the header, and faintly behind the whole page like the hub */
+.hero::after{content:"";position:absolute;right:-40px;bottom:-70px;width:340px;aspect-ratio:1573/1370;background:url(assets/brand/ram.png) center/contain no-repeat;filter:brightness(0) invert(1);opacity:.10;transform:rotate(-14deg);pointer-events:none}
+body::after{content:"";position:fixed;z-index:-1;left:50%;top:58%;width:min(720px,80vw);aspect-ratio:1573/1370;transform:translate(-50%,-50%) rotate(-14deg);background:url(assets/brand/ram.png) center/contain no-repeat;opacity:.06;pointer-events:none}
+@media(max-width:600px){.hero::after{width:220px;right:-50px;bottom:-40px}body::after{width:95vw;opacity:.05}}
 .school-line{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:2.5px;text-transform:uppercase;opacity:.92;flex-wrap:wrap}
 .school-line a{color:#fff;text-decoration:none}.school-line .heart{color:var(--gold)}
 .hero h1{font-size:clamp(30px,6vw,50px);line-height:1.1;margin:14px 0 4px;font-weight:800}
@@ -43,14 +47,14 @@ section.hidden{display:none}
 h2{font-size:26px;color:var(--red-dark);margin-bottom:4px;line-height:1.25}
 .kicker{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--coral);font-weight:700}
 .lede{color:var(--ink-soft);max-width:720px;margin-bottom:12px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:14px 0;box-shadow:0 1px 3px rgba(140,90,60,.05)}
+.card{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:14px 0;box-shadow:0 1px 3px rgba(140,90,60,.05)}
 ol.steps{counter-reset:s;list-style:none}
 ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px}
 ol.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;background:var(--red);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
 @media(max-width:760px){.duo,.trio{grid-template-columns:1fr}}
-.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(140,90,60,.05)}
+.panel{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 3px rgba(140,90,60,.05)}
 .panel .tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:10px;background:#FBE9EC;color:var(--red)}
 .panel.basics{border-top:4px solid var(--red)}
 .panel.howto{border-top:4px solid var(--green)}.panel.howto .tag{background:var(--green-soft);color:var(--green)}
@@ -71,7 +75,7 @@ ul.clean li::before{content:"→";position:absolute;left:0;color:var(--green);fo
 .colors div{border-radius:12px;padding:12px 14px;color:#fff;font-weight:700;line-height:1.3}
 .colors small{display:block;font-weight:500;opacity:.95;font-size:13px}
 @media(max-width:520px){.colors{grid-template-columns:1fr}}
-details{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 18px}
+details{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 18px}
 details summary{cursor:pointer;font-weight:700;padding:14px 26px 14px 0;color:var(--red-dark);list-style:none;position:relative;min-height:44px}
 details summary::-webkit-details-marker{display:none}
 details summary::after{content:"+";position:absolute;right:0;top:10px;font-size:22px;color:var(--coral)}
@@ -93,7 +97,7 @@ pre{background:#FDFAF7;border:1px solid var(--line);border-radius:10px;padding:1
 .nextbar button:hover{border-color:var(--coral)}
 footer{background:var(--red-dark);color:#fff;margin-top:44px;padding:28px 0}
 footer a{color:var(--gold)}
-@media print{.btnbar,.cta,.nextbar,.row .bigbtn{display:none}section{display:block!important}details{break-inside:avoid}}
+@media print{body::after,.hero::after{display:none}.btnbar,.cta,.nextbar,.row .bigbtn{display:none}section{display:block!important}details{break-inside:avoid}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.navgrid button{transition:none}}
 </style>
 </head>
