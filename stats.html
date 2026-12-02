@@ -83,6 +83,7 @@ svg text{fill:var(--muted);font-size:11px}
 .hb .track i{display:block;height:100%;border-radius:0 4px 4px 0}
 .hb .val{white-space:nowrap;font-size:.8rem;color:var(--muted);text-align:right}
 .hb .val b{color:var(--ink)}
+#kTop .kmode{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-top:2px}
 .chlist{display:grid;gap:2px}.chrow{display:grid;grid-template-columns:minmax(0,1fr) 140px 150px;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:8px;padding:6px 6px;min-height:44px;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .chrow:hover{background:#f8eded}.chrow[aria-pressed=true]{background:#f1e4e3;outline:2px solid var(--accent)}.chrow .track{height:12px;background:#eee7e6;border-radius:6px;overflow:hidden}.chrow .track i{display:block;height:100%}.chrow .val{font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap}.chrow .val b{color:var(--ink)}
 @media(max-width:600px){.chrow{grid-template-columns:1fr auto}.chrow .lbl{grid-column:1/-1}}.hb .val .gave{color:#8a6d00}
@@ -197,7 +198,7 @@ body:after{content:'';position:fixed;z-index:-1;left:50%;top:55%;transform:trans
 .xb .track b{position:absolute;top:-3px;bottom:-3px;width:3px;background:#222222;border-radius:2px}
 .xb .val{font-size:.82rem;color:var(--muted);white-space:nowrap;text-align:right}
 .xb .val strong{color:var(--ink)}
-@media(max-width:600px){.xb{grid-template-columns:1fr auto}.xb .lbl{grid-column:1/-1;white-space:normal;padding-bottom:0}}
+@media(max-width:600px){.xb{grid-template-columns:minmax(0,1fr) auto;grid-auto-flow:row dense;row-gap:2px}.xb .lbl{grid-column:1;white-space:normal;padding-bottom:0}.xb .val{grid-column:2}.xb .track{grid-column:1/-1;margin-bottom:8px}}   /* phones: label and value on one line, the bar full width under them */
 details.defs{margin-top:14px;border-top:1px solid var(--line);padding-top:8px;font-size:.86rem;color:var(--muted)}
 details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32px}
 .xt td.up,.xt td.down{font-weight:700}
@@ -383,6 +384,8 @@ async function load(){
 const MINPREV=30;   /* answers needed in the period before to show a change */
 const tk=t=>t.game+'|'+t.course+'|'+t.mode+'|'+t.topic;
 /* misses that were not a real try: left blank, Show answer, gave up (receiver v11 sends "gave"; older data has none) */
+/* "Exp 10a Types of Reactions · Predict and balance" → "Exp 10a · Predict and balance" (the lab name is long and the tag says what was missed) */
+const shortTopic=t=>String(t||'').replace(/^(Exp \w+) [^·]+ · /,'$1 · ');
 const modeTag=x=>x.mode&&x.mode!=='Practice'?'<span class="chip">'+esc(x.mode)+'</span>':'';   /* Mock Practical, Virtual Lab…: the same topic can come from two modes */
 const gv=t=>t.gave||0,tries=t=>t.answers-gv(t),rmiss=t=>tries(t)>0?(t.wrong-gv(t))/tries(t):0;
 /* the period before = (2×range) minus (range), topic by topic */
@@ -433,7 +436,7 @@ function render(){
  const tops=rows.filter(x=>tries(x)>=min).map(x=>({...x,miss:rmiss(x)}));
  const by={rate:(a,b)=>b.miss-a.miss||b.wrong-a.wrong,wrong:(a,b)=>b.wrong-a.wrong||b.miss-a.miss,answers:(a,b)=>b.answers-a.answers};
  tops.sort(by[sortBy]);TOPROWS=tops;
- const best=[...tops].sort(by.rate)[0];$('kTop').textContent=best?best.topic+(best.mode&&best.mode!=='Practice'?' ('+best.mode+')':''):'—';$('kTop').style.fontSize=best?'1.1rem':'';
+ const best=[...tops].sort(by.rate)[0];$('kTop').innerHTML=best?esc(shortTopic(best.topic))+(best.mode&&best.mode!=='Practice'?'<small class="kmode">'+esc(best.mode)+'</small>':''):'—';$('kTop').title=best?best.topic:'';$('kTop').style.fontSize=best?'1.1rem':'';
  $('topicsCount').textContent=tops.length?tops.length+' with at least '+min+' answers':'';
  const show=$('topics').dataset.all==='1'?tops:tops.slice(0,25);
  $('topics').innerHTML=tops.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th><th>Miss rate</th></tr></thead><tbody>'+
