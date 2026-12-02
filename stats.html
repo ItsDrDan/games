@@ -373,6 +373,7 @@ async function load(){
 const MINPREV=30;   /* answers needed in the period before to show a change */
 const tk=t=>t.game+'|'+t.course+'|'+t.mode+'|'+t.topic;
 /* misses that were not a real try: left blank, Show answer, gave up (receiver v11 sends "gave"; older data has none) */
+const modeTag=x=>x.mode&&x.mode!=='Practice'?'<span class="chip">'+esc(x.mode)+'</span>':'';   /* Mock Practical, Virtual Lab…: the same topic can come from two modes */
 const gv=t=>t.gave||0,tries=t=>t.answers-gv(t),rmiss=t=>tries(t)>0?(t.wrong-gv(t))/tries(t):0;
 /* the period before = (2×range) minus (range), topic by topic */
 function prevTopics(){if(!SUMP)return [];const cur={};SUM.topics.forEach(t=>cur[tk(t)]=t);
@@ -414,11 +415,11 @@ function render(){
  const tops=rows.filter(x=>tries(x)>=min).map(x=>({...x,miss:rmiss(x)}));
  const by={rate:(a,b)=>b.miss-a.miss||b.wrong-a.wrong,wrong:(a,b)=>b.wrong-a.wrong||b.miss-a.miss,answers:(a,b)=>b.answers-a.answers};
  tops.sort(by[sortBy]);TOPROWS=tops;
- const best=[...tops].sort(by.rate)[0];$('kTop').textContent=best?best.topic:'—';$('kTop').style.fontSize=best?'1.1rem':'';
+ const best=[...tops].sort(by.rate)[0];$('kTop').textContent=best?best.topic+(best.mode&&best.mode!=='Practice'?' ('+best.mode+')':''):'—';$('kTop').style.fontSize=best?'1.1rem':'';
  $('topicsCount').textContent=tops.length?tops.length+' with at least '+min+' answers':'';
  const show=$('topics').dataset.all==='1'?tops:tops.slice(0,25);
  $('topics').innerHTML=tops.length?'<table><thead><tr><th>Topic</th><th>Game</th><th>Course</th><th class="n">Tries</th><th class="n">Missed</th><th class="n">Blank or shown</th><th>Miss rate</th></tr></thead><tbody>'+
-  show.map(x=>'<tr><td class="first">'+esc(x.topic||'(no topic)')+(x.mode&&x.mode!=='Practice'?'<span class="chip">'+esc(x.mode)+'</span>':'')+'</td><td data-l="Game">'+esc(gname(x.game))+'</td><td class="inl" data-l="Course">'+esc(courseOf(x))+'</td><td class="n inl" data-l="Tries">'+tries(x)+'</td><td class="n inl" data-l="Missed">'+(x.wrong-gv(x))+'</td><td class="n inl" data-l="Blank or shown">'+gv(x)+'</td><td class="n" data-l="Miss rate">'+barHTML(x.miss)+' <small>'+pct(x.wrong-gv(x),tries(x))+'</small></td></tr>').join('')+'</tbody></table>'+
+  show.map(x=>'<tr><td class="first">'+esc(x.topic||'(no topic)')+modeTag(x)+'</td><td data-l="Game">'+esc(gname(x.game))+'</td><td class="inl" data-l="Course">'+esc(courseOf(x))+'</td><td class="n inl" data-l="Tries">'+tries(x)+'</td><td class="n inl" data-l="Missed">'+(x.wrong-gv(x))+'</td><td class="n inl" data-l="Blank or shown">'+gv(x)+'</td><td class="n" data-l="Miss rate">'+barHTML(x.miss)+' <small>'+pct(x.wrong-gv(x),tries(x))+'</small></td></tr>').join('')+'</tbody></table>'+
   (tops.length>25?`<div class="more"><button class="btn" type="button" id="moreTopics">${$('topics').dataset.all==='1'?'Show top 25':'Show all '+tops.length}</button></div>`:'')
   :'<div class="empty">No topics with at least '+min+' answers for these filters. Try a longer time range or a lower minimum.</div>';
  const mt=$('moreTopics');if(mt)mt.onclick=()=>{$('topics').dataset.all=$('topics').dataset.all==='1'?'':'1';render()};
@@ -456,13 +457,13 @@ function prevMap(){const m={};PREV.forEach(t=>m[tk(t)]=t);return m}
 function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,10);
  if(!list.length)return '<div class="empty">No topics with at least '+min+' answers for these filters.</div>';
  return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&tries(p)>=5?Math.round(100*rmiss(p)):null,m=Math.round(100*x.miss);
-  return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
+  return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+modeTag(x)+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% missed"><i style="width:'+m+'%;background:'+(x.miss>.5?'var(--bad)':x.miss>.3?'#e8a33d':'var(--good)')+'"></i></div><div class="val"><b>'+m+'%</b> of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
 function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'miss rate of real tries':'miss rate'):'';$('hard').innerHTML=hardHTML(tops,min)}
 function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
  SUM.topics.filter(x=>match(x)).forEach(x=>{const p=pm[tk(x)];if(!p||tries(x)<need||tries(p)<need)return;const now=rmiss(x),was=rmiss(p);out.push({...x,now,was,d:now-was})});
  return {better:out.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0,5),worse:out.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0,5),need}}
 function moversHTML(min){if(!SUMP)return '<div class="empty">'+(2*days>120?'The stats sheet keeps 120 days, so Semester has no period before to compare. Pick 30 days or 7 days.':'Loading the period before…')+'</div>';const m=moverData(min);
- const li=x=>'<li>'+esc(x.topic||'(no topic)')+'<small>'+esc(gname(x.game))+(courseOf(x)!=='—'?' · '+esc(courseOf(x)):'')+' · missed '+Math.round(100*x.was)+'% → <b class="'+(x.d<0?'up':'down')+'">'+Math.round(100*x.now)+'%</b></small></li>';
+ const li=x=>'<li>'+esc(x.topic||'(no topic)')+modeTag(x)+'<small>'+esc(gname(x.game))+(courseOf(x)!=='—'?' · '+esc(courseOf(x)):'')+' · missed '+Math.round(100*x.was)+'% → <b class="'+(x.d<0?'up':'down')+'">'+Math.round(100*x.now)+'%</b></small></li>';
  return '<div class="movers"><div><h3 class="up">▲ Getting better</h3>'+(m.better.length?'<ul>'+m.better.map(li).join('')+'</ul>':'<div class="empty">None yet.</div>')+'</div><div><h3 class="down">▼ Slipping</h3>'+(m.worse.length?'<ul>'+m.worse.map(li).join('')+'</ul>':'<div class="empty">None.</div>')+'</div></div>'}
 function renderMovers(min){$('moveNote').textContent='at least '+moverData(min).need+' answers in each period';$('movers').innerHTML=moversHTML(min)}
 /* the day charts: everyone (summary) when no class/game/mode is picked, otherwise the receiver's per-day cube filtered the same way */
@@ -806,7 +807,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
 /* ---------- CSV ---------- */
 function csv(name,head,rows){const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  const blob=new Blob([[head,...rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-$('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode','Game','Course','Answers','Missed','Miss rate %'],TOPROWS.map(x=>[x.topic,x.mode,gname(x.game),courseOf(x),x.answers,x.wrong,Math.round(100*x.miss)]));
+$('csvTopics').onclick=()=>csv('game-stats-topics-'+days+'d.csv',['Topic','Mode','Game','Course','Tries','Missed','Blank or shown','Miss rate %'],TOPROWS.map(x=>[x.topic,x.mode,gname(x.game),courseOf(x),tries(x),x.wrong-gv(x),gv(x),Math.round(100*x.miss)]));
 $('csvItems').onclick=()=>csv('game-stats-questions-'+iGame+'-'+days+'d.csv',['Question','Game','Answers','Right %','Key','Picks (bank order)','Flags'],IROWS.map(x=>[x.item,gname(iGame),x.n,Math.round(100*x.correct/x.n),kindOf(ITEM_GAMES[iGame],x)==='lp'?'':x.key,x.picks.join(' / '),x.flags.map(f=>f[1]).join('; ')]));
 /* ---------- events ---------- */
 function syncURL(){const p=new URLSearchParams(),fv=(id,k)=>FIRST?(Q.get(k)||''):$(id).value;   /* before the first data arrives the filter menus are empty: keep the link's own values */
