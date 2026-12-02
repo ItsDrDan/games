@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Use the Chemistry Professor Hub</title>
+<meta name="description" content="A short guide to the Chemistry Professor Hub: reading the numbers, finding what to reteach, SLO reports, seeing only your own students, and adding practice stats to your own study game with a free AI chat.">
+<link rel="icon" href="assets/logo-32.png">
+<style>
+:root{--bg:#f6f3f2;--panel:#fff;--ink:#222222;--muted:#4f5153;--line:#e2dcdc;--maroon:#8D191B;--good:#1f8a5b;--warn:#b26a00;--bad:#c9302c;--r:18px}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#efe6e4,#f6f3f2 240px);color:var(--ink)}
+a{color:var(--maroon)}
+.fccstrip{background:var(--maroon);color:#fff;font-size:13px}
+.fccstrip a{color:#fff;text-decoration:none;font-weight:600}.fccstrip a:hover,.fccstrip a:focus-visible{text-decoration:underline}
+.fccstrip .in{max-width:900px;margin:0 auto;padding:5px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:1.6rem;margin:6px 0 4px;color:var(--maroon)}
+.lead{color:var(--muted);margin:0 0 14px}
+.panel{background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.panel h2{font-size:1.15rem;margin:0 0 8px;color:var(--maroon)}
+.panel h3{font-size:1rem;margin:14px 0 4px}
+ol,ul{padding-left:22px;margin:6px 0}li{margin:4px 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;padding:0;list-style:none}
+.toc a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;text-decoration:none;font-weight:600;font-size:.92rem}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:inherit;font-size:.95rem;cursor:pointer;color:var(--maroon);font-weight:700;min-height:44px;text-decoration:none}
+.btn.primary{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.key{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.task{border-left:4px solid var(--maroon);padding:2px 0 2px 12px;margin:12px 0}
+.task b{display:block}
+code{background:#f4eeee;border-radius:6px;padding:1px 5px;font-size:.9em;overflow-wrap:anywhere}
+pre{background:#f7f3f3;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:.85rem;white-space:pre-wrap;word-break:break-word}
+.note{background:#fff8e6;border:1px solid #f0d9a0;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.95rem}
+.muted{color:var(--muted);font-size:.9rem}
+#copyMsg{font-weight:600;color:var(--good)}
+@media print{.fccstrip,.toc,.row .btn{display:none}.panel{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="fccstrip"><div class="in"><span><a href="https://www.fresnocitycollege.edu/">Fresno City College</a> · <a href="https://www.fresnocitycollege.edu/academics/divisions/math-science-and-engineering-division/chemistry.html">Chemistry</a></span><span>Dr. Dan’s Study Games</span></div></div>
+<main class="wrap">
+<p><a href="stats.html">← Back to the Chemistry Professor Hub</a></p>
+<h1>How to use the Chemistry Professor Hub</h1>
+<p class="lead">The hub shows how students are doing in the study games: which chapters, learning outcomes, topics and questions they find hardest. It's anonymous (no names or student IDs) and free, with nothing to sign up for.</p>
+<ul class="toc">
+ <li><a href="#start">Start here</a></li>
+ <li><a href="#numbers">Reading the numbers</a></li>
+ <li><a href="#tasks">Common tasks</a></li>
+ <li><a href="#tabs">What's on each tab</a></li>
+ <li><a href="#mine">Only my students</a></li>
+ <li><a href="#add">Add stats to your game</a></li>
+ <li><a href="#privacy">Privacy</a></li>
+</ul>
+
+<section class="panel" id="start">
+<h2>Start here (2 minutes)</h2>
+<ol>
+ <li>Open the hub: <a href="stats.html">itsdrdan.github.io/games/stats.html</a>.</li>
+ <li>Pick a time range at the top: <b>Today</b>, <b>7 days</b>, <b>30 days</b> or <b>Semester</b>.</li>
+ <li>Pick your class in the <b>Course</b> menu, or tap the class under <b>How each class is doing</b>.</li>
+ <li>Read down the page: <b>By chapter</b> and <b>By learning outcome (SLO)</b> show where students are strong or struggling, and <b>Hardest topics</b> shows the ten topics to reteach first.</li>
+ <li>Tap a chapter, an outcome or a class gauge to filter everything to it. <b>↺ Reset filters</b> clears them.</li>
+</ol>
+<p class="muted">Bookmark a view: the address bar keeps your filters, so a link like <code>stats.html?course=3A&amp;days=7</code> opens straight to that class and week.</p>
+</section>
+
+<section class="panel" id="numbers">
+<h2>Reading the numbers</h2>
+<ul>
+ <li><b>First-try % right:</b> of the questions students answered, the share they got right on the first try. Second tries don't count, so this shows what students know before feedback.</li>
+ <li><b>Real tries:</b> answers that were actually attempted. Answers left blank or revealed with <b>Show answer</b> are listed beside the rate as “blank or shown”, not counted as mistakes. (The class headline at the top counts them as misses, to be safe.)</li>
+ <li><b>Colors:</b></li>
+</ul>
+<div class="key">
+ <span><span class="dot" style="background:var(--good)"></span>Green</span><span>70% or more right: on track</span>
+ <span><span class="dot" style="background:#e8a33d"></span>Amber</span><span>50–69% right: watch</span>
+ <span><span class="dot" style="background:var(--bad)"></span>Red</span><span>under 50% right: reteach</span>
+</div>
+<ul>
+ <li><b>“was” and ▲ ▼:</b> the change from the period before (the same number of days just before your range).</li>
+ <li><b>“only 12 tries”:</b> too few answers for a percent to mean much yet. <b>At least</b> (in the filters) sets how many answers a topic needs before it's ranked.</li>
+ <li><b>Chapters and outcomes:</b> every practice topic is sorted into a textbook chapter and the course outline's SLOs by simple word rules. See <a href="sorting.html">How topics are sorted</a> to check or question a placement.</li>
+</ul>
+</section>
+
+<section class="panel" id="tasks">
+<h2>Common tasks</h2>
+<div class="task"><b>What should I reteach this week?</b>Pick your class and <b>7 days</b>. Look at <b>Hardest topics</b> (lowest % right first); each shows the game it came from. Tap <b>Easiest</b> to see topics students already know well, where you can move faster. The <b>Questions</b> tab lists the single questions with the lowest % right and the wrong answer most students picked.</div>
+<div class="task"><b>Which chapters need more practice?</b>Under <b>By chapter</b>, the <b>Needs more practice</b> list names chapters with the fewest tries, the study games that cover each one, and a link to its Study Hub page you can assign.</div>
+<div class="task"><b>Prepare an SLO assessment report.</b>Pick your class and <b>Semester</b>. Under <b>By learning outcome (SLO)</b>, open <b>Add official results</b> if you want your ACS or lab-practical numbers printed next to the practice data. They stay on your screen only and are never saved or sent. Then tap <b>📄 SLO report (PDF)</b> or <b>⬇ SLO report (CSV)</b>. The PDF follows the department's Course-Level Assessment Report form.</div>
+<div class="task"><b>Did a change I made help?</b><b style="display:inline">Term by term</b> puts each chapter and outcome side by side, one column per semester, with the change in points when both semesters have at least 30 tries.</div>
+<div class="task"><b>Is a question mis-keyed or confusing?</b>On the <b>Questions</b> tab, <b>Questions to check</b> flags questions where a wrong choice is picked more often than the right one, fewer than 40% get it right, or one wrong choice draws most of the misses. Tap a question to see it, its choices and what students picked.</div>
+<div class="task"><b>Share or save what you see.</b><b style="display:inline">📄 Report / PDF</b> at the top makes a one-page class report for the current filters. <b>⬇ Download CSV</b> buttons give the numbers for a spreadsheet.</div>
+</section>
+
+<section class="panel" id="tabs">
+<h2>What's on each tab</h2>
+<h3>📊 Overview</h3>
+<ul>
+ <li><b>How each class is doing:</b> a gauge per course, with ✓ On track / ⚠ Watch / ✕ Reteach.</li>
+ <li><b>By chapter</b> and <b>By learning outcome (SLO):</b> % right for each, with <b>Needs more practice</b> lists and the SLO report buttons.</li>
+ <li><b>Term by term:</b> Fall vs Spring for each chapter and outcome.</li>
+ <li><b>Hardest topics</b> (switch to <b>Easiest</b> to see what students already have down) and <b>Getting better, slipping:</b> the topics that changed most since the period before.</li>
+ <li><b>First-try % by day</b>, <b>Games</b>, <b>Common slips</b> (mistakes the games can name, like a ×1000 error or °C used as K) and <b>Answers per day</b>.</li>
+</ul>
+<h3>🔎 Explore</h3>
+<p>Break the data down any way you like: by class, game, mode, chapter, outcome or topic, as bars, a chart over time, or a table. Sort by “needs help first”, compare with the period before, and download that view.</p>
+<h3>❓ Questions</h3>
+<p>The questions with the lowest % right, <b>What to reteach</b> (every topic, sortable, with a CSV), and <b>Questions to check</b> for single questions that may need a fix. Tap any question for a preview and a button that opens that question in its game.</p>
+</section>
+
+<section class="panel" id="mine">
+<h2>See only your own students</h2>
+<ol>
+ <li>Pick a short class code: 2 to 12 lowercase letters or numbers, like <code>smith</code> or <code>lee3a</code>.</li>
+ <li>Add <code>?class=yourcode</code> to the end of every game link you give students. If the link already has a <code>?</code>, add <code>&amp;class=yourcode</code> instead.<br>
+  Example: <code>https://itsdrdan.github.io/finalexam/?course=3A&amp;class=smith</code></li>
+ <li>The game remembers the code on that student's device, so later visits count too.</li>
+ <li>In the hub, pick your code in the <b>Instructor</b> menu. Everything on the page then shows only your students.</li>
+</ol>
+<p class="muted">The code is not a name or a student ID; it only groups answers by class. Students can clear it with <code>?class=off</code>.</p>
+</section>
+
+<section class="panel" id="add">
+<h2>Add practice stats to your own study game</h2>
+<p>Any browser game hosted on GitHub Pages (an address like <code>username.github.io/mygame</code>) can send its anonymous answer counts to this hub. A free AI chat can make the change for you, with nothing to install:</p>
+<ol>
+ <li>Tap <b>Copy the setup prompt</b> below.</li>
+ <li>Open a free AI chat (ChatGPT, Claude, Gemini or Copilot) and paste it.</li>
+ <li>In the same message, paste your game's code. For a long file, paste just the part that checks an answer: in GitHub, press Ctrl+F (⌘F on a Mac) and search for <code>correct</code>, <code>check</code> or <code>right</code>.</li>
+ <li>The AI answers with small “find this line, add this after it” edits. In GitHub, open the file, click the pencil ✏️, make each edit, then <b>Commit changes</b>.</li>
+ <li>Wait about 2 minutes, answer a few questions in the live game, and look for your game in the hub's <b>Game</b> menu about 10 minutes later.</li>
+</ol>
+<div class="row">
+ <button type="button" class="btn primary" id="copyPrompt">📋 Copy the setup prompt</button>
+ <a class="btn" href="ADD-STATS-PROMPT.md" download>⬇ Download it (.md)</a>
+ <span id="copyMsg" role="status" aria-live="polite"></span>
+</div>
+<details><summary>What the change is, in short</summary>
+<p>Two things. One line before <code>&lt;/body&gt;</code>:</p>
+<pre>&lt;script src="https://itsdrdan.github.io/games/track.js" defer&gt;&lt;/script&gt;</pre>
+<p>And one call each time a student answers a question for the first time:</p>
+<pre>if (window.ddTrack) window.ddTrack({ game: 'mygame', course: '3A', mode: 'Practice',
+  topic: 'Molar mass', correct: true });</pre>
+<p>“Show answer” or a blank answer is sent once with <code>correct: false</code> and <code>slip: 'revealed'</code> or <code>slip: 'blank'</code>, so the hub lists it separately.</p>
+</details>
+<div class="note">Then let Dr. Dan know the game's name and which course and chapters it covers. He adds a friendly title and sorts its topics into textbook chapters and outcomes. Until then the hub shows it by its repository name.</div>
+</section>
+
+<section class="panel" id="privacy">
+<h2>Privacy</h2>
+<ul>
+ <li>The games send only the game, course, mode, topic, right or wrong, a random code for the study session, whether the student came from Canvas or a link, and the class code if the link had one.</li>
+ <li>No names, emails, student IDs or typed answers are ever sent.</li>
+ <li>Nothing is sent when a student's browser asks not to be tracked, or when a game is opened from a computer instead of its website.</li>
+ <li>The hub's numbers are anonymous totals that anyone with the link can see. Official ACS or lab-practical results typed into the SLO report stay on your screen only.</li>
+</ul>
+<p class="muted">More: <a href="study-privacy.html">study games privacy</a> · <a href="sorting.html">How topics are sorted</a></p>
+</section>
+</main>
+<script>
+/* copy everything after the first '---' line of the prompt file, so the person pastes only the part meant for the AI */
+/* loaded when the page opens: iPhone Safari only allows copying right inside the tap, not after waiting for a download */
+let PROMPT = '';
+fetch('ADD-STATS-PROMPT.md', { cache: 'no-cache' }).then(r => r.text()).then(t => { const i = t.search(/^---\s*$/m); PROMPT = (i >= 0 ? t.slice(i).replace(/^---\s*\n/, '') : t).trim(); }).catch(() => {});
+function copyText(s) {
+  const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0'; ta.style.fontSize = '16px';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, s.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+}
+document.getElementById('copyPrompt').onclick = () => {
+  const msg = document.getElementById('copyMsg'), done = () => { msg.style.color = ''; msg.textContent = '✓ Copied. Paste it into the AI chat, then paste your game’s code.'; },
+    fail = () => { msg.style.color = 'var(--bad)'; msg.textContent = 'Couldn’t copy here. Use Download instead.'; };
+  if (!PROMPT) return fail();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PROMPT).then(done, () => (copyText(PROMPT) ? done() : fail()));
+  else (copyText(PROMPT) ? done() : fail());
+};
+</script>
+</body>
+</html>

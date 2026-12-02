@@ -232,7 +232,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
 <div class="wrap">
  <header>
   <a class="hublogo" href="https://itsdrdan.github.io/games/" title="Open Dr. Dan’s Study Hub"><img src="assets/logo-mark.svg" alt="Dr. Dan’s Study Hub" width="40" height="40"></a>
-  <div><h1>Chemistry Professor Hub</h1><p class="sub">Live, anonymous practice data from Dr. Dan's study games: how each class is doing, what to reteach, and which questions to check.</p></div>
+  <div><h1>Chemistry Professor Hub</h1><p class="sub">Live, anonymous practice data from Dr. Dan's study games: how each class is doing, what to reteach, and which questions to check. <a href="guide.html">How to use this hub →</a></p></div>
   <div class="controls" role="group" aria-label="Time range">
    <button data-days="1">Today</button><button data-days="7">7 days</button><button data-days="30" aria-pressed="true">30 days</button><button data-days="120">Semester</button>
   </div>
@@ -314,7 +314,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
   <div id="terms"><div class="empty">Pick a class to compare its semesters.</div></div>
  </section>
  <div class="grid2" data-tab="overview">
-  <section class="panel" aria-labelledby="hHard"><h2 id="hHard">Hardest topics <small id="hardNote"></small></h2><p class="lead">The 10 topics with the lowest first-try % right for these filters. Answers left blank or revealed with Show answer are listed beside the rate, not counted as tries. “was” = the period before.</p><div id="hard"></div></section>
+  <section class="panel" aria-labelledby="hHard"><h2 id="hHard"><span id="hardTitle">Hardest topics</span> <small id="hardNote"></small></h2><div class="seg" role="group" aria-label="Show hardest or easiest topics" style="margin:0 0 8px"><button type="button" data-easy="0" aria-pressed="true">Hardest</button><button type="button" data-easy="1" aria-pressed="false">Easiest</button></div><p class="lead"><span id="hardWhat">The 10 topics with the lowest first-try % right for these filters.</span> Answers left blank or revealed with Show answer are listed beside the rate, not counted as tries. “was” = the period before.</p><div id="hard"></div></section>
   <section class="panel" aria-labelledby="hMove"><h2 id="hMove">Getting better, slipping <small id="moveNote"></small></h2><p class="lead">Topics whose % right changed most from the period before (enough answers in both).</p><div id="movers"></div></section>
  </div>
  <section class="panel" data-tab="overview" aria-labelledby="hTrend"><h2 id="hTrend">First-try % by day <small><span id="trendScope">all classes</span> · dashed line = 70%</small></h2><div class="chart" id="trend"></div></section>
@@ -507,7 +507,8 @@ function renderGauges(){const ds=gaugeData();
  $('gauges').innerHTML=ds.length?ds.map(d=>gaugeHTML(d,true)).join(''):'<div class="empty">No answers for these filters.</div>';
  $('gauges').querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{const c=b.dataset.course;$('fCourse').value=$('fCourse').value===c?'':c;onFilter()})}
 function prevMap(){const m={};PREV.forEach(t=>m[tk(t)]=t);return m}
-function hardHTML(tops,min){const pm=prevMap(),list=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,10);
+let EASY=false;   /* Hardest / Easiest switch on the Overview panel; the printed report always lists the hardest */
+function hardHTML(tops,min,easy){const pm=prevMap(),list=[...tops].sort(easy?(a,b)=>a.miss-b.miss||tries(b)-tries(a):(a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,10);
  if(!list.length)return '<div class="empty">No topics with at least '+min+' real tries for these filters.</div>';
  return '<div class="hb">'+list.map(x=>{const p=pm[tk(x)],was=p&&tries(p)>=5?Math.round(100*(1-rmiss(p))):null,m=Math.round(100*(1-x.miss));
   return '<div class="lbl" title="'+esc(x.topic)+'">'+esc(x.topic||'(no topic)')+modeTag(x)+' <small>· '+esc(gname(x.game))+(courseOf(x)!=='—'&&!$('fCourse').value?' · '+esc(courseOf(x)):'')+'</small></div><div class="track" role="img" aria-label="'+m+'% right"><i style="width:'+m+'%;background:'+rcol(1-x.miss)+'"></i></div><div class="val"><b>'+m+'%</b> right of '+tries(x)+(gv(x)?' <span class="gave" title="Left blank or tapped Show answer: not counted as a try">+'+gv(x)+' blank or shown</span>':'')+(was==null?'':' · was '+was+'%')+'</div>'}).join('')+'</div>'}
@@ -581,7 +582,10 @@ function renderTerms(){const el=$('terms');if(!el||!window.CHAPTERS)return;const
  const other=[INST&&'instructor',$('fGame').value&&'game',$('fMode').value&&'mode',$('fType').value&&'practice type',$('fSearch').value.trim()&&'search',chapSel()&&'chapter',sloSel()&&'outcome'].filter(Boolean);
  const otherNote=other.length?'<p class="lead" style="margin-top:6px"><b>All of '+esc(courseName(c))+':</b> this panel doesn’t use the '+other.join(', ')+' filter'+(other.length>1?'s':'')+' (the semester summary keeps classes and chapters only).</p>':'';
  el.innerHTML=otherNote+'<div class="scroll"><table class="termt"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'+(terms.length<2?'<p class="lead" style="margin-top:6px">Only '+esc(last)+' so far. The next semester gets its own column as soon as students start practicing, with the change from '+esc(last)+' beside it.</p>':'')}
-function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'% right of real tries':'% right'):'';$('hard').innerHTML=hardHTML(tops,min)}
+function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'% right of real tries':'% right'):'';$('hard').innerHTML=hardHTML(tops,min,EASY);
+ $('hardTitle').textContent=EASY?'Easiest topics':'Hardest topics';
+ $('hardWhat').textContent=EASY?'The 10 topics with the highest first-try % right for these filters: what students already have down, where class time can move faster.':'The 10 topics with the lowest first-try % right for these filters.'}
+document.querySelectorAll('[data-easy]').forEach(b=>b.onclick=()=>{EASY=b.dataset.easy==='1';document.querySelectorAll('[data-easy]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(SUM)render()});
 function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
  SUM.topics.filter(x=>match(x)).forEach(x=>{const p=pm[tk(x)];if(!p||tries(x)<need||tries(p)<need)return;const now=rmiss(x),was=rmiss(p);out.push({...x,now,was,d:now-was})});
  return {better:out.filter(x=>x.d<=-.05).sort((a,b)=>a.d-b.d).slice(0,5),worse:out.filter(x=>x.d>=.05).sort((a,b)=>b.d-a.d).slice(0,5),need}}

@@ -44,6 +44,13 @@ mistake-catcher recognizes the first wrong answer, a `slip` label (x1000, sign, 
 - **Search synonyms** live in the `SYN` list near the top of the script in `index.html` (for example "limiting reagent"
   → "limiting reactant", "mol/L" → "molarity"). Keep each pair narrow: only wordings that mean the same thing.
 
+## Chemistry Professor Hub (`stats.html`)
+
+- `guide.html`: how professors use the hub (reading the numbers, reteach lists, SLO reports, class codes) and how to add stats to their own game.
+- `ADD-STATS-PROMPT.md`: a self-contained prompt a professor pastes into any free AI chat with their game's code; the AI returns small
+  find-and-add edits for GitHub's web editor (the `track.js` script tag plus one `ddTrack` call per first answer). Tested with a small model on a sample game.
+- `node tools/check_prof_hub.js [--links]` (from `github/`, with `NODE_PATH=$PWD/node_modules`): recounts the hub's numbers from the live data at phone and laptop width.
+
 ## Check your edits before pushing
 
 ```bash
