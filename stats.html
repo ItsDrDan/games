@@ -180,6 +180,7 @@ body:after{content:'';position:fixed;z-index:-1;left:50%;top:55%;transform:trans
 .exl select{font:inherit;font-size:.9rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:10px;min-height:40px;background:#fff}
 .exc{display:flex;gap:8px;align-items:center;font-size:.88rem;margin:0 0 10px;min-height:32px}
 .exside .seg button{font-size:.8rem;padding:5px 10px}
+.panel h2.extitle{color:#fff}
 .extitle{display:block!important;background:var(--accent);color:#fff;border-radius:10px;padding:8px 12px;font-size:1.05rem!important;margin:0 0 6px!important}
 .extitle em{font-style:normal;color:#ffe08a}
 #xLegend{margin-top:12px;font-size:.84rem}
@@ -275,7 +276,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
    </div>
   </div>
   <details class="defs"><summary>What these numbers mean</summary>
-   <p><b>First-try % right:</b> of the questions students answered, the share they got right on the first try. A question counts as missed if the first answer was wrong or the answer was shown.</p>
+   <p><b>First-try % right:</b> of the questions students answered, the share they got right on the first try. A question counts as missed if the first answer was wrong or the answer was shown. (Hardest topics, the topics table and the chapter and outcome panels count only real tries: answers left blank or revealed with Show answer are listed beside them as “blank or shown”.)</p>
    <p><b>Answers:</b> questions answered (each question counts once). <b>Misses:</b> questions missed on the first try.</p>
    <p><b>The period before:</b> the same number of days just before the range you picked (not available for Semester, because the stats sheet keeps 120 days).</p>
    <p>All data is anonymous: no names, emails or student IDs are collected.</p>
@@ -308,7 +309,7 @@ details.defs summary{cursor:pointer;font-weight:700;color:#8D191B;min-height:32p
  </section>
  <section class="panel" data-tab="questions" aria-labelledby="hTopics">
   <h2 id="hTopics">What to reteach <small id="topicsCount"></small></h2>
-  <p class="lead">Each topic, mode and course a game reported. "Missed" means the first answer was wrong (or the answer was shown).</p>
+  <p class="lead">Each topic, mode and course a game reported. "Tries" leaves out answers left blank or revealed with Show answer (counted under "Blank or shown"); "Missed" is a wrong first try.</p>
   <div class="ptools"><div class="seg" role="group" aria-label="Sort topics"><button data-sort="rate" aria-pressed="true">Miss rate</button><button data-sort="wrong">Most misses</button><button data-sort="answers">Most answers</button></div><button class="btn" id="csvTopics" type="button">⬇ Download CSV</button></div>
   <div class="scroll stack" id="topics"></div>
  </section>
@@ -393,7 +394,7 @@ const tk=t=>t.game+'|'+t.course+'|'+t.mode+'|'+t.topic;
 /* "Exp 10a Types of Reactions · Predict and balance" → "Exp 10a · Predict and balance" (the lab name is long and the tag says what was missed) */
 const shortTopic=t=>String(t||'').replace(/^(Exp \w+) [^·]+ · /,'$1 · ');
 const modeTag=x=>x.mode&&x.mode!=='Practice'?'<span class="chip">'+esc(x.mode)+'</span>':'';   /* Mock Practical, Virtual Lab…: the same topic can come from two modes */
-const gv=t=>t.gave||0,tries=t=>t.answers-gv(t),rmiss=t=>tries(t)>0?(t.wrong-gv(t))/tries(t):0;
+const gv=t=>t.gave||0,tries=t=>t.answers-gv(t),rmiss=t=>tries(t)>0?Math.max(0,Math.min(1,(t.wrong-gv(t))/tries(t))):0;
 /* the period before = (2×range) minus (range), topic by topic */
 function prevTopics(){if(!SUMP)return [];const cur={};SUM.topics.forEach(t=>cur[tk(t)]=t);
  return SUMP.topics.map(t=>{const c=cur[tk(t)]||{answers:0,wrong:0};return {...t,answers:t.answers-c.answers,wrong:Math.max(0,t.wrong-c.wrong),gave:Math.max(0,gv(t)-gv(c))}}).filter(t=>t.answers>0)}
@@ -408,7 +409,6 @@ const chapSel=()=>hasBook($('fCourse').value)?$('fChap').value:'';
 const sloOf=x=>x._slo||(x._slo=window.CHAPTERS?CHAPTERS.sloOf({course:courseOf(x),game:x.game,mode:x.mode,topic:x.topic}):[]);
 const hasSlo=c=>!!(window.CHAPTERS&&CHAPTERS.SLOS[c]);
 const sloSel=()=>hasSlo($('fCourse').value)?$('fSlo').value:'';
-const sloText=x=>x._slot!=null?x._slot:(x._slot=sloOf(x).map(n=>'slo '+n+' slo'+n+' '+CHAPTERS.SLOS[courseOf(x)][n-1]).join(' ').toLowerCase());
 function fillSlos(){const c=$('fCourse').value,w=$('sloWrap'),f=$('fSlo'),cur=FIRST?Q.get('slo')||'':f.value;w.hidden=!hasSlo(c);if(w.hidden){f.value='';return}
  const L=CHAPTERS.SLOS[c];if(f.dataset.course!==c){f.dataset.course=c;f.innerHTML='<option value="">All outcomes</option>'+L.map((t,i)=>'<option value="'+(i+1)+'" title="'+esc(t)+'">SLO '+(i+1)+': '+esc(t.length>60?t.slice(0,58)+'…':t)+'</option>').join('')}
  f.value=+cur>=1&&+cur<=L.length?cur:''}
@@ -416,7 +416,7 @@ function fillChapters(){const c=$('fCourse').value,w=$('chapWrap'),f=$('fChap'),
  const names=CHAPTERS.BOOKS[CHAPTERS.bookOf(c)];if(f.dataset.book!==c){f.dataset.book=c;f.innerHTML='<option value="">All chapters</option>'+names.map((n,i)=>'<option value="'+(i+1)+'">Ch '+(i+1)+' '+esc(n)+'</option>').join('')}
  f.value=+cur>=1&&+cur<=names.length?cur:''}
 function match(x,noCourse,noChap,noSlo){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value,q=$('fSearch').value.trim().toLowerCase(),ch=noChap?'':chapSel(),sl=noSlo?'':sloSel();
- return (!ch||(courseOf(x)===c&&chOf(x)===+ch))&&(!sl||(courseOf(x)===c&&sloOf(x).includes(+sl)))&&(noCourse||!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&typeOk(x.game,t)&&(!q||(x.topic+' '+x.mode+' '+gname(x.game)).toLowerCase().includes(q)||(hasSlo(courseOf(x))&&sloText(x).includes(q)))}
+ return (!ch||(courseOf(x)===c&&chOf(x)===+ch))&&(!sl||(courseOf(x)===c&&sloOf(x).includes(+sl)))&&(noCourse||!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&typeOk(x.game,t)&&(!q||(x.topic+' '+x.mode+' '+gname(x.game)).toLowerCase().includes(q)||(/^slo ?\d+$/.test(q)&&hasSlo(courseOf(x))&&sloOf(x).includes(+q.replace(/\D/g,''))))}   /* "SLO 2" only: outcome sentences share common words (measure, data, structure) */
 function sumOf(rows){return rows.reduce((o,x)=>(o.answers+=x.answers,o.wrong+=x.wrong,o),{answers:0,wrong:0})}
 const rateOf=o=>o&&o.answers?1-o.wrong/o.answers:null;
 function courseName(c){return c==='—'?'Not set':/^\d/.test(c)?'CHEM '+c:c}
@@ -445,7 +445,7 @@ function render(){
  $('kAnsD').innerHTML=SUMP&&cmpOK(A,P.answers)?deltaPct(A,P.answers):SUMP?'too few answers the period before to compare':'';
  $('kRateD').innerHTML=SUMP&&A?(rateOK(A,P.answers)?deltaPts(1-W/A,rateOf(P)):'too few answers the period before to compare'):'';
  const gm=g?SUM.games.find(x=>x.game===g):null;
- if(!c&&!$('fSearch').value.trim()){$('kSessions').textContent=(gm?gm.sessions:SUM.totals.sessions).toLocaleString();$('kSessLabel').textContent='study sessions'}
+ if(!c&&!$('fSearch').value.trim()&&!$('fMode').value&&!$('fType').value&&!chapSel()&&!sloSel()){$('kSessions').textContent=(gm?gm.sessions:SUM.totals.sessions).toLocaleString();$('kSessLabel').textContent='study sessions'}
  else{$('kSessions').textContent=new Set(rows.map(x=>x.game)).size;$('kSessLabel').textContent='games with answers'}
  const tops=rows.filter(x=>tries(x)>=min).map(x=>({...x,miss:rmiss(x)}));
  const by={rate:(a,b)=>b.miss-a.miss||b.wrong-a.wrong,wrong:(a,b)=>b.wrong-a.wrong||b.miss-a.miss,answers:(a,b)=>b.answers-a.answers};
@@ -483,7 +483,7 @@ function gaugeData(){const cur={},prev={},split={};
  PREV.filter(x=>match(x,1)).forEach(x=>{const k=courseOf(x),o=prev[k]||(prev[k]={answers:0,wrong:0});o.answers+=x.answers;o.wrong+=x.wrong});
  const ks=Object.keys(cur).filter(k=>cur[k].answers>=5).sort((a,b)=>(a==='—')-(b==='—')||cur[b].answers-cur[a].answers);
  return ks.map(k=>({c:k,cur:cur[k],prev:prev[k],split:split[k]}))}
-function gaugeHTML(d,btn){const r=rateOf(d.cur),pr=d.prev&&d.prev.answers>=MINPREV?rateOf(d.prev):null,st=statusOf(r),dp=pr==null?'':Math.round(100*(r-pr));
+function gaugeHTML(d,btn){const r=rateOf(d.cur),pr=d.prev&&rateOK(d.cur.answers,d.prev.answers)?rateOf(d.prev):null,st=statusOf(r),dp=pr==null?'':Math.round(100*(r-pr));
  const tag=btn?'button':'div',sel=btn&&$('fCourse').value===d.c;
  return '<'+tag+' class="gauge"'+(btn?' type="button" data-course="'+esc(d.c)+'" aria-pressed="'+sel+'" title="Show only '+esc(courseName(d.c))+'"':'')+'><h3>'+esc(courseName(d.c))+'</h3>'+gaugeSVG(r)+'<div class="gv">'+Math.round(r*100)+'%</div><div class="st '+st[0]+'">'+st[1]+'</div><div class="gs">'+d.cur.answers.toLocaleString()+' answers'+(dp===''?'':' · <span class="'+(dp>0?'up':dp<0?'down':'')+'">'+(dp>0?'▲':dp<0?'▼':'')+Math.abs(dp)+' pts</span>')+'</div>'+(d.split&&d.split.lec.answers>=10&&d.split.lab.answers>=10?'<div class="gsplit">Lecture '+Math.round(100*rateOf(d.split.lec))+'% · Lab '+Math.round(100*rateOf(d.split.lab))+'%</div>':'')+'</'+tag+'>'}
 function renderGauges(){const ds=gaugeData();
@@ -517,10 +517,10 @@ function renderChapters(){const el=$('chaps');if(!el||!window.CHAPTERS)return;co
   el.innerHTML='<div class="empty">Pick a class to see its chapters: '+have.map(k=>'<button type="button" class="btn" data-pickc="'+k+'">'+esc(courseName(k))+'</button>').join(' ')+'</div>';
   el.querySelectorAll('[data-pickc]').forEach(b=>b.onclick=()=>{$('fCourse').value=b.dataset.pickc;onFilter()});return}
  const names=CHAPTERS.BOOKS[CHAPTERS.bookOf(c)],g={},sel=chapSel(),min=Math.max(5,Math.round(+$('fMin').value/2));
- SUM.topics.forEach(x=>{if(!match(x,false,true))return;const n=chOf(x);if(!n)return;const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)});
+ let unplaced=0;SUM.topics.forEach(x=>{if(!match(x,false,true))return;const n=chOf(x);if(!n){unplaced+=tries(x);return}const o=g[n]||(g[n]={answers:0,wrong:0,gave:0});o.answers+=x.answers;o.wrong+=x.wrong;o.gave+=gv(x)});
  $('chapNote').textContent=CHAPTERS.BOOK_NAME[CHAPTERS.bookOf(c)];
  el.innerHTML='<div class="chlist">'+names.map((nm,i)=>{const n=i+1,o=g[n],t=o?tries(o):0,m=t>=min?Math.round(100*rmiss(o)):null;
-  return '<button type="button" class="chrow" data-ch="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl">Ch '+n+' '+esc(nm)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+(m>50?'var(--bad)':m>30?'#e8a33d':'var(--good)')+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> missed of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>';
+  return '<button type="button" class="chrow" data-ch="'+n+'" aria-pressed="'+(sel===String(n))+'"><span class="lbl">Ch '+n+' '+esc(nm)+'</span><span class="track" aria-hidden="true">'+(m==null?'':'<i style="width:'+m+'%;background:'+(m>50?'var(--bad)':m>30?'#e8a33d':'var(--good)')+'"></i>')+'</span><span class="val">'+(m==null?(t?'only '+t+' tries':'no practice yet'):'<b>'+m+'%</b> missed of '+t.toLocaleString())+'</span></button>'}).join('')+'</div>'+(unplaced?'<p class="lead" style="margin-top:6px">'+unplaced.toLocaleString()+' tries are not in one chapter (review sets that mix chapters).</p>':'');
  el.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{$('fChap').value=sel===b.dataset.ch?'':b.dataset.ch;onFilter()})}
 function renderHard(tops,min){$('hardNote').textContent=tops.length?(SUM.topics.some(t=>'gave' in t)?'miss rate of real tries':'miss rate'):'';$('hard').innerHTML=hardHTML(tops,min)}
 function moverData(min){const pm=prevMap(),need=Math.max(8,Math.round(min/2)),out=[];
@@ -537,7 +537,10 @@ const SUBS={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆
 function untag(t){if(!t||t.indexOf('<')<0&&t.indexOf('&')<0)return t;
  return t.replace(/<sub>(.*?)<\/sub>/gi,(m,x)=>/^[0-9+-]+$/.test(x)?x.replace(/./g,c=>SUBS[c]):x).replace(/<sup>(.*?)<\/sup>/gi,(m,x)=>/^[0-9+-]+$/.test(x)?x.replace(/./g,c=>SUPS[c]):x)
   .replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ')}
-function cleanSum(d){if(d&&d.topics)d.topics.forEach(t=>{t.topic=untag(t.topic)});return d}
+/* a few games report short codes as topics; show professors the words */
+const TOPIC_NAMES={equilibrium:{kexpr:'Write the K expression',lecCat:'Le Châtelier: add a catalyst',lecT:'Le Châtelier: change the temperature',lecP:'Le Châtelier: change the pressure',lecRem:'Le Châtelier: remove a substance',lecC:'Le Châtelier: change a concentration',dyn:'Dynamic equilibrium',calc:'K calculations',basics:'Equilibrium basics',kmag:'What the size of K means',temp:'Temperature and K',press:'Pressure and equilibrium',conc:'Concentration and equilibrium',apply:'Apply Le Châtelier',practice:'Mixed practice'},
+ acidbase:{conj:'Conjugate acid–base pairs',phc:'pH calculations'},moles:{check:'Check yourself (mixed)'}};
+function cleanSum(d){if(d&&d.topics)d.topics.forEach(t=>{t.topic=untag(t.topic);const n=(TOPIC_NAMES[t.game]||{})[t.topic];if(n)t.topic=n});return d}
 function dailyData(){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value;
  if(!(c||g||m||t))return {rows:SUM.daily||[],scope:INST?'all classes · '+instName(INST):'all classes'};
  const scope=[c&&courseName(c),chapSel()&&'all chapters (days are counted by class and game)',g&&gname(g),m&&('mode: '+m),t&&(t==='lab'?'lab practice':'lecture games'),INST&&instName(INST)].filter(Boolean).join(' · ');
@@ -607,11 +610,12 @@ function flagsOf(x,kind){
 function renderItems(){
  const g=iGame,kind=ITEM_GAMES[g],c=$('fCourse').value,min=+$('fMin').value;let list=ITEMS[IKEY(g)];if(!list){loadItems();return}if(list.then){list.then(()=>renderItems());return}
  const q=$('fSearch').value.trim().toLowerCase();
- let rows=list.filter(x=>x.n>=min&&(!c||!itemCourse(g,x.item)||itemCourse(g,x.item)===c)&&(!q||String(x.item).toLowerCase().includes(q))).map(x=>({...x,miss:1-x.correct/x.n,flags:flagsOf(x,kindOf(kind,x))}));
+ const inC=x=>x.n>=min&&(!c||!itemCourse(g,x.item)||itemCourse(g,x.item)===c),qHit=list.some(x=>inC(x)&&q&&String(x.item).toLowerCase().includes(q)),useQ=q&&qHit;   /* a topic name from Explore matches no question code: show the game's questions */
+ let rows=list.filter(x=>inC(x)&&(!useQ||String(x.item).toLowerCase().includes(q))).map(x=>({...x,miss:1-x.correct/x.n,flags:flagsOf(x,kindOf(kind,x))}));
  const rank=x=>x.flags.some(f=>f[0]==='key')?3:x.flags.some(f=>f[0]==='hard')?2:x.flags.length?1:0;
  rows.sort(iview==='n'?(a,b)=>b.n-a.n:iview==='miss'?(a,b)=>b.miss-a.miss||b.n-a.n:(a,b)=>rank(b)-rank(a)||b.miss-a.miss||b.n-a.n);IROWS=rows;
  const flagged=rows.filter(x=>x.flags.length).length;
- $('itemsCount').textContent=rows.length?rows.length+' questions · '+flagged+' flagged':'';
+ $('itemsCount').textContent=(rows.length?rows.length+' questions · '+flagged+' flagged':'')+(q&&!useQ?' · no question code matches “'+q+'”, so all are shown':'')+(chapSel()||sloSel()||$('fMode').value?' · chapter, outcome and mode filters don’t apply to single questions':'');
  const more=list.filter(x=>x.n<min).length;
  if(!rows.length&&c&&list.some(x=>x.n>=min)){$('items').innerHTML='<div class="empty">'+esc(gname(g))+' has no questions for '+(/^\d/.test(c)?'CHEM ':'')+esc(c)+' in this time range. Pick another game above, or set Course to All courses.</div>';return}
  if(!rows.length){$('items').innerHTML='<div class="empty">'+(list.length?'No question in '+esc(gname(g))+' has '+min+' answers yet'+(more?' ('+more+' have fewer). Lower “At least” to see them.':'.'):esc(gname(g))+' has no question-level answers in this time range'+(ITEM_GAMES[g]!=='mc'&&g!=='labpractical'?' yet. It started sending question codes on 2026-11-28.':'.'))+'</div>';return}
@@ -744,7 +748,7 @@ function renderSlips(){
  if(SUM.slipsBy){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value,agg={};
   SUM.slipsBy.forEach(x=>{if((c&&courseOf(x)!==c)||(g&&x.game!==g)||(m&&x.mode!==m)||!typeOk(x.game,t))return;agg[x.slip]=(agg[x.slip]||0)+x.n});
   src=Object.keys(agg).map(k=>({slip:k,n:agg[k]})).sort((a,b)=>b.n-a.n);scoped=!!(c||g||m||t)}
- $('slipScope').textContent=(scoped?'for these filters':'all classes')+(INST?' · '+instName(INST):'')+' · first wrong answers the games could name';
+ $('slipScope').textContent=(scoped?'for these filters':'all classes')+(chapSel()||sloSel()||$('fSearch').value.trim()?' (chapter, outcome and search not applied)':'')+(INST?' · '+instName(INST):'')+' · first wrong answers the games could name';
  const sl=src.filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip));
  $('slips').innerHTML=sl.length?'<table><thead><tr><th>Slip</th><th class="n">Times</th></tr></thead><tbody>'+sl.slice(0,12).map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No named slips yet in this time range.</div>';
 }
@@ -784,7 +788,7 @@ function colorOf(dim,k){const D=dim==='topic'?DIMS.game:DIMS[dim];if(dim==='topi
 const mval=(o,m)=>!o||!o.answers?null:m==='rate'?1-o.wrong/o.answers:o[m];
 const mfmt=(v,m)=>v==null?'—':m==='rate'?Math.round(100*v)+'%':Math.round(v).toLocaleString();
 function exploreList(){const D=DIMS[XD],min=+$('fMin').value,cur=groupBy(filtered(),D.key),prev=groupBy(PREV.filter(x=>match(x)),D.key);
- let list=Object.keys(cur).filter(k=>XD!=='chapter'||(hasBook(k.split('|')[0])&&!/\|0$/.test(k))).map(k=>({k,label:D.label(k),sub:XD==='topic'?gname(k.split('|')[0]):'',...cur[k],v:mval(cur[k],XM),p:prev[k]&&(XM!=='rate'||prev[k].answers>=Math.max(5,Math.round(min/2)))?mval(prev[k],XM):null,pa:prev[k]?prev[k].answers:0,po:prev[k]}));
+ let list=Object.keys(cur).filter(k=>XD!=='chapter'||(hasBook(k.split('|')[0])&&!/\|0$/.test(k))).filter(k=>XD!=='slo'||!sloSel()||k.endsWith('|'+sloSel())).map(k=>({k,label:D.label(k),sub:XD==='topic'?gname(k.split('|')[0]):'',...cur[k],v:mval(cur[k],XM),p:prev[k]&&(XM!=='rate'?cmpOK(cur[k].answers,prev[k].answers):prev[k].answers>=Math.max(MINPREV,Math.round(min/2))&&cmpOK(cur[k].answers,prev[k].answers))?mval(prev[k],XM):null,pa:prev[k]?prev[k].answers:0,po:prev[k]}));
  const hidden=XM==='rate'?list.filter(x=>x.answers<min).length:0;if(XM==='rate')list=list.filter(x=>x.answers>=min);
  const up=XM==='rate'?1:-1;   /* "needs help first": lowest first-try %, most misses, fewest answers */
  const S={worst:(a,b)=>XM==='answers'?a.v-b.v:up*(a.v-b.v),best:(a,b)=>XM==='answers'?b.v-a.v:-up*(a.v-b.v),n:(a,b)=>b.answers-a.answers,az:(a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true})};
@@ -819,7 +823,7 @@ async function getCube(){const key=days+'|'+INST;if(!(key in CUBE))CUBE[key]=get
 function weekOf(d){const t=new Date(d+'T12:00:00');t.setDate(t.getDate()-((t.getDay()+6)%7));return t.toISOString().slice(0,10)}
 async function renderTime(){const box=$('xChart');box.innerHTML='<div class="empty">Loading…</div>';const cube=await getCube();if(XT!=='time'||TAB!=='explore')return;
  if(!cube){box.innerHTML='<div class="empty">Could not load the timeline split by '+DIMS[XD].name.toLowerCase()+' right now. Here is all classes together (try ↻ Refresh in a minute):</div>'+trendSVG(SUM.daily||[]);$('xLegend').innerHTML='';return}
- if(XD==='topic'){box.innerHTML='<div class="empty">Over time works for Class, Game and Mode. Pick one of those in “Break down by”, or use Bars for topics.</div>';$('xLegend').innerHTML='';return}
+ if(XD==='topic'||XD==='chapter'||XD==='slo'){box.innerHTML='<div class="empty">Over time works for Class, Game and Mode (the day counts are kept by class, game and mode, not by topic). Pick one of those in “Break down by”, or use Bars for '+DIMS[XD].name.toLowerCase()+'s.</div>';$('xLegend').innerHTML='';return}
  const D=DIMS[XD],byWeek=days>14,bucket=d=>byWeek?weekOf(d):d;
  const rows=cube.map(r=>({day:r[0],game:r[1],course:r[2],mode:r[3],topic:'',answers:+r[4],wrong:+r[5]})).filter(x=>{const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value;return (!c||courseOf(x)===c)&&(!g||x.game===g)&&(!m||x.mode===m)&&typeOk(x.game,$('fType').value)});
  const tot=groupBy(rows,D.key),keys=Object.keys(tot).sort((a,b)=>tot[b].answers-tot[a].answers),top=keys.slice(0,7),rest=keys.length>7;
@@ -852,8 +856,8 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
   const A=sumOf(rows),P=sumOf(PREV.filter(x=>match(x))),r=rateOf(A),st=statusOf(r);
   const tops=rows.filter(x=>tries(x)>=min).map(x=>({...x,miss:rmiss(x)}));
   const range={1:'Today',7:'Last 7 days',30:'Last 30 days',120:'This semester (120 days)'}[days]||('Last '+days+' days');
-  const title=(c?courseName(c):'All classes')+(g?' · '+gname(g):'');
-  const filt=[$('fType').value&&($('fType').value==='lab'?'Lab practice only':'Lecture games only'),INST&&'Instructor: '+instName(INST),m&&'Mode: '+m,q&&'Topics matching “'+q+'”','Topics with at least '+min+' answers'].filter(Boolean).join(' · ');
+  const title=(c?courseName(c):'All classes')+(g?' · '+gname(g):'')+(chapSel()?' · '+CHAPTERS.chapterName(c,+chapSel()):'')+(sloSel()?' · SLO '+sloSel():'');
+  const filt=[$('fType').value&&($('fType').value==='lab'?'Lab practice only':'Lecture games only'),INST&&'Instructor: '+instName(INST),m&&'Mode: '+m,q&&'Topics matching “'+q+'”',chapSel()&&('Chapter: '+CHAPTERS.chapterName(c,+chapSel())),sloSel()&&('Outcome: '+CHAPTERS.sloName(c,+sloSel())),'Topics with at least '+min+' tries'].filter(Boolean).join(' · ');
   const qs=await Promise.all(TOPQ.slice(0,10).map(questionHTML));
   const gl=Object.values(rows.reduce((o,x)=>{const a=o[x.game]||(o[x.game]={game:x.game,answers:0,wrong:0});a.answers+=x.answers;a.wrong+=x.wrong;return o},{})).sort((a,b)=>b.answers-a.answers).slice(0,12);
   const sl=(SUM.slips||[]).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip)).slice(0,8);
@@ -867,7 +871,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
    '<h2>Most-missed questions</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+
    sloTableHTML()+chapTableHTML()+'<h2>Games</h2><table><thead><tr><th>Game</th><th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+gl.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>').join('')+'</tbody></table>'+
    (sl.length?'<h2>Common slips (all classes)</h2><table><tbody>'+sl.map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'')+
-   '<p class="foot">Dr. Dan’s Study Games · Chemistry Professor Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. “Missed” = first answer wrong or answer shown. “Before” = the same length of time just before this range.</p>';
+   '<p class="foot">Dr. Dan’s Study Games · Chemistry Professor Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. Tables: “Missed” = wrong first try; answers left blank or revealed with Show answer are counted separately. KPIs: first-try right counts those as misses. “Before” = the same length of time just before this range.</p>';
   document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
   setTimeout(()=>{window.print();setTimeout(()=>{if(!matchMedia('print').matches)done()},1500)},50);
  }finally{b.disabled=false;b.textContent='📄 Report / PDF'}

@@ -22,15 +22,16 @@
 
   // keyword rules: [regex on the lower-case topic, chapter]
   const K3A = [
-    [/atom\/ion chart/, 2], [/density/, 1], [/configuration|orbital diagram|unpaired|valence, core|core and valence|shells, subshells/, 3],
+    [/atom\/ion chart/, 2], [/particle diagram/, 4], [/naming molecular|molecular compound/, 4], [/ionization energy|photon energy|energy level|energy transition/, 3],
+    [/vapor pressure/, 7], [/reading a balance|analytical balance|top-loading/, 1], [/density/, 1], [/configuration|orbital diagram|unpaired|valence, core|core and valence|shells, subshells/, 3],
     [/solid, liquid or gas/, 4], [/lone pair|lewis dot/, 6], [/oxidation state|oxidation number/, 10],
     [/temperature conversion|°c|kelvin|fahrenheit|health conversion|tablet|dosage/, 1],
     [/nuclear symbol|isotope|atomic mass|nature’s mix|fresnocitium/, 2],
     [/nuclear|radioact|half-?life|decay|fission|fusion|radiation dose/, 14],
     [/equilibri|le chatelier|k expression|shift it/, 13],
     [/naming acid|name the acid|acids?:? (name|formula)|naming: ionic|formulas: ionic/, 4],
-    [/\bph\b|acid|base|buffer|titrat|indicator|cabbage|neutral|citric/, 12],
-    [/stoichiometr|limiting|percent yield|theoretical yield|mole ratio|recipe ratio|alum|grams → grams|moles → moles/, 11],
+    [/\bph\b|acid|base|buffer|titrat|indicator|cabbage|neutraliz|citric/, 12],
+    [/stoichiometr|limiting|percent yield|theoretical yield|mole ratio|recipe ratio|\balum\b|grams → grams|moles → moles/, 11],
     [/reaction|displacement|precipitat|combustion|redox|oxidi[sz]|reduc|balanc|spectator|net ionic|activity series|decomposition|combination|gas evolution|mix and observe|which pair reacts/, 10],
     [/solution|molarity|dilution|concentrat|solubility|soluble|electrolyte|colligative|tonicity|tonic|osmo|mixing|like dissolves|salt solution/, 9],
     [/\bgas|pressure|boyle|charles|gay-lussac|avogadro.s law|ideal gas|dalton|kinetic molecular|stp|molar volume|gas constant|hydrogen gas|piston/, 8],
@@ -55,12 +56,13 @@
     [/carboxylic|ester|acid strength|hydrolysis/, 6],
     [/chiral|enantiomer|diastereomer|stereoisomer|aldehyde|ketone|hemiacetal|carbonyl|2ⁿ|optical/, 5],
     [/alcohol|phenol|ether|thiol|disulfide|sulfide|dehydration|oxidation|1° 2° 3°/, 4],
-    [/alkene|alkyne|aromatic|arene|benzene|addition|hydrogenation|hydrohalogenation|hydration|cis or trans alkene/, 3],
+    [/alkene|alkyne|aromatic|arene|benzene|addition|hydrogenation|hydrohalogenation|\bhydration|cis or trans alkene/, 3],
     [/alkane|cycloalkane|haloalkane|alkyl halide|substitution|combustion|cis or trans ring|conformation/, 2],
     [/functional group|structure|bonding|imf|polarity|hydrogen bond|isomer|lewis|med molecule|spot the group/, 1]
   ];
   const KOS = [
-    [/orbital shape|configuration|quantum number/, 6],
+    [/orbital shape|configuration|quantum number/, 6], [/unit conversion|scientific notation|precision|accuracy|sig fig/, 1], [/naming acid|acid name/, 2],
+    [/reaction order|rate law|first-order|second-order|zero-order|integrated rate/, 12], [/half-reaction|redox half/, 17],
     [/nuclear|radioact|half-?life|decay/, 21],
     [/organic/, 20],
     [/coordination|transition metal complex|ligand/, 19],
@@ -79,7 +81,7 @@
     [/thermo|calorim|enthalpy|hess|heat|formation data|phase-change heat|temperature & heat/, 5],
     [/stoichiom|limiting|yield|recipe|reaction|displacement|precipitat|spectator|combustion|neutraliz|redox|oxidation number|balanc|decomposition|combination|gas evolution|which pair/, 4],
     [/mole|molar mass|molarity|composition|empirical|concentration|dilution|mole match/, 3],
-    [/atom|ion|isotope|naming|name|formula|polyatomic|acid name|hydrate|covalent molecule|element|symbol|group and period|nomenclature/, 2],
+    [/atom|\bions?\b|isotope|naming|name|formula|polyatomic|acid name|hydrate|covalent molecule|element|symbol|group and period|nomenclature/, 2],
     [/measure|sig fig|unit|conversion|density|scientific notation|dimensional/, 1]
   ];
   const kw = (rules, t) => { for (const [re, ch] of rules) if (re.test(t)) return ch; return 0; };
@@ -105,8 +107,10 @@
   const UNIT3B = [0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15];
   // CHEM 3B virtual labs (lab manual Exp 1–15) → book chapters
   const LAB3B = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 6, 10, 10, 11, 11, 12];
+  // CHEM 1A make-up labs (virtuallabs, mode = the lab's folder) → OpenStax chapters
+  const LAB1A = { techniques: 1, measurements: 1, densities: 1, observations: 4, formula: 3, citric: 4, vinegar: 4, volatile: 9, hess: 5, spectra: 6, firesalt: 6, icecream: 11 };
   // CHEM 3A lab practical: Virtual Lab and PhET benches by name (the Exp number is the chapter, Exp 0a is Chapter 1)
-  const LAB3A = [[/density|water density/, 1], [/fresnocitium|atomic mass/, 2], [/build a model|molecule shapes/, 6], [/hydrogen gas|gas properties/, 8], [/salt solution|molarity/, 9],
+  const LAB3A = [[/salt solution|molarity/, 9], [/density|water density/, 1], [/fresnocitium|atomic mass/, 2], [/build a model|molecule shapes/, 6], [/hydrogen gas|gas properties/, 8],
     [/mix and observe|balancing/, 10], [/cabbage|titrate/, 12]];
 
   function chapterOf(x) {
@@ -118,25 +122,28 @@
     const u = /^Unit (\d+)\b/.exec(t); if (u && b === '3B') return UNIT3B[+u[1]] || 0;
     if (g === 'finalboss' || g === 'textbook' || g === 'textbook3a') { const n = (FB[b] || {})[t.split(' · ')[0]]; if (n) return n; }
     const f = (FIXED[b] || {})[g]; if (f) return f;
-    if (b === '3A' && g === 'imf') return /mixing|cells|tonic|like dissolves|solution/.test(lt) ? 9 : /heating curve|plateau|phase|boils|heat in|surface tension|viscos|freeze/.test(lt) ? 7 : 6;
+    if (b === '3A' && g === 'imf') return /mixing|cells|tonic|like dissolves|solution/.test(lt) ? 9 : /heating curve|plateau|phase|boils|heat in|surface tension|viscos|freeze|vapor/.test(lt) ? 7 : 6;
+    if (b === '3A' && g === 'chem3alabs') { const e = /Exp (\d+)/.exec(t); if (e) return ok(Math.max(1, +e[1])); }
     if (b === '3A' && g === 'labpractical') {
       const e = /^Exp (\d+)/.exec(t); if (e) return ok(Math.max(1, +e[1]));
       for (const [re, n] of LAB3A) if (re.test(lt)) return n;
     }
     if (b === '3B') {
       if (g === 'chem3blabs') { const e = /^Exp (\d+)/.exec(t); if (e) return LAB3B[+e[1]] || 0; }
-      if (g === 'organicreactions') return /combustion|substitution/.test(lt) ? 2 : /addition|hydrogenation|hydrohalogenation|hydration/.test(lt) ? 3 : /dehydration|oxidation/.test(lt) ? 4
+      if (g === 'organicreactions') return /combustion|substitution/.test(lt) ? 2 : /dehydration|oxidation/.test(lt) ? 4 : /addition|hydrogenation|hydrohalogenation|hydration/.test(lt) ? 3
         : /reduction|hemiacetal|acetal/.test(lt) ? 5 : /ester|saponif|hydrolysis/.test(lt) ? 6 : /amide|amine/.test(lt) ? 7 : 0;
       if (g === 'aminoacids') return /codon/.test(lt) ? 12 : 10;
       if (g === 'stereochemistry') return /alkene/.test(lt) ? 3 : /ring/.test(lt) ? 2 : /amino/.test(lt) ? 10 : /fischer/.test(lt) ? 8 : 5;
       if (g === 'organic') return /alkane|haloalkane|alkyl halide/.test(lt) ? 2 : /alkene|alkyne|arom|arene/.test(lt) ? 3 : /alcohol|phenol|ether|thiol|sulfide|disulfide/.test(lt) ? 4
         : /aldehyde|ketone/.test(lt) ? 5 : /carboxylic|ester/.test(lt) ? 6 : /amine|amide/.test(lt) ? 7 : 1;
-      if (g === 'phcharge') return /amino|\bpi\b|aspartic|glutam|lysine|histidine/.test(lt) ? 10 : /amine|base/.test(lt) ? 7 : 6;
+      if (g === 'phcharge') { const st = lt.split(' · ').slice(1).join(' ') || lt;   // the station after the mode title ("Acid, base or neither? · ester")
+        return /amino acid|\bpi\b|aspartic|glutam|lysine|histidine|zwitter/.test(st) ? 10 : /amine|amide|cadaverine|diamino|ammonium|putrescine/.test(st) ? 7 : 6; }
       if (g === 'metabolism') return kw(K3B.slice(1, 4), lt) || 14;
       if (g === 'imf') return /protein|amino|side chain/.test(lt) ? 10 : /dna/.test(lt) ? 12 : /membrane|soap|colloid|cells/.test(lt) ? 9 : 1;
       if (g === 'functionalgroups' || g === 'lewisstructures') return kw(K3B.slice(-5), lt) || 1;
     }
     if (b === 'OS') {
+      if (g === 'virtuallabs') return LAB1A[x.mode] || 0;
       if (g === 'bondingtheories') return /bond energ|δh|bond strength|shape|lone pair|flat lewis|angle|resonance/.test(lt) ? 7 : 8;
       if (g === 'imf') return /mixing|like dissolves|van.t hoff|tonicity|solution|freezing and boiling/.test(lt) ? 11 : 10;
     }
@@ -172,7 +179,8 @@
   };
   const SLO_SOURCE = { '3A': 'CHEM 3A COR learning outcomes', '3B': 'CHEM 3B COR learning outcomes', '1A': 'CHEM 1A COR learning outcomes', '1B': 'CHEM 1B COR learning outcomes', '28A': 'CHEM 28A COR learning outcomes', '28B': 'CHEM 28B COR learning outcomes' };
   // a calculation: numbers in, number out
-  const CALC = /calc|convert|conversion|density|molar mass|moles|grams|mass|stoich|yield|limiting|molarity|dilution|concentrat|gas law|ideal gas|boyle|charles|avogadro|dalton|combined|pressure|q ?= ?|heat of|heat with|total-heat|calorim|specific heat|percent|empirical|molecular formula|ph →|ph of|poh|→ \[|\[oh|\[h|scientific notation|sig fig|significant|round|half-?life|wavelength|frequency|photon energy|rydberg|de broglie|metric|prefix|unit|temperature|experimental r|gas constant|titrat|\bratios?\b|recipe|counting sig|how many|δh|hess|enthalpy|formation|kexpr|k expression|abundance|atomic mass|dosage|tablet|reading|measure|glassware|equipment|digital/;
+  const CALC = /\bcalc\b|calculat|convert|conversion|density|molar mass|moles|\bgrams?\b|\bmass\b|stoich|yield|limiting|molarity|dilution|concentrat|gas law|ideal gas|boyle|charles|avogadro|dalton|combined|pressure|q ?= ?|heat of|heat with|total-heat|calorim|specific heat|percent|empirical|molecular formula|ph →|ph of|poh|→ \[|\[oh|\[h|scientific notation|sig fig|significant|\bround|half-?life|wavelength|frequency|photon energy|rydberg|de broglie|metric|prefix|unit|temperature|experimental r|gas constant|titrat|\bratios?\b|recipe|counting sig|δh|hess|enthalpy|formation|abundance|atomic mass|dosage|tablet|c = λν|speed of light|standardiz|volume of naoh|naoh used|experimental r|percent difference|percent error/;
+  const NOTCALC = /name|naming|name the law|which law|vapor pressure|kinetic molecular|accuracy|equipment|detective|behavior|predict|which|exact or measured|spot the|safety|technique|ideas|exo|endo|observation/;
   const CALC1 = { gaslaws: 1, stoichiometry: 1, thermochemistry: 1 };
   const CALC3A = { gaslaws: 1, stoichiometry: 1, moles: 1, metric: 1, sigfig: 1, thermochemistry: 1, dosage: 1 };
   const LABGAME = { labpractical: 1, chem3alabs: 1, chem3blabs: 1, virtuallabs: 1 };
@@ -183,13 +191,16 @@
   function sloOf(x) {
     const c = String(x.course || ''); if (!SLOS[c]) return [];
     const g = x.game || '', lt = String(x.topic || '').toLowerCase(), lab = !!LABGAME[g] || /^exp \d|lab practical|lab:/.test(lt), ch = chapterOf(x), out = new Set();
-    if (c === '3A') { out.add(CALC3A[g] || CALC.test(lt) || [1, 5, 8, 11].includes(ch) && !/name|naming|classif|type|identify|which/.test(lt) ? 1 : 2); if (lab || /measure|sig fig|significant|glassware|equipment|accuracy|precision|reading|digital/.test(lt)) out.add(3); }
+    const st = lab ? (lt.split(' · ').slice(1).join(' ') || lt) : lt;   // labs: judge the station, not the experiment's name
+    if (c === '3A') { out.add((CALC3A[g] || CALC.test(st)) && !NOTCALC.test(st) || [1, 5, 8, 11].includes(ch) && !lab && !NOTCALC.test(st) && !/classif|type|identify/.test(st) ? 1 : 2); if (lab || /measure|sig fig|significant|glassware|equipment|accuracy|precision|reading|digital/.test(lt)) out.add(3); }
     else if (c === '3B') {
       if (lab) out.add(5);
-      if (ch >= 1 && ch <= 7) out.add(/name|naming|draw|structure|identify|spot|which group|functional group|classif|isomer|line|condensed|1° 2° 3°|med molecule|chiral|enantiomer|cis or trans/.test(lt) || g === 'organic' || g === 'functionalgroups' ? 1 : 2);
-      else if (ch >= 8) out.add(/classif|name|naming|structure|recogni|identify|fischer|haworth|which|spot|label|family|shorthand|omega|find α|ribose|base|nucleoside|nucleotide|codon| vs |types of|r group|r-group|amino acids &|cis or trans|saturated or|hydrolyzable or/.test(lt) ? 3 : 4);
+      if (ch >= 1 && ch <= 7) out.add(/name|naming|draw|structure|identify|spot|which group|functional group|classif|isomer|line|condensed|1° 2° 3°|med molecule|chiral|enantiomer|cis or trans|constitutional|identical/.test(lt) || g === 'organic' || g === 'functionalgroups' ? 1 : 2);
+      // SLO 3 = recognize the groups / classify the molecule; SLO 4 = predict properties, reactions and behavior
+      else if (ch >= 8) out.add(!/name the (product|reaction)|which coenzyme|which spoils|melting|kink|percent of each|chargaff|pair|interaction|atp|fat vs|decoder|codons and anticodons|rancid|hydrogenation|reaction|predict/.test(lt)
+        && /classif|naming|name that|nomenclature|structure|recogni|identify|fischer|haworth|spot|label|family|shorthand|omega number|from the notation|find α|ribose or|nucleoside or|naming nucleotides|amino acids & r|types of|cis or trans|saturated or|hydrolyzable or|dna vs rna/.test(lt) ? 3 : 4);
     } else if (c === '1A' || c === '1B') {   // same three outcomes as 3A: quantitative, qualitative, lab data
-      out.add(CALC1[g] || CALC.test(lt) || [4, 9].includes(ch) && !/name|naming|classif|type|identify|which|predict|law\b|kinetic molecular/.test(lt) ? 1 : 2);
+      out.add((CALC1[g] || CALC.test(st)) && !NOTCALC.test(st) ? 1 : 2);
       if (lab) out.add(3);
     } else {   // 28A / 28B
       if (ORG_SPEC.test(lt)) out.add(3);
