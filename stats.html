@@ -713,7 +713,7 @@ const MCAT_FILES=['q-gc','q-bio','q-bc','q-oc','q-cars','q-beh','q-pm','p-bb','p
 function mcatFile(f){return PV[f]||(PV[f]=fetch('https://itsdrdan.github.io/MCAT/data/bank/'+f+'.js').then(r=>r.text()).then(t=>new Function('window','var BANK=window.BANK={q:[],p:[],got:{}};\n'+t+'\n;return BANK;')({})))}
 async function mcatFind(id){const pre=(/^([a-z]+)-/.exec(id)||[])[1]||'',first=MCAT_FILES.filter(f=>f.slice(2)===pre||(pre==='ps'&&f==='q-beh')||(!pre&&f==='q-beh')||(id.startsWith('p'+f.slice(2))&&f[0]==='p'));
  for(const f of [...first,...MCAT_FILES.filter(f=>!first.includes(f))]){const r=findId(await mcatFile(f),id);if(r)return r}return null}
-async function lpData(){return PV.lp||(PV.lp=getJSON('data/qpreview-labpractical.json?v=20261201b'))}
+async function lpData(){return PV.lp||(PV.lp=getJSON('data/qpreview-labpractical.json?v=20261201c'))}
 const asArr=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
 /* one shape for every bank: stem, choices, key indexes, why-right, per-choice wrong reasons, hint, passage */
 async function resolveQ(g,id){
@@ -724,8 +724,11 @@ async function resolveQ(g,id){
  if(g==='teas'||g==='mcat'){const r=g==='teas'?findId(await teasBank(),id):await mcatFind(id);if(!r)return null;const q=r.q;
   return {src:(g==='teas'?'TEAS Scrub In ':'Pre-Med Pulse ')+id,stem:q.q,choices:q.o||[],keys:asArr(q.a).filter(a=>typeof a==='number'),right:asArr(q.e).join('<br>'),wrongs:q.w||[],hint:q.t||'',
    passage:r.ctx?{title:r.ctx.title||'Passage',text:r.ctx.text}:null,hotspot:q.type==='hs',open:GAME_URL(g),openLabel:'Open '+gname(g)}}
- if(g==='labpractical'){const d=await lpData(),s=d[id];const lab=String(id).split('.')[0];
-  return {src:'Lab Practical '+id,lp:s||null,open:'https://itsdrdan.github.io/labpractical/?labs='+encodeURIComponent(/^\d+[a-z]$/.test(lab)?lab:''),openLabel:'Open this lab’s stations in Lab Practical Prep'}}
+ if(g==='labpractical'){const d=await lpData(),s=d[id];const p0=String(id).split('.')[0],lab=/^\d+[a-z]$/.test(p0)?p0:(s&&s.lab)||'';
+  /* ?q= opens this exact station: a practice question type, a Virtual Lab bench, or a PhET task (hands-on stations only appear in a mock practical) */
+  const kind=/\.hands$/.test(id)?'hands':/^vlab\./.test(id)?'vlab':/^phet\./.test(id)?'phet':'q';
+  return {src:'Lab Practical '+id,lp:s||null,open:'https://itsdrdan.github.io/labpractical/?labs='+encodeURIComponent(lab)+(kind==='hands'?'':'&q='+encodeURIComponent(id)),
+   openLabel:{q:'Practice this question type in Lab Practical Prep',vlab:'Open this Virtual Lab bench in Lab Practical Prep',phet:'Open this PhET task in Lab Practical Prep',hands:'Open this lab’s mock practical in Lab Practical Prep'}[kind]}}
  if(/^[A-Za-z0-9]+-[0-9a-f]{8}(\.|$)/.test(id)){const d=await qbFind(id.split('.')[0]);if(d)return d}
  return {src:gname(g)+' '+id,open:GAME_URL(g),openLabel:'Open '+gname(g)};
 }
