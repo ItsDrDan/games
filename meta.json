@@ -1,0 +1,53 @@
+{
+  "title": "Dr. Dan's Chemistry Study Hub",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "All courses",
+  "description": "The Study Hub itself: course map, games, videos, Daily 5, Professor Hub, My progress.",
+  "status": "working",
+  "display": false,
+  "kind": "not a study game: keep off the Study Hub and the FCC-Chem/tools catalog",
+  "provides": [
+    {
+      "what": "Canvas iframe auto-height + \"Rate this game\" button",
+      "where": "brand/embed.js",
+      "use": "<script src=\"https://itsdrdan.github.io/games/brand/embed.js\" defer></script>"
+    },
+    {
+      "what": "Number reading, sig figs, decimal-comma check, number display (fmt)",
+      "where": "brand/chemparse.v2.js",
+      "use": "Load without defer before the game script; never edit a published version"
+    },
+    {
+      "what": "First-time tour with a Tour button",
+      "where": "brand/tour.v1.js",
+      "use": "ddTour.init({id, steps, button}); never edit a published version"
+    },
+    {
+      "what": "Brand colors, type and line-art icons",
+      "where": "brand/itsdrdan.css, brand/icons.js",
+      "use": "ddIcon(name)"
+    },
+    {
+      "what": "Anonymous practice stats for the Professor Hub and My progress",
+      "where": "track.js",
+      "use": "ddTrack({game, course, mode, topic, correct, slip}) once per question"
+    },
+    {
+      "what": "Daily 5 from the shared bank",
+      "where": "daily.js"
+    },
+    {
+      "what": "Study Hub course map: every game, chapter and video",
+      "where": "data/hub.js",
+      "use": "Add every new game here after it is pushed; run tools/check_hub.js"
+    },
+    {
+      "what": "Chapters with official COR SLOs (3A, 3B, 1A, 1B, 28A, 28B)",
+      "where": "data/chapters.js"
+    },
+    {
+      "what": "All ItsDrDan YouTube transcripts",
+      "where": "data/transcripts.json"
+    }
+  ]
+}
