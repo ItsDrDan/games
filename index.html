@@ -1148,7 +1148,9 @@ function courseOverview(c) {
   const gamesLink = c.id === '3B'
     ? h('a', {class: 'btn secondary', href: './3b.html' + (classMode() ? '?class=drdan' : '')}, ic('game'), ` See all ${allGames.length} ${c.name} games →`)
     : h('a', {class: 'btn secondary', href: '#/games?course=' + c.id}, ic('game'), ` See all ${allGames.length} ${c.name} games →`);
-  const labsLink = c.id === '3B' ? h('a', {class: 'btn secondary', href: 'https://itsdrdan.github.io/chem3blabs/'}, ic('flask'), ' Virtual Lab Hub: all 17 labs →') : null;
+  /* Virtual Lab Hub button hidden for now (Dr. Dan, 2026-12-03: no virtual labs on the Study Hub). To bring it back:
+     c.id === '3B' ? h('a', {class: 'btn secondary', href: 'https://itsdrdan.github.io/chem3blabs/'}, ic('flask'), ' Virtual Lab Hub: all 17 labs →') : null */
+  const labsLink = null;
   const span = x => 'Units ' + x.chs[0].label.replace(/^\D+/, '') + '\u2060–\u2060' + x.chs[x.chs.length - 1].label.replace(/^\D+/, '');
   if (halves.length) return h('div', {},
     weekCard(c.id),
