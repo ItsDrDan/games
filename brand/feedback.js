@@ -232,6 +232,24 @@
       flt.innerHTML = CHAT + '<span>Feedback</span>';
       flt.addEventListener('click', function () { show(true); });
       document.body.appendChild(flt);
+      /* A game's own sticky button row (Check / Hint / Show Answer stuck to the bottom of a phone screen) would sit
+         under the pill. Test the pill's normal spot; if a sticky or fixed bar is there, lift the pill just above it. */
+      var liftT = 0;
+      var lift = function () {
+        liftT = 0;
+        var x = innerWidth - 16 - 26, y = innerHeight - 16 - 26, top = null;
+        flt.style.visibility = 'hidden';
+        var e = document.elementFromPoint(x, y);
+        flt.style.visibility = '';
+        for (; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+          var p = getComputedStyle(e).position;
+          if (p === 'sticky' || p === 'fixed') { var r = e.getBoundingClientRect(); if (r.top > innerHeight / 2) top = r.top; break; }
+        }
+        flt.style.bottom = top == null ? '' : Math.round(innerHeight - top + 10) + 'px';
+      };
+      var soon = function () { if (!liftT) liftT = setTimeout(lift, 120); };
+      addEventListener('scroll', soon, {passive: true}); addEventListener('resize', soon); document.addEventListener('click', soon, true);
+      lift();
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (es) { flt.classList.toggle('gone', es[0].isIntersecting || !form.hidden); }).observe(zone);
       }
