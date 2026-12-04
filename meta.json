@@ -19,7 +19,7 @@
     },
     {
       "what": "First-time tour with a Tour button",
-      "where": "brand/tour.v1.js",
+      "where": "brand/tour.v2.js",
       "use": "ddTour.init({id, steps, button}); never edit a published version"
     },
     {
