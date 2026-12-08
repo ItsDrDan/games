@@ -171,7 +171,7 @@ window.HUB_DATA = {
    "url": "https://itsdrdan.github.io/equilibrium/",
    "links": {"3A": "?course=3A", "1B": "?course=1B", "1B/13": "?course=1B&mode=ice", "1B/15": "?course=1B&mode=ksp"}
   },
-  {"id": "kinetics", "logo": "assets/games/kinetics.webp", "title": "Rate Race! (Chemical Kinetics)", "icon": "timer", "blurb": "Race molecules in a live collision sim, find rate laws from data, pick the straight-line plot, climb the activation-energy hill, and build mechanisms.", "topics": ["reaction rates", "collision theory", "activation energy", "effect of concentration on rate", "effect of temperature on rate", "catalysts", "method of initial rates", "rate laws and reaction order", "rate constant and its units", "integrated rate laws", "half-life", "zero, first and second order plots", "energy diagrams", "Arrhenius equation", "reaction mechanisms", "rate-determining step", "intermediates and catalysts in mechanisms"], "courses": ["1B"], "url": "https://itsdrdan.github.io/kinetics/"},
+  {"id": "kinetics", "logo": "assets/games/kinetics.webp", "title": "Rate Race! (Chemical Kinetics)", "icon": "timer", "blurb": "Race molecules in a live collision sim, find rate laws from data, pick the straight-line plot, climb the activation-energy hill, and build mechanisms.", "topics": ["reaction rates", "collision theory", "activation energy", "effect of concentration on rate", "effect of temperature on rate", "catalysts", "method of initial rates", "rate laws and reaction order", "rate constant and its units", "integrated rate laws", "half-life", "zero, first and second order plots", "energy diagrams", "Arrhenius equation", "reaction mechanisms", "rate-determining step", "intermediates and catalysts in mechanisms"], "courses": ["1B", "3A"], "url": "https://itsdrdan.github.io/kinetics/", "links": {"3A": "?course=3A&mode=track", "3A/13": "?course=3A&mode=track"}},
   {"id": "coordination", "logo": "assets/games/coordination.webp", "title": "Crystal Field Day! (Transition Metals)", "icon": "complex", "blurb": "Name complex ions, count d electrons, build chelates and isomers, and split the d orbitals to explain spin, magnetism and color.", "topics": ["transition metals", "coordination compounds", "complex ions", "naming coordination compounds", "ligands and denticity", "chelates and the chelate effect", "coordination number", "oxidation state of the metal", "d-electron count", "geometric (cis/trans, fac/mer) isomers", "optical isomers", "crystal field theory", "high spin vs low spin", "spectrochemical series", "paramagnetic vs diamagnetic", "color wheel and complementary colors", "crystal field splitting energy"], "courses": ["1B"], "url": "https://itsdrdan.github.io/coordination/"},
   {
    "id": "acidbase",
@@ -8298,7 +8298,7 @@ window.HUB_DATA = {
       "interpreting K",
       "Le Chatelier's principle"
      ],
-     "games": ["equilibrium"],
+     "games": ["equilibrium", "kinetics"],
      "videos": [
       "qatdA_ALnx8",
       "-ie15qDdHjE",
