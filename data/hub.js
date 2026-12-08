@@ -7419,7 +7419,58 @@ window.HUB_DATA = {
      "title": "The Mole and Chemical Formulas", "needs": ["1", "4"],
      "read": {
       "url": "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas",
-      "sections": []
+      "sections": [
+       [
+        "5.1",
+        "Avogadro's Number",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.01%3A_Avogadro's_Number"
+       ],
+       [
+        "5.2",
+        "Conversions Between Moles and Atoms",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.02%3A_Conversions_Between_Moles_and_Atoms"
+       ],
+       [
+        "5.3",
+        "Molar Mass",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.03%3A_Molar_Mass"
+       ],
+       [
+        "5.4",
+        "Conversions Between Moles and Mass",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.04%3A_Conversions_Between_Moles_and_Mass"
+       ],
+       [
+        "5.5",
+        "Conversions Between Mass and Number of Particles",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.05%3A_Conversions_Between_Mass_and_Number_of_Particles"
+       ],
+       [
+        "5.6",
+        "Percent Composition",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.06%3A_Percent_Composition"
+       ],
+       [
+        "5.7",
+        "Determining Empirical Formulas",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.07%3A_Determining_Empirical_Formulas"
+       ],
+       [
+        "5.8",
+        "Percent of Water in a Hydrate",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.08%3A_Percent_of_Water_in_a_Hydrate"
+       ],
+       [
+        "5.9",
+        "Determining Molecular Formulas",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.09%3A_Determining_Molecular_Formulas"
+       ],
+       [
+        "5.10",
+        "Mole Road Map",
+        "https://chem.libretexts.org/Courses/Fresno_City_College/Introductory_Chemistry_Atoms_First_for_FCC/05%3A_The_Mole_and_Chemical_Formulas/5.10%3A_Mole_Road_Map"
+       ]
+      ]
      },
      "concepts": [
       "the mole",
