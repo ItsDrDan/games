@@ -1847,7 +1847,7 @@ window.HUB_DATA = {
      "\"Like Dissolves Like\""
     ],
     [
-     930,
+     966,
      "Tips and Conclusions"
     ]
    ]
