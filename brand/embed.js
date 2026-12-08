@@ -66,7 +66,7 @@
   function track() {
     if (box || !auto() || !window.IntersectionObserver || !document.body) return;
     box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
-    box.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:0;opacity:0;pointer-events:none;z-index:-1';
+    box.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:0;overflow:hidden;opacity:0;pointer-events:none;z-index:-1';
     document.body.appendChild(box);
     var th = []; for (var k = 0; k <= 10; k++) th.push(k / 10);
     rio = new IntersectionObserver(function (es) {
@@ -80,7 +80,10 @@
   }
   function grow() {
     if (!box) return;
-    var need = Math.ceil(document.body.getBoundingClientRect().bottom / STEP) + 1;
+    // the box is as tall as the page and clips its rows: rows left over from a taller page must not keep the
+    // frame's own page taller than the content (that would make it scrollable inside the frame)
+    var bottom = Math.ceil(document.body.getBoundingClientRect().bottom + (window.scrollY || 0)), need = Math.ceil(bottom / STEP) + 1;
+    box.style.height = bottom + 'px';
     for (; rows < need; rows++) {
       var r = document.createElement('div'); r.dataset.r = rows;
       r.style.cssText = 'position:absolute;left:0;width:1px;height:' + STEP + 'px;top:' + rows * STEP + 'px';
@@ -95,7 +98,7 @@
   }
   // Fallback reading taken at every touch / key (the page may have been scrolled since the last tap).
   function measure() { if (auto()) { track(); slice().then(function (s) { if (s) { cache = s; cacheT = Date.now(); } }); } }
-  ['pointerdown', 'touchstart', 'keydown'].forEach(function (k) { addEventListener(k, function () { lastInput = Date.now(); cache = null; measure(); }, { capture: true, passive: true }); });
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (k) { addEventListener(k, function () { lastInput = Date.now(); cache = null; if (Date.now() - movedT > 350) moved = null; measure(); }, { capture: true, passive: true }); });
   var moved = null, movedT = 0;      // where the last move sent the screen (the live rows catch up a moment later)
   function fresh() {
     if (moved && Date.now() - movedT < 900) return moved;
@@ -134,10 +137,18 @@
           var done = false, again = function () { if (done) return; done = true; removeEventListener('resize', again); go(); };
           addEventListener('resize', again); setTimeout(again, 400); return;
         }
-        var p = marker(t + over, 1);
+        var p = marker(t + over, 1), at = lastInput;
         try { browser('siv').call(p, { block: 'start', behavior: reduce() ? 'auto' : 'smooth' }); } catch (e) {}
         try { se.scrollTop = 0; } catch (e) {}
-        setTimeout(function () { try { p.remove(); } catch (e) {} measure(); }, 900);
+        // Chrome drops a smooth scroll when the page around the frame changes height mid-way (Canvas resizing the frame
+        // for the new question). If the screen did not get there and the student has not touched anything since, jump.
+        setTimeout(function () {
+          var now = live();
+          if (lastInput === at && now && Math.abs(now.v0 - t) > 40) {
+            try { se.scrollTop = 0; var o2 = Math.max(0, se.scrollHeight - window.innerHeight); p.style.top = Math.round(t + o2) + 'px'; browser('siv').call(p, { block: 'start' }); se.scrollTop = 0; } catch (e) {}
+          }
+        }, 700);
+        setTimeout(function () { try { p.remove(); } catch (e) {} measure(); }, 1200);
       })();
       moved = { v0: t, H: H, docH: s.docH, exact: s.exact }; movedT = Date.now(); return true;
     }
