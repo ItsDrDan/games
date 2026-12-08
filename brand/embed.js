@@ -14,6 +14,215 @@
     (document.head || document.documentElement).appendChild(s);
   } catch (e) {}
 })();
+/* ddView: keep the question on the student's screen after Check / Next, on its own page AND inside Canvas.
+     ddView.toQuestion(el)            call right after Next has drawn the new question: el's top goes near the top of the screen
+                                      (nothing happens if it is already in the top third)
+     ddView.reveal(el, {block, keep}) block 'nearest' (default) | 'start' | 'center'; keep: an element whose top must stay on screen
+   Call both straight from the tap's click handler (not after a timer): iPhones only allow it there.
+   Why: in Canvas this page is an iframe as tall as the game (see below), so the game cannot see or move the Canvas page.
+   On iPhone/iPad (WebKit) scrollIntoView, focus() and #hash inside a cross-site frame never scroll the page around it,
+   and every getBoundingClientRect() is measured against the tall frame, so "if (top < 0) scroll" never fires. After Next
+   the student was left far below the new question ("the screen drags down, they have to scroll back up").
+   Fix: an IntersectionObserver says which slice of the frame is on screen (measured as the finger touches down). In WebKit
+   the one thing a cross-site frame may use to scroll the page around it is focusing a text field, which the browser centres
+   on screen (desktop Safari: for a small move, brings it in flush with the screen edge), so we park a hidden read-only input
+   (no keyboard) where it will move the screen to the right spot and focus it, once per tap. Chrome/Android: plain scrollIntoView, which reaches the page around the frame.
+   In Canvas this also routes the games' own scrollIntoView / window.scrollTo calls (made right after a tap) to the page. */
+(function () {
+  if (window.ddView) return;
+  var root = document.documentElement, lastInput = 0, cache = null, cacheT = 0, exactH = 0, pristine = null;
+  var ua = navigator.userAgent || '', ios = /iP(hone|ad|od)/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)), webkit = /iP(hone|ad|od)|CriOS|FxiOS|EdgiOS/.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua)) || (/AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg|OPR|Android|CrOS)\//.test(ua));
+  function reduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function auto() { return window.parent !== window && root.classList.contains('dd-autosize'); }   // Canvas sized the frame to the game
+  function docRect(el) { var r = el.getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY }; }
+  // Which slice of this (tall) frame is on the student's screen, in frame page coordinates. v0 = screen top, H = screen height.
+  // top/bottom: the visible part of the frame. When the frame's top or bottom edge is on screen the screen is taller than
+  // that part, so H comes from an earlier full-screen reading or a guess.
+  function toSlice(top, bottom, docH) {
+    var exact = top > 1 && bottom < docH - 1, H, v0;
+    if (exact) exactH = bottom - top;
+    var oh = window.outerHeight, sh = screen.height || 700;
+    var guess = exactH || (oh >= 300 && oh <= sh + 1 ? oh - (ios ? 160 : 0) : Math.max(320, sh - 140));   // iPhone: minus status bar + toolbar
+    if (exact) { H = bottom - top; v0 = top; }                                      // the frame fills the screen
+    else if (top > 1) { H = Math.max(bottom - top, guess); v0 = top; }              // the frame's bottom is on screen
+    else { H = Math.max(bottom - top, guess); v0 = bottom - H; }                    // the frame's top is on screen (v0 <= 0)
+    return { v0: v0, H: H, docH: docH, exact: exact };
+  }
+  function slice() {                 // one-off reading (async)
+    return new Promise(function (res) {
+      if (!window.IntersectionObserver) return res(null);
+      var io = new IntersectionObserver(function (es) {
+        io.disconnect(); var e = es[es.length - 1], b = e.boundingClientRect, i = e.intersectionRect;
+        if (!e.isIntersecting || !i.height) return res(null);
+        res(toSlice(i.top - b.top, i.bottom - b.top, b.height));
+      });
+      io.observe(root);
+    });
+  }
+  // Live reading, ready at any moment (iPhones only let us move the page inside the tap's click handler, and a reading
+  // started at touch-down often arrives after the click): a column of invisible 50 px rows down the page, watched in 10%
+  // steps, says which rows are on screen and how much of the edge rows, so the screen's edges are known to ~5 px.
+  var STEP = 50, rows = 0, box = null, rio = null, vis = {};
+  function track() {
+    if (box || !auto() || !window.IntersectionObserver || !document.body) return;
+    box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:0;opacity:0;pointer-events:none;z-index:-1';
+    document.body.appendChild(box);
+    var th = []; for (var k = 0; k <= 10; k++) th.push(k / 10);
+    rio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = +e.target.dataset.r, r = e.intersectionRect;
+        if (e.isIntersecting && r.height > 0) { var t = i * STEP + r.top - e.boundingClientRect.top; vis[i] = [t, t + r.height]; } else delete vis[i];
+      });
+    }, { threshold: th });
+    grow();
+    if (window.ResizeObserver) new ResizeObserver(grow).observe(document.body);
+  }
+  function grow() {
+    if (!box) return;
+    var need = Math.ceil(document.body.getBoundingClientRect().bottom / STEP) + 1;
+    for (; rows < need; rows++) {
+      var r = document.createElement('div'); r.dataset.r = rows;
+      r.style.cssText = 'position:absolute;left:0;width:1px;height:' + STEP + 'px;top:' + rows * STEP + 'px';
+      box.appendChild(r); rio.observe(r);
+    }
+  }
+  function live() {
+    var a = Infinity, b = -Infinity; for (var k in vis) { if (vis[k][0] < a) a = vis[k][0]; if (vis[k][1] > b) b = vis[k][1]; }
+    if (a === Infinity) return null;
+    var docH = document.body.getBoundingClientRect().bottom + scrollY;
+    return toSlice(a < 6 ? 0 : a, b > docH - 6 ? docH : b, docH);
+  }
+  // Fallback reading taken at every touch / key (the page may have been scrolled since the last tap).
+  function measure() { if (auto()) { track(); slice().then(function (s) { if (s) { cache = s; cacheT = Date.now(); } }); } }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (k) { addEventListener(k, function () { lastInput = Date.now(); cache = null; measure(); }, { capture: true, passive: true }); });
+  var moved = null, movedT = 0;      // where the last move sent the screen (the live rows catch up a moment later)
+  function fresh() {
+    if (moved && Date.now() - movedT < 900) return moved;
+    return live() || (cache && Date.now() - cacheT < 4000 ? cache : null);
+  }
+  function browser(name) {           // the browser's own method: some games wrap focus()/scrollIntoView(); take them from a blank frame
+    if (!pristine) { try { var f = document.createElement('iframe'); f.style.display = 'none'; document.body.appendChild(f); var w = f.contentWindow; pristine = { focus: w.HTMLElement.prototype.focus, siv: w.Element.prototype.scrollIntoView }; f.remove(); } catch (e) { pristine = { focus: HTMLElement.prototype.focus, siv: Element.prototype.scrollIntoView }; } }
+    return pristine[name];
+  }
+  function marker(y, h, f) {         // hidden read-only text field (no keyboard); f = font size, which sets the caret height
+    var p = document.createElement('input');
+    p.readOnly = true; p.tabIndex = -1; p.setAttribute('aria-hidden', 'true'); p.setAttribute('inputmode', 'none');
+    p.style.cssText = 'position:absolute;left:0;top:' + Math.max(0, Math.round(y)) + 'px;width:4px;height:' + (h || 1) + 'px;opacity:0;border:0;padding:0;margin:0;font-size:' + (f || 16) + 'px;line-height:' + (h || 1) + 'px;pointer-events:none;caret-color:transparent';
+    document.body.appendChild(p); return p;
+  }
+  function cleanup(p, keep) {
+    setTimeout(function () {          // give the browser time to move the page before the field goes away
+      try { if (document.activeElement === p) p.blur(); p.remove(); } catch (e) {}
+      try { if (keep && keep !== document.body && keep.isConnected && document.activeElement !== keep) keep.focus({ preventScroll: true }); } catch (e) {}
+    }, 300);
+  }
+  // Move the Canvas page so that frame y = t is the top of the screen
+  function jump(s, t, o) {
+    var keep = document.activeElement, H = s.H, p;
+    if (!webkit) {                   // Chrome, Edge, Firefox, Android: scrollIntoView reaches the page around the frame
+      // The frame's own page can be taller than the frame: for a moment (feedback just added, Canvas has not resized the
+      // frame yet) or for good (Chrome counts the content of closed <details>). Then scrollIntoView first scrolls inside the
+      // frame, by `over` px (as far as it can), and moves Canvas by that much less; the inside scroll is undone when the frame
+      // grows, or by us. So park the marker `over` px lower, and set the inside scroll back to 0 at once. A target below the
+      // frame's current bottom can't be reached yet: wait for Canvas to resize the frame (or 400 ms), then go.
+      var se = document.scrollingElement || document.documentElement, tries = 0;
+      (function go() {
+        try { se.scrollTop = 0; } catch (e) {}
+        var over = Math.max(0, se.scrollHeight - window.innerHeight);
+        if (over && t >= window.innerHeight - 2 && tries++ === 0) {
+          var done = false, again = function () { if (done) return; done = true; removeEventListener('resize', again); go(); };
+          addEventListener('resize', again); setTimeout(again, 400); return;
+        }
+        var p = marker(t + over, 1);
+        try { browser('siv').call(p, { block: 'start', behavior: reduce() ? 'auto' : 'smooth' }); } catch (e) {}
+        try { se.scrollTop = 0; } catch (e) {}
+        setTimeout(function () { try { p.remove(); } catch (e) {} measure(); }, 900);
+      })();
+      moved = { v0: t, H: H, docH: s.docH, exact: s.exact }; movedT = Date.now(); return true;
+    }
+    // iPhone/iPad scroll a focused text field to the middle of the screen, even one already on screen: park a 1 px field
+    // half a screen below the target spot (less 14 px, the middle of its caret). Desktop Safari moves only a field that is
+    // off screen: centred if far off, flush with the edge if just past it. So a small move there uses a field as tall as
+    // the move (its caret is ~1.093 x its font size) parked 1 px past the edge. Moves under 24 px are skipped.
+    var d = t - s.v0, a = Math.abs(d), h;
+    if (a < 24) return false;
+    if (ios) p = marker(t + H / 2 - 14, 1);
+    else if (a <= H * 0.8) { h = Math.max(20, (a - 1) / 1.093); p = marker(d < 0 ? s.v0 - 1 - h : s.v0 + H + 1, h, h); }
+    else p = marker(t + H / 2, 1);
+    var nv = t;
+    try { browser('focus').call(p); } catch (e) {}
+    moved = { v0: nv, H: H, docH: s.docH, exact: s.exact }; movedT = Date.now();
+    cleanup(p, keep);
+    return true;
+  }
+  function plan(s, d, o) {           // where the screen top should go (frame coords), or null to stay put
+    var m = o.margin == null ? 12 : o.margin, v0 = s.v0, H = s.H, b = o.block || 'nearest', t = null;
+    if (b === 'start') t = d.top - m;
+    else if (b === 'center') t = (d.top + d.bottom) / 2 - H / 2;
+    else if (b === 'question') { if (d.top < v0 || d.top > v0 + H * 0.35) t = d.top - m; }
+    else { if (d.top < v0 + m) t = d.top - m; else if (d.bottom > v0 + H - m) t = Math.min(d.bottom - H + m, d.top - m); }
+    if (t != null && o.keep && t > v0) {   // never push `keep` off the top; if its top is already above the screen, keep its last 80 px on screen
+      var k = docRect(o.keep); t = Math.min(t, k.top >= v0 ? k.top - m : k.bottom - 80); if (t <= v0) t = null;
+    }
+    if (t != null) t = Math.max(t, 0);
+    if (t == null || Math.abs(t - v0) < 6) return null;
+    return t;
+  }
+  function topBar(el) {               // height of a sticky or fixed bar covering the top of the window (0 if none)
+    try {
+      var x = Math.round(innerWidth / 2), n = document.elementFromPoint(x, 2), h = 0;
+      for (; n && n !== document.body && n !== root; n = n.parentElement) {
+        if (n.contains(el)) break;
+        var p = getComputedStyle(n).position;
+        if (p === 'fixed' || p === 'sticky') { var b = n.getBoundingClientRect(); if (b.top <= 2 && b.bottom < innerHeight / 3) h = b.bottom; break; }
+      }
+      return Math.max(0, h);
+    } catch (e) { return 0; }
+  }
+  function reveal(el, o) {
+    o = o || {}; if (!el || !el.getBoundingClientRect) return false;
+    if (auto()) {
+      var go = function (s) { if (!s) return false; var t = plan(s, docRect(el), o); if (t == null) return false; o.el = el; return jump(s, t, o); };
+      var s = fresh();
+      if (s) return go(s);           // synchronous, still inside the tap: iPhones require that
+      slice().then(go); return true; // no recent touch (keyboard, timers): best effort
+    }
+    // own page, or a fixed-height frame (textbook box): this window scrolls. A sticky/fixed bar along the top (the game's
+    // top bar) would cover the question, so the screen starts below it.
+    var r = el.getBoundingClientRect(), ins = topBar(el), t = plan({ v0: scrollY + ins, H: innerHeight - ins }, { top: r.top + scrollY, bottom: r.bottom + scrollY }, o);
+    if (t != null) t -= ins;
+    if (t == null) return false;
+    try { window.scrollTo({ top: t, behavior: reduce() ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, t); }
+    return true;
+  }
+  // After Next: the new question's top goes near the top of the screen, unless it is already in the top third
+  function toQuestion(el, o) { o = o || {}; o.block = o.block || 'question'; return reveal(el, o); }
+  window.ddView = { reveal: reveal, toQuestion: toQuestion, inCanvas: auto, _track: track };
+
+  // In Canvas (sized frame) the games' own scroll calls do nothing on iPhone. Send the ones made right after a tap to the page.
+  function recent() { return Date.now() - lastInput < 2500; }
+  function hook() {
+    if (window.ddViewHooked) return; window.ddViewHooked = true; track();
+    var E = Element.prototype, siv = E.scrollIntoView, sTo = window.scrollTo, sBy = window.scrollBy;
+    E.scrollIntoView = function (a) {
+      if (!auto()) return siv.apply(this, arguments);
+      if (!recent()) return;
+      var b = a === false ? 'nearest' : (a && typeof a === 'object' && a.block) || 'start';
+      reveal(this, { block: b === 'end' ? 'nearest' : b });
+    };
+    if (E.scrollIntoViewIfNeeded) { var sin = E.scrollIntoViewIfNeeded; E.scrollIntoViewIfNeeded = function () { if (!auto()) return sin.apply(this, arguments); if (recent()) reveal(this, { block: 'nearest' }); }; }
+    function toY(y) {                // a game asked this (unscrollable) window to scroll to y: show that spot at the top of the screen
+      if (!recent()) return;
+      y = Math.max(0, +y || 0);
+      var go = function (s) { if (s && Math.abs(y - s.v0) >= 6) jump(s, y, {}); }, s = fresh();
+      if (s) go(s); else slice().then(go);
+    }
+    window.scrollTo = function (a, b) { if (!auto()) return sTo.apply(window, arguments); toY(a && typeof a === 'object' ? a.top : b); };
+    window.scrollBy = function (a, b) { if (!auto()) return sBy.apply(window, arguments); var d = a && typeof a === 'object' ? a.top : b, s = fresh(); if (d && s) toY(s.v0 + d); };
+  }
+  if (window.parent !== window) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook(); }
+})();
 (function () {
   if (window.parent === window) return;                 // standalone page: nothing to do
   var root = document.documentElement, lastSent = 0, pending = false, honored = false, lastY = 0, pointerSeen = false;
@@ -44,7 +253,7 @@
   /* Once the frame equals the content, "fixed" and "vh" mean the whole game, not what the student can see.
      Park toasts, modals and the confetti canvas near where the student last clicked instead. */
   function enable() {
-    honored = true; root.classList.add('dd-autosize');
+    honored = true; root.classList.add('dd-autosize'); try { window.ddView._track(); } catch (e) {}   // start the live screen reading (ddView above)
     var css = document.createElement('style');
     css.textContent =
       'html.dd-autosize{overflow:hidden}' +

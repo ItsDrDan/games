@@ -13,6 +13,11 @@
       "use": "<script src=\"https://itsdrdan.github.io/games/brand/embed.js\" defer></script>"
     },
     {
+      "what": "ddView: keep the question or feedback on screen after Next/Check, also inside Canvas (where the game frame never scrolls and scrollIntoView drags the page)",
+      "where": "brand/embed.js (window.ddView)",
+      "use": "Call from the click handler: if(window.ddView) ddView.toQuestion(card) after Next; ddView.reveal(feedbackEl,{keep:optionsEl}) after Check. Never scrollIntoView({block:'start'}) in a game."
+    },
+    {
       "what": "Number reading, sig figs, decimal-comma check, number display (fmt)",
       "where": "brand/chemparse.v2.js",
       "use": "Load without defer before the game script; never edit a published version"
