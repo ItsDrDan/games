@@ -98,8 +98,21 @@
   }
   // Fallback reading taken at every touch / key (the page may have been scrolled since the last tap).
   function measure() { if (auto()) { track(); slice().then(function (s) { if (s) { cache = s; cacheT = Date.now(); } }); } }
-  ['pointerdown', 'touchstart', 'keydown'].forEach(function (k) { addEventListener(k, function () { lastInput = Date.now(); cache = null; if (Date.now() - movedT > 350) moved = null; measure(); }, { capture: true, passive: true }); });
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (k) { addEventListener(k, function (e) { lastInput = Date.now(); cache = null; if (Date.now() - movedT > 350) moved = null; if (e.pageY != null) tapY = e.pageY; measure(); screenUnit(); }, { capture: true, passive: true }); });
   var moved = null, movedT = 0;      // where the last move sent the screen (the live rows catch up a moment later)
+  /* The part of the page on the student's screen, in page coordinates: {top, height}. Standalone that is the window;
+     in Canvas (one frame as tall as the game) it is the slice Canvas shows. Celebrations (confetti) use it so they fall
+     across what the student sees, not across the whole game. */
+  var tapY = null;
+  function screenBox() {
+    if (!auto()) return { top: window.scrollY || 0, height: window.innerHeight };
+    var s = fresh(), docH = Math.max(document.body ? document.body.getBoundingClientRect().bottom + scrollY : 0, 1);
+    if (!s) { var g = exactH || Math.max(320, (screen.height || 700) - 140); return { top: Math.max(0, Math.min((tapY == null ? 0 : tapY - g * 0.6), docH - g)), height: g }; }
+    var top = Math.max(0, s.v0), bottom = Math.min(docH, s.v0 + s.H);
+    return { top: top, height: Math.max(200, bottom - top) };
+  }
+  // --ddVh: one hundredth of the screen height (1vh standalone). Celebration CSS falls calc(var(--ddVh,1vh)*105).
+  function screenUnit() { if (auto()) root.style.setProperty('--ddVh', (screenBox().height / 100).toFixed(2) + 'px'); }
   function fresh() {
     if (moved && Date.now() - movedT < 900) return moved;
     return live() || (cache && Date.now() - cacheT < 4000 ? cache : null);
@@ -223,7 +236,7 @@
   }
   // After Next: the new question's top goes near the top of the screen, unless it is already in the top third
   function toQuestion(el, o) { o = o || {}; o.block = o.block || 'question'; return reveal(el, o); }
-  window.ddView = { reveal: reveal, toQuestion: toQuestion, inCanvas: auto, _track: track };
+  window.ddView = { reveal: reveal, toQuestion: toQuestion, inCanvas: auto, screen: screenBox, _track: track, _unit: screenUnit };
 
   // In Canvas (sized frame) the games' own scroll calls do nothing on iPhone. Send the ones made right after a tap to the page.
   function recent() { return Date.now() - lastInput < 2500; }
@@ -280,7 +293,7 @@
   /* Once the frame equals the content, "fixed" and "vh" mean the whole game, not what the student can see.
      Park toasts, modals and the confetti canvas near where the student last clicked instead. */
   function enable() {
-    honored = true; root.classList.add('dd-autosize'); try { window.ddView._track(); } catch (e) {}   // start the live screen reading (ddView above)
+    honored = true; root.classList.add('dd-autosize'); try { window.ddView._track(); setTimeout(window.ddView._unit, 300); } catch (e) {}   // start the live screen reading (ddView above)
     var css = document.createElement('style');
     css.textContent =
       'html.dd-autosize{overflow:hidden}' +
@@ -297,6 +310,8 @@
      In a frame as tall as the game, those would land at the bottom or middle of the whole game, out of sight.
      Turn each one into an absolutely placed box near the student's last tap. */
   var floaters = [];
+  var PARTY = '.confetti,.celebration,.celebrate,#celebrate,#celebration,.xp-bonus-layer';   // celebration layers and pieces: placed on the screen
+  function screenNow() { try { if (window.ddView && window.ddView.screen) return window.ddView.screen(); } catch (e) {} return { top: anchorY(640), height: 640 }; }
   function isFloater(el) {
     if (!el || el.nodeType !== 1 || el.tagName === 'DIALOG' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return false;
     if (el.dataset.ddFloat || getComputedStyle(el).position !== 'fixed') return false;
@@ -313,18 +328,23 @@
       var cs = getComputedStyle(el),
           inset = cs.top !== 'auto' && cs.bottom !== 'auto' && parseFloat(cs.top) <= 1 && parseFloat(cs.bottom) <= 1,   // inset:0 overlay, even while hidden
           big = inset || el.getBoundingClientRect().height > Math.min(window.innerHeight, pageHeight()) * 0.8;
-      el.dataset.ddFloat = big ? 'cover' : 'note';
+      var party = el.matches && el.matches(PARTY);
+      if (party && !big) el.dataset.ddTop = parseFloat(cs.top) || 0;   // a piece's own offset from the screen top (e.g. -20px)
+      el.dataset.ddFloat = party ? (big ? 'stage' : 'piece') : big ? 'cover' : 'note';
       el.style.setProperty('position', 'absolute', 'important');
       el.style.setProperty('bottom', 'auto', 'important');
-      if (big) { el.style.setProperty('height', '640px', 'important'); el.style.setProperty('max-height', '640px', 'important'); }
+      if (big && !party) { el.style.setProperty('height', '640px', 'important'); el.style.setProperty('max-height', '640px', 'important'); }
       floaters.push(el); placeFloater(el);
     }
   }
-  function placeFloater(el) {
-    var cover = el.dataset.ddFloat === 'cover';
+  function placeFloater(el, again) {
+    var kind = el.dataset.ddFloat;
+    if (kind === 'piece') { if (!again) el.style.setProperty('top', (screenNow().top + (+el.dataset.ddTop || 0)) + 'px', 'important'); return; }   // placed once: no jump mid-fall
+    if (kind === 'stage') { var b = screenNow(); el.style.setProperty('top', b.top + 'px', 'important'); el.style.setProperty('height', b.height + 'px', 'important'); el.style.setProperty('max-height', b.height + 'px', 'important'); return; }
+    var cover = kind === 'cover';
     el.style.setProperty('top', anchorY(cover ? 640 : Math.max(el.offsetHeight, 80)) + 'px', 'important');
   }
-  function placeFloaters() { for (var i = 0; i < floaters.length; i++) if (floaters[i].isConnected) placeFloater(floaters[i]); }
+  function placeFloaters() { floaters = floaters.filter(function (f) { return f.isConnected; }); for (var i = 0; i < floaters.length; i++) placeFloater(floaters[i], true); }
   function anchorY(box) {            // top edge for a floating box, near the last tap, kept inside the page
     var y = pointerSeen ? lastY : 0, h = Math.max(pageHeight(), 1);
     return Math.max(0, Math.min(y - (box || 0) / 2, h - (box || 0)));
@@ -338,7 +358,8 @@
     try { d.scrollIntoView({ block: 'nearest' }); } catch (e) {}
   }
   function placeCanvas() {
-    var c = document.getElementById('celebrationCanvas'); if (c && !c.hidden) c.style.top = anchorY(640) + 'px';
+    var c = document.getElementById('celebrationCanvas'); if (!c || c.hidden) return;
+    var b = screenNow(); c.style.top = b.top + 'px'; c.style.height = b.height + 'px';   // over the screen; the game sizes its drawing with ddView.screen()
   }
   // A tap or focus INSIDE a floating overlay is not a new place on the page. Re-placing the overlay there would slide
   // its button out from under the pointer between press and release, so the click misses (Station Rotation's
@@ -359,10 +380,10 @@
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i], t = m.target;
         if (m.type === 'attributes' && t.tagName === 'DIALOG' && m.attributeName === 'open') placeDialog(t);
-        if (m.type === 'attributes' && t.id === 'celebrationCanvas' && m.attributeName === 'hidden') placeCanvas();
+        if (m.type === 'attributes' && t.id === 'celebrationCanvas' && /^(hidden|width|height)$/.test(m.attributeName)) placeCanvas();   // shown, or redrawn while shown
         if (m.type === 'childList' && t.classList && t.classList.contains('toasts')) placeToasts();
         if (m.type === 'childList') for (var j = 0; j < m.addedNodes.length; j++) adoptFloaters(m.addedNodes[j]);
-        if (m.type === 'attributes' && t.dataset && t.dataset.ddFloat && m.attributeName === 'class') placeFloater(t);
+        if (m.type === 'attributes' && t.dataset && t.dataset.ddFloat && m.attributeName === 'class') placeFloater(t, true);
       }
     }).observe(root, { childList: true, subtree: true, attributes: true, characterData: true });
     window.addEventListener('resize', schedule);
