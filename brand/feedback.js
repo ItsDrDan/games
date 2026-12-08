@@ -56,6 +56,7 @@
     return '';
   }
 
+  var TAPPABLE = 'button,a[href],input,select,textarea,label,summary,[role=button],[role=radio],[role=tab],[onclick],[tabindex]:not([tabindex="-1"])';
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
   var CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg>';
   var LABELS = ['', 'Not helpful', 'A little helpful', 'Helpful', 'Very helpful', 'Loved it!'];
@@ -101,6 +102,7 @@
     'border:2px solid var(--fb-edge);box-shadow:0 3px 0 var(--fb-edge);background:#fff;color:var(--fb-ink);font:inherit;font-weight:850;font-size:.98rem;cursor:pointer;transition:opacity .2s,transform .2s}',
     '.ddfb-float svg{width:22px;height:22px;color:var(--fb-brand)}',
     '.ddfb-float.gone{opacity:0;pointer-events:none;transform:translateY(12px)}',
+    '.ddfb-float.covers{opacity:0;pointer-events:none}',
     '@media (max-width:560px){.ddfb-float{padding:0;width:52px;height:52px;justify-content:center}.ddfb-float span{display:none}.ddfb-star{width:44px;height:44px}}',
     '@media print{.ddfb,.ddfb-float{display:none!important}}'
   ].join('');
@@ -246,9 +248,22 @@
           if (p === 'sticky' || p === 'fixed') { var r = e.getBoundingClientRect(); if (r.top > innerHeight / 2) top = r.top; break; }
         }
         flt.style.bottom = top == null ? '' : Math.round(innerHeight - top + 10) + 'px';
+        /* Never sit on top of something a student taps (an answer choice, Next, Quit...): if any part of the pill
+           would cover a button, link or field, fade it out until that spot is clear again. The form at the
+           bottom of the page is always there for feedback. */
+        var b = flt.getBoundingClientRect(), hit = false, pts = [[.5, .5], [.15, .15], [.85, .15], [.15, .85], [.85, .85]];
+        flt.style.visibility = 'hidden';
+        for (var i = 0; i < pts.length && !hit; i++) {
+          var h = document.elementFromPoint(b.left + b.width * pts[i][0], b.top + b.height * pts[i][1]);
+          hit = !!(h && h.closest && h.closest(TAPPABLE) && !h.closest('.ddfb-float'));
+        }
+        flt.style.visibility = '';
+        flt.classList.toggle('covers', hit);
       };
       var soon = function () { if (!liftT) liftT = setTimeout(lift, 120); };
       addEventListener('scroll', soon, {passive: true}); addEventListener('resize', soon); document.addEventListener('click', soon, true);
+      /* games redraw the question area after an answer or Next without scrolling: check again then too */
+      if ('MutationObserver' in window) new MutationObserver(soon).observe(document.body, {childList: true, subtree: true});
       lift();
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (es) { flt.classList.toggle('gone', es[0].isIntersecting || !form.hidden); }).observe(zone);
