@@ -10,7 +10,12 @@
 <title>Dr. Dan’s Chemistry Study Hub</title>
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logo-32.png">
-<link rel="apple-touch-icon" href="assets/logo-180.png">
+<link rel="apple-touch-icon" href="assets/app/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dr. Dan Chem">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:image" content="https://itsdrdan.github.io/games/assets/logo-512.png">
 <style>
 :root{
@@ -798,6 +803,7 @@ body.is-home .topsearch{visibility:hidden}
 <script src="https://itsdrdan.github.io/questionbank/qb.js"></script>
 <script>if(!window.QB){const s=document.createElement('script');s.src='../questionbank/qb.js';s.onload=()=>{if(/^#\/daily/.test(location.hash)&&typeof route==='function')route();};document.head.append(s);}  /* local fallback; QB is only used once a Daily 5 starts, so re-open that page when it arrives */</script>
 <script src="track.js" defer></script>
+<script src="app.js?v=3" defer></script>
 <script src="daily.js"></script>
 <script>
 'use strict';

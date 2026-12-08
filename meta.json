@@ -58,6 +58,16 @@
     {
       "what": "All ItsDrDan YouTube transcripts",
       "where": "data/transcripts.json"
+    },
+    {
+      "what": "Study Hub phone app (installable web app): manifest, app icons, 📲 App sheet with install steps + Save a course for offline, offline note",
+      "where": "manifest.webmanifest, app.js, assets/app/",
+      "use": "Already on the hub (index.html). Open the sheet from anywhere with ddApp.open() or the ?app address."
+    },
+    {
+      "what": "Per-game offline file lists for Save for offline (pictures games name in code, practice banks, shared brand files)",
+      "where": "data/offline.json (built by tools/build_offline_list.js)",
+      "use": "Rerun ~/.local/node/bin/node games/tools/build_offline_list.js after adding a game or new art, then push games."
     }
   ]
 }

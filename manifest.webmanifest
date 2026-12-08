@@ -1,0 +1,22 @@
+{
+  "id": "/games/",
+  "name": "Dr. Dan's Chemistry Study Hub",
+  "short_name": "Dr. Dan Chem",
+  "description": "Free chemistry study games, video lessons, labs and study guides by ItsDrDan, in one app.",
+  "start_url": "/games/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6faf7",
+  "theme_color": "#f6faf7",
+  "categories": ["education"],
+  "icons": [
+    {"src": "assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Daily 5", "url": "/games/#/daily", "icons": [{"src": "assets/app/icon-192.png", "sizes": "192x192"}]},
+    {"name": "All games", "url": "/games/#/games", "icons": [{"src": "assets/app/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
