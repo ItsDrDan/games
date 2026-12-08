@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Celebration preview</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#fbf8f2;color:#2d3b45}h1{font-size:1.4rem}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px}button{font:600 1rem system-ui;padding:14px;border-radius:14px;border:2px solid #d8cfe8;background:#fff;cursor:pointer}
+button.big{grid-column:1/-1;background:#fff4d6;border-color:#e8c46a}.filler{height:900px;margin-top:20px;border-radius:14px;background:repeating-linear-gradient(#f3efe6 0 40px,#fbf8f2 40px 80px)}
+#out{margin:10px 0;font-weight:600}</style>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script><script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script></head>
+<body><h1>🎉 Celebration preview</h1><p>Tap one to see it. "Random" picks a different one each time; "Big" plays two at once.</p>
+<div class="grid">
+<button data-e="confetti">🎊 Confetti</button><button data-e="balloons">🎈 Balloons</button>
+<button data-e="fireworks">🎆 Fireworks</button><button data-e="sparkles">✨ Sparkles</button>
+<button data-e="bubbles">🫧 Bubbles</button><button data-e="emoji">🧪 Emoji rain</button>
+<button data-e="">🎲 Random</button><button data-e="" data-big="1">🏆 Big (streak / level up)</button></div>
+<div id="out"></div><div class="filler"></div>
+<script>document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const r=ddParty.celebrate(b.dataset.big?{big:true}:b.dataset.e?{effect:b.dataset.e}:{});document.getElementById('out').textContent=r?'Playing: '+r:'(reduced motion is on: no animation)'});</script>
+</body></html>

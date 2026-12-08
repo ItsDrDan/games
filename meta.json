@@ -18,6 +18,11 @@
       "use": "Call from the click handler: if(window.ddView) ddView.toQuestion(card) after Next; ddView.reveal(feedbackEl,{keep:optionsEl}) after Check. Never scrollIntoView({block:'start'}) in a game."
     },
     {
+      "what": "Celebrations: confetti, balloons that pop, fireworks, sparkles, bubbles, emoji rain (a different one each time; two at once for big moments). Drawn over the student's screen, also inside Canvas; skipped for reduced motion",
+      "where": "brand/party.v1.js (window.ddParty)",
+      "use": "<script src=\"https://itsdrdan.github.io/games/brand/party.v1.js\" defer></script>, then in the game's confetti(): if(window.ddParty&&ddParty.celebrate())return; for streaks/level-ups ddParty.celebrate({big:true}); one effect: {effect:'balloons'}. Preview: games/brand/party-demo.html"
+    },
+    {
       "what": "Number reading, sig figs, decimal-comma check, number display (fmt)",
       "where": "brand/chemparse.v2.js",
       "use": "Load without defer before the game script; never edit a published version"
