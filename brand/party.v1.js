@@ -12,9 +12,15 @@
    Streaks: games/track.js announces every answer on the page (a 'dd:answer' event; nothing extra is sent anywhere).
    At 5 and 10 right in a row, then every 10, the celebration for that answer is big. If the game's own celebration
    already started, a second effect joins it; if the game shows none, a big one plays on its own.
+   The count starts over on a wrong answer and when the game or the mode changes (the game and mode sent to ddTrack),
+   like the games' own streaks. ddParty.resetStreak() starts it over by hand (e.g. a game restarts the same mode).
+   ddParty.noStreak(fn) runs fn with its ddTrack calls left out of the streak: use it for survey answers or one tap
+   that sends several ddTrack rows (College Playbook check-ins), so one tap is never "5 in a row".
+   Safe: if anything here fails (e.g. Safari gives no canvas when memory is low), celebrate() returns null and the
+   game's own confetti() plays instead; nothing here ever throws into a game.
 
    Effects: confetti, balloons (they pop at the top), fireworks, sparkles, bubbles (rise and pop), emoji (🧪⚛️🎉 rain),
-   flametest (fireworks in real flame-test colors, each burst named for ~1.5 s: "Copper burns blue-green!").
+   flametest (fireworks in real flame-test colors, each burst named for ~1.5 s: "Copper ions glow blue-green!").
    Slow devices: frames are timed in groups of 10 while it plays; below ~30 fps the pieces are thinned out (and the glow
    dropped) right away and for the rest of the visit. Fast devices look the same. ddParty.perf() reports the setting.
    Drawn on one canvas over the student's screen, also inside Canvas (uses ddView.screen() from embed.js when it is
@@ -23,7 +29,7 @@
   if (window.ddParty) return;
   var COLS = ['#ff7d73', '#70b7e8', '#8fd8c8', '#f7c968', '#b9a3e6', '#f2a8c4', '#7fc98f'];
   var EMOJI = ['🧪', '⚛️', '🎉', '✨', '🔬', '🧬', '⭐', '🎈', '💡'];
-  var cv = null, ctx = null, frame = 0, last = '', active = [], lastAt = -1e9, bigNext = -1e9, streakBig = -1e9, soloT = 0, streak = 0, sGame = '';
+  var cv = null, ctx = null, frame = 0, last = '', active = [], lastAt = -1e9, bigNext = -1e9, streakBig = -1e9, soloT = 0, streak = 0, sGame = null, quiet = 0;
   var dens = 1, glow = true, fps = 0;   // slow-device thinning: share of pieces drawn, and the shadow glow (costly to draw)
   try { var sv = JSON.parse(sessionStorage.getItem('ddPartyPerf') || 'null'); if (sv && sv.d > 0 && sv.d < 1) { dens = sv.d; glow = false; } } catch (e) {}
   function keep(i) { return dens >= 1 || (i * 0.6180339887) % 1 < dens; }   // piece i is drawn? (evenly spread thinning)
@@ -37,12 +43,14 @@
     try { if (window.ddView && ddView.screen) return ddView.screen(); } catch (e) {}
     return { top: window.scrollY || 0, height: window.innerHeight };
   }
-  function stage() {
+  function stage() {   // returns null when there is no canvas to draw on (the caller then does nothing)
     if (!cv) {
-      cv = document.createElement('canvas'); cv.id = 'ddPartyCanvas'; cv.setAttribute('aria-hidden', 'true');
+      var c = document.createElement('canvas'), x = c.getContext && c.getContext('2d');
+      if (!x) return null;   // Safari can refuse a canvas when memory is low: try again next time
+      cv = c; ctx = x; cv.id = 'ddPartyCanvas'; cv.setAttribute('aria-hidden', 'true');
       cv.dataset.ddFloat = 'self';   // embed.js: placed here, not moved like the games' own layers
       cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;pointer-events:none;z-index:2147483000';
-      document.body.appendChild(cv); ctx = cv.getContext('2d');
+      document.body.appendChild(cv);
     }
     var w = document.documentElement.clientWidth || window.innerWidth, b = screenBox(), h = Math.max(200, Math.round(b.height)), d = dens < 1 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     if (inCanvas()) { cv.style.position = 'absolute'; cv.style.top = b.top + 'px'; }   // over the slice Canvas shows
@@ -158,7 +166,7 @@
       B.push({ x: w * (odd ? rnd(.58, .8) : rnd(.2, .42)), y: h * (odd ? rnd(.36, .44) : rnd(.13, .21)), t0: i * gap, f: f, R: R });
     }
     function caption(c, b, age) {   // a dark pill with white text: readable on light and dark game screens
-      var t = b.f.m + ' burns ' + b.f.say + '!', fs = w < 420 ? 14 : 16, a = age < 150 ? age / 150 : age > 1350 ? Math.max(0, (1500 - age) / 150) : 1;
+      var t = b.f.m + ' ions glow ' + b.f.say + '!', fs = w < 420 ? 14 : 16, a = age < 150 ? age / 150 : age > 1350 ? Math.max(0, (1500 - age) / 150) : 1;
       if (a <= 0) return;
       c.save(); c.globalAlpha = a; c.font = '700 ' + fs + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
       var tw = c.measureText(t).width, dot = fs * .7, pw = tw + dot + fs * 1.6, ph = fs * 2;
@@ -187,14 +195,17 @@
   };
   var NAMES = Object.keys(FX);
 
+  function stop() { active = []; try { if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); if (cv) cv.hidden = true; } catch (e) {} frame = 0; }
   function loop() {   // one animation loop draws every running effect
     if (frame) return;
     (function draw(now) {
-      if (!active.length || document.visibilityState === 'hidden') { active = []; if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); if (cv) cv.hidden = true; frame = 0; return; }
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      clock(now);
-      active = active.filter(function (a) { var ms = now - a.t0; if (ms > a.run.dur) return false; if (ms >= 0) a.run.draw(ctx, ms); return true; });
-      frame = requestAnimationFrame(draw);
+      try {
+        if (!active.length || document.visibilityState === 'hidden') { stop(); return; }
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        clock(now);
+        active = active.filter(function (a) { var ms = now - a.t0; if (ms > a.run.dur) return false; if (ms >= 0) a.run.draw(ctx, ms); return true; });
+        frame = requestAnimationFrame(draw);
+      } catch (e) { stop(); }   // a drawing error ends the celebration quietly
     })(performance.now());
   }
   /* Slow-device check: frames are timed in groups of 10 while a celebration plays (the first group starts at frame 3;
@@ -214,9 +225,11 @@
   function start(names, add) {
     fN = 0; fD = [];
     var sz = stage(), t0 = performance.now();
+    if (!sz) return false;
     if (!add) active = [];
     names.forEach(function (n) { active.push({ run: FX[n](sz.w, sz.h), t0: t0, name: n }); });
     loop();
+    return true;
   }
 
   function celebrate(o) {
@@ -233,10 +246,11 @@
       names = [pick(fresh)];
       if (big) { var more = pool.filter(function (n) { return n !== names[0]; }); if (more.length) names.push(pick(more)); }
     }
+    if (!start(names, false)) return null;   // no canvas: the game plays its own confetti instead
     last = names[0]; lastAt = now;
-    start(names, false);
     return names.join('+');
   }
+  function safeCelebrate(o) { try { return celebrate(o); } catch (e) { try { stop(); } catch (e2) {} return null; } }
 
   /* add a second effect to the celebration already on screen (a streak milestone that arrives just after it) */
   function joinIn() {
@@ -246,16 +260,22 @@
 
   function milestone(n) { return n === 5 || n === 10 || (n > 10 && n % 10 === 0); }
   addEventListener('dd:answer', function (e) {
-    var d = e.detail || {}, g = String(d.game || '');
-    if (g !== sGame) { sGame = g; streak = 0; }
-    if (!d.correct) { streak = 0; return; }
-    if (!milestone(++streak) || reduce() || document.visibilityState === 'hidden') return;
-    var now = performance.now();
-    streakBig = now; clearTimeout(soloT);                              // the game's celebration for this answer will be big,
-    if (now - lastAt < 1500 && active.length) { joinIn(); return; }   // or, if it already started, a second effect joins it
-    soloT = setTimeout(function () { if (streakBig > 0) { streakBig = -1e9; celebrate({ big: true }); } }, 700);   // or play one if none comes
+    try {
+      if (quiet) return;   // inside ddParty.noStreak(): not an answer for the streak
+      var d = e.detail || {}, g = String(d.game || '') + '|' + String(d.mode || '');
+      if (g !== sGame) { sGame = g; streak = 0; }   // a new game or mode starts a new streak, as the games' own do
+      if (!d.correct) { streak = 0; return; }
+      if (!milestone(++streak) || reduce() || document.visibilityState === 'hidden') return;
+      var now = performance.now();
+      streakBig = now; clearTimeout(soloT);                              // the game's celebration for this answer will be big,
+      if (now - lastAt < 1500 && active.length) { streakBig = -1e9; joinIn(); return; }   // or, if it already started, a second effect joins it
+      soloT = setTimeout(function () { if (streakBig > 0) { streakBig = -1e9; safeCelebrate({ big: true }); } }, 700);   // or play one if none comes
+    } catch (err) {}
   });
 
-  window.ddParty = { celebrate: celebrate, big: function () { bigNext = performance.now(); }, effects: NAMES.slice(), streak: function () { return streak; }, on: function () { return active.map(function (a) { return a.name; }); },
+  window.ddParty = { celebrate: safeCelebrate, big: function () { try { bigNext = performance.now(); } catch (e) {} }, effects: NAMES.slice(),
+    streak: function () { return streak; }, resetStreak: function () { streak = 0; },
+    noStreak: function (fn) { quiet++; try { return fn(); } finally { quiet--; } },
+    on: function () { return active.map(function (a) { return a.name; }); },
     perf: function () { return { density: dens, glow: glow, fps: fps }; } };
 })();
