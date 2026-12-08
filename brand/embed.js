@@ -114,10 +114,20 @@
     p.style.cssText = 'position:absolute;left:0;top:' + Math.max(0, Math.round(y)) + 'px;width:4px;height:' + (h || 1) + 'px;opacity:0;border:0;padding:0;margin:0;font-size:' + (f || 16) + 'px;line-height:' + (h || 1) + 'px;pointer-events:none;caret-color:transparent';
     document.body.appendChild(p); return p;
   }
+  // While the field holds focus, a game's own focus() call (often made in the same tap, e.g. on the Next button) would
+  // pull focus off it before the page has moved, cancelling the move. Hold such calls back and replay them at cleanup.
+  var parked = null, held = null;
   function cleanup(p, keep) {
+    parked = p; held = null;
     setTimeout(function () {          // give the browser time to move the page before the field goes away
-      try { if (document.activeElement === p) p.blur(); p.remove(); } catch (e) {}
-      try { if (keep && keep !== document.body && keep.isConnected && document.activeElement !== keep) keep.focus({ preventScroll: true }); } catch (e) {}
+      var a = document.activeElement, ours = a === p || a === document.body || !a, want = held;
+      parked = null; held = null;
+      try { if (a === p) p.blur(); p.remove(); } catch (e) {}
+      if (!ours) return;              // the student has tapped or tabbed somewhere else since: leave focus there
+      try {
+        if (want && want[0].isConnected) browser('focus').call(want[0], Object.assign({}, want[1] || {}, { preventScroll: true }));
+        else if (keep && keep !== document.body && keep.isConnected) browser('focus').call(keep, { preventScroll: true });
+      } catch (e) {}
     }, 300);
   }
   // Move the Canvas page so that frame y = t is the top of the screen
@@ -174,7 +184,11 @@
     else if (b === 'question') { if (d.top < v0 || d.top > v0 + H * 0.35) t = d.top - m; }
     else { if (d.top < v0 + m) t = d.top - m; else if (d.bottom > v0 + H - m) t = Math.min(d.bottom - H + m, d.top - m); }
     if (t != null && o.keep && t > v0) {   // never push `keep` off the top; if its top is already above the screen, keep its last 80 px on screen
-      var k = docRect(o.keep); t = Math.min(t, k.top >= v0 ? k.top - m : k.bottom - 80); if (t <= v0) t = null;
+      var k = docRect(o.keep), want = t; t = Math.min(t, k.top >= v0 ? k.top - m : k.bottom - 80);
+      // ...but the student must still see the start of `el` (right or wrong?): if the cap leaves it below the screen,
+      // scroll at least far enough to show its first 100 px (feedback first, question top second, on a short phone screen)
+      t = Math.max(t, Math.min(want, d.top + Math.min(100, d.bottom - d.top) + m - H));
+      if (t <= v0) t = null;
     }
     if (t != null) t = Math.max(t, 0);
     if (t == null || Math.abs(t - v0) < 6) return null;
@@ -204,7 +218,7 @@
     var r = el.getBoundingClientRect(), ins = topBar(el), t = plan({ v0: scrollY + ins, H: innerHeight - ins }, { top: r.top + scrollY, bottom: r.bottom + scrollY }, o);
     if (t != null) t -= ins;
     if (t == null) return false;
-    try { window.scrollTo({ top: t, behavior: reduce() ? 'auto' : 'smooth' }); } catch (e) { window.scrollTo(0, t); }
+    try { window.scrollTo({ top: t, behavior: reduce() ? 'auto' : (o.behavior || 'smooth') }); } catch (e) { window.scrollTo(0, t); }
     return true;
   }
   // After Next: the new question's top goes near the top of the screen, unless it is already in the top third
@@ -216,6 +230,8 @@
   function hook() {
     if (window.ddViewHooked) return; window.ddViewHooked = true; track();
     var E = Element.prototype, siv = E.scrollIntoView, sTo = window.scrollTo, sBy = window.scrollBy;
+    var HE = HTMLElement.prototype, foc = HE.focus;   // see cleanup(): hold a game's focus() while the page is moving
+    HE.focus = function (a) { if (parked && this !== parked) { held = [this, a]; return; } return foc.apply(this, arguments); };
     E.scrollIntoView = function (a) {
       if (!auto()) return siv.apply(this, arguments);
       if (!recent()) return;
