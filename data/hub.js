@@ -461,10 +461,6 @@ window.HUB_DATA = {
     [
      1087,
      "Final Tips"
-    ],
-    [
-     945,
-     "Tips and Conclusions"
     ]
    ]
   },
