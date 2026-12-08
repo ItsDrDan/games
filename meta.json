@@ -20,7 +20,7 @@
     {
       "what": "Celebrations: confetti, balloons that pop, fireworks, sparkles, bubbles, emoji rain (a different one each time; two at once for big moments). Drawn over the student's screen, also inside Canvas; skipped for reduced motion",
       "where": "brand/party.v1.js (window.ddParty)",
-      "use": "<script src=\"https://itsdrdan.github.io/games/brand/party.v1.js\" defer></script>, then in the game's confetti(): if(window.ddParty&&ddParty.celebrate())return; for streaks/level-ups ddParty.celebrate({big:true}); one effect: {effect:'balloons'}. Preview: games/brand/party-demo.html"
+      "use": "<script src=\"https://itsdrdan.github.io/games/brand/party.v1.js\" defer></script>, then in the game's confetti(): if(window.ddParty&&ddParty.celebrate())return; streaks are automatic (track.js announces each answer; big at 5, 10, then every 10); when a student finishes a quiz/mode or earns an achievement call ddParty.big() just before the game's confetti(); one effect: {effect:'balloons'}. Preview: games/brand/party-demo.html"
     },
     {
       "what": "Number reading, sig figs, decimal-comma check, number display (fmt)",

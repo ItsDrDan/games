@@ -5,6 +5,13 @@
           ddParty.celebrate({effect: 'balloons'})   one effect by name (see ddParty.effects)
           ddParty.celebrate({big: true})            two effects at once (streaks, level-ups, a finished quiz)
           ddParty.celebrate({effects: ['confetti','sparkles']})   pick only from these
+          ddParty.big()                            the next celebration (within 3 s) plays two effects: call it just
+                                                   before a game's own confetti() when a student finishes a quiz/mode,
+                                                   earns an achievement or levels up
+
+   Streaks: games/track.js announces every answer on the page (a 'dd:answer' event; nothing extra is sent anywhere).
+   At 5 and 10 right in a row, then every 10, the celebration for that answer is big. If the game's own celebration
+   already started, a second effect joins it; if the game shows none, a big one plays on its own.
 
    Effects: confetti, balloons (they pop at the top), fireworks, sparkles, bubbles (rise and pop), emoji (🧪⚛️🎉 rain).
    Drawn on one canvas over the student's screen, also inside Canvas (uses ddView.screen() from embed.js when it is
@@ -13,7 +20,7 @@
   if (window.ddParty) return;
   var COLS = ['#ff7d73', '#70b7e8', '#8fd8c8', '#f7c968', '#b9a3e6', '#f2a8c4', '#7fc98f'];
   var EMOJI = ['🧪', '⚛️', '🎉', '✨', '🔬', '🧬', '⭐', '🎈', '💡'];
-  var cv = null, ctx = null, frame = 0, last = '';
+  var cv = null, ctx = null, frame = 0, last = '', active = [], lastAt = -1e9, bigNext = -1e9, streakBig = -1e9, soloT = 0, streak = 0, sGame = '';
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function col() { return pick(COLS); }
@@ -125,29 +132,58 @@
   };
   var NAMES = Object.keys(FX);
 
+  function loop() {   // one animation loop draws every running effect
+    if (frame) return;
+    (function draw(now) {
+      if (!active.length || document.visibilityState === 'hidden') { active = []; if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); if (cv) cv.hidden = true; frame = 0; return; }
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      active = active.filter(function (a) { var ms = now - a.t0; if (ms > a.run.dur) return false; if (ms >= 0) a.run.draw(ctx, ms); return true; });
+      frame = requestAnimationFrame(draw);
+    })(performance.now());
+  }
+  function start(names, add) {
+    var sz = stage(), t0 = performance.now();
+    if (!add) active = [];
+    names.forEach(function (n) { active.push({ run: FX[n](sz.w, sz.h), t0: t0, name: n }); });
+    loop();
+  }
+
   function celebrate(o) {
     o = o || {};
     if (reduce() || document.visibilityState === 'hidden' || !document.body) return null;
+    var now = performance.now(), big = !!o.big;
+    if (now - bigNext < 3000) { big = true; bigNext = -1e9; }                                 // ddParty.big() just before
+    if (now - streakBig < 1000) { big = true; streakBig = -1e9; clearTimeout(soloT); }        // a streak milestone just before
     var pool = (o.effects || NAMES).filter(function (n) { return FX[n]; }); if (!pool.length) pool = NAMES;
     var names;
     if (o.effect && FX[o.effect]) names = [o.effect];
     else {
       var fresh = pool.filter(function (n) { return n !== last; }); if (!fresh.length) fresh = pool;
       names = [pick(fresh)];
-      if (o.big) { var more = pool.filter(function (n) { return n !== names[0]; }); if (more.length) names.push(pick(more)); }
+      if (big) { var more = pool.filter(function (n) { return n !== names[0]; }); if (more.length) names.push(pick(more)); }
     }
-    last = names[0];
-    var sz = stage(), runs = names.map(function (n) { return FX[n](sz.w, sz.h); }), dur = Math.max.apply(null, runs.map(function (r) { return r.dur; }));
-    cancelAnimationFrame(frame);
-    var t0 = performance.now();
-    (function draw(now) {
-      var ms = now - t0; ctx.clearRect(0, 0, sz.w, sz.h);
-      runs.forEach(function (r) { r.draw(ctx, ms); });
-      if (ms < dur && document.visibilityState !== 'hidden') frame = requestAnimationFrame(draw);
-      else { ctx.clearRect(0, 0, sz.w, sz.h); cv.hidden = true; frame = 0; }
-    })(t0);
+    last = names[0]; lastAt = now;
+    start(names, false);
     return names.join('+');
   }
 
-  window.ddParty = { celebrate: celebrate, effects: NAMES.slice() };
+  /* add a second effect to the celebration already on screen (a streak milestone that arrives just after it) */
+  function joinIn() {
+    var on = active.map(function (a) { return a.name; }), more = NAMES.filter(function (n) { return on.indexOf(n) < 0; });
+    if (!more.length || on.length > 1) return; start([pick(more)], true);
+  }
+
+  function milestone(n) { return n === 5 || n === 10 || (n > 10 && n % 10 === 0); }
+  addEventListener('dd:answer', function (e) {
+    var d = e.detail || {}, g = String(d.game || '');
+    if (g !== sGame) { sGame = g; streak = 0; }
+    if (!d.correct) { streak = 0; return; }
+    if (!milestone(++streak) || reduce() || document.visibilityState === 'hidden') return;
+    var now = performance.now();
+    streakBig = now; clearTimeout(soloT);                              // the game's celebration for this answer will be big,
+    if (now - lastAt < 1500 && active.length) { joinIn(); return; }   // or, if it already started, a second effect joins it
+    soloT = setTimeout(function () { if (streakBig > 0) { streakBig = -1e9; celebrate({ big: true }); } }, 700);   // or play one if none comes
+  });
+
+  window.ddParty = { celebrate: celebrate, big: function () { bigNext = performance.now(); }, effects: NAMES.slice(), streak: function () { return streak; }, on: function () { return active.map(function (a) { return a.name; }); } };
 })();
