@@ -169,7 +169,7 @@ window.HUB_DATA = {
     "1B"
    ],
    "url": "https://itsdrdan.github.io/equilibrium/",
-   "links": {"1B": "?course=1B", "1B/13": "?course=1B&mode=ice", "1B/15": "?course=1B&mode=ksp"}
+   "links": {"3A": "?course=3A", "1B": "?course=1B", "1B/13": "?course=1B&mode=ice", "1B/15": "?course=1B&mode=ksp"}
   },
   {
    "id": "acidbase",
