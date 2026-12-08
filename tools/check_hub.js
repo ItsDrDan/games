@@ -37,6 +37,18 @@ for (const g of D.games) {
   if (!Array.isArray(g.topics) || g.topics.length < 3) warn(`game "${g.id}" has fewer than 3 "topics" (search uses them to send students to the right game)`);
   if (g.blurb && g.blurb.length > 190) warn(`game "${g.id}" blurb is long (${g.blurb.length} characters)`);
   if (g.blurb && g.title && g.blurb.trim().toLowerCase() === g.title.trim().toLowerCase()) warn(`game "${g.id}" blurb only repeats the title`);
+  /* optional deep links: "links": {"1B": "?course=1B", "1B/13": "?course=1B&mode=ice"} (course, or course/chapter → query added to url on the play page) */
+  if (g.links !== undefined) {
+    if (typeof g.links !== 'object' || Array.isArray(g.links)) err(`game "${g.id}": "links" must be an object`);
+    else for (const [k, v] of Object.entries(g.links)) {
+      const [cid, chid] = k.split('/'), course = D.courses.find(c => c.id === cid);
+      if (!course) err(`game "${g.id}": links key "${k}" names no course`);
+      else if (!(g.courses || []).includes(cid)) err(`game "${g.id}": links key "${k}" is for a course the game does not list`);
+      else if (chid && !course.chapters.some(ch => ch.id === chid)) err(`game "${g.id}": links key "${k}" names no chapter`);
+      else if (chid && !(course.chapters.find(ch => ch.id === chid).games || []).includes(g.id)) warn(`game "${g.id}": links key "${k}" is for a chapter that does not list the game`);
+      if (typeof v !== 'string' || !/^\?[\w=&.%-]+$/.test(v)) err(`game "${g.id}": link "${k}" must be a query string like ?mode=lab`);
+    }
+  }
 }
 
 /* ---- videos ---- */
