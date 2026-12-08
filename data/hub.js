@@ -163,11 +163,13 @@ window.HUB_DATA = {
    "logo": "assets/games/equilibrium.webp",
    "title": "Equilibrium Park!",
    "icon": "equilibrium",
-   "blurb": "Watch reactions balance, stress them, and see Le Châtelier's principle happen, with a theme-park line model and live particle labs.", "topics": ["chemical equilibrium", "dynamic equilibrium", "forward and reverse reaction rates", "reversible reactions", "Le Chatelier's principle", "equilibrium shifts", "equilibrium constant K", "writing K expressions", "heterogeneous equilibrium", "effect of temperature on equilibrium", "effect of pressure and volume on equilibrium", "catalysts and equilibrium"],
+   "blurb": "Watch reactions balance, stress them, and see Le Châtelier's principle happen in live particle labs. CHEM 1B adds Q vs K, ICE tables, Ksp and complex ions.", "topics": ["chemical equilibrium", "dynamic equilibrium", "forward and reverse reaction rates", "reversible reactions", "Le Chatelier's principle", "equilibrium shifts", "equilibrium constant K", "writing K expressions", "heterogeneous equilibrium", "effect of temperature on equilibrium", "effect of pressure and volume on equilibrium", "catalysts and equilibrium", "reaction quotient Q", "Kp and Kc", "ICE tables", "small-x approximation", "Ksp and molar solubility", "common ion effect", "predicting precipitation", "selective precipitation", "complex ions and Kf", "coupled equilibria"],
    "courses": [
-    "3A"
+    "3A",
+    "1B"
    ],
-   "url": "https://itsdrdan.github.io/equilibrium/"
+   "url": "https://itsdrdan.github.io/equilibrium/",
+   "links": {"1B": "?course=1B", "1B/13": "?course=1B&mode=ice", "1B/15": "?course=1B&mode=ksp"}
   },
   {
    "id": "acidbase",
@@ -9283,7 +9285,7 @@ window.HUB_DATA = {
       "Le Châtelier's principle",
       "effect of concentration, pressure, volume, temperature, and catalysts"
      ],
-     "games": [],
+     "games": ["equilibrium"],
      "videos": [
       "qatdA_ALnx8",
       "-ie15qDdHjE",
@@ -9407,7 +9409,7 @@ window.HUB_DATA = {
       "amphoteric hydroxides",
       "qualitative analysis"
      ],
-     "games": [],
+     "games": ["equilibrium"],
      "videos": [
       "drIkMSVAE0A",
       "JbkiO-RLx6A"
