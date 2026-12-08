@@ -20,6 +20,11 @@ const C = require(path.join(__dirname, '..', 'data', 'chapters.js'));
 const FAST = process.argv.includes('--fast'), LINKS = process.argv.includes('--links');
 const fails = [], notes = [], seen = { states: 0, chapter: 0, slo: 0, hardest: 0, terms: 0 };
 const fail = m => { fails.push(m); console.log('FAIL ' + m); }, note = m => notes.push(m);
+/* Under this check's burst (126 page states, ~13 receiver calls each) Apps Script refuses some calls, and the refusal
+   has no CORS header. Playwright's WebKit reports such a fetch as a page error even though stats.html catches it
+   (tested 2026-12-08), so these are counted, not failed: the page's own fallbacks handle them. */
+const THROTTLED = /^(?:\w*Error: )?Fetch API cannot load https:[\s/]*script\.google\.com\/.* due to access control checks/;
+let throttled = 0;
 
 /* static server for the github folder (browsers can't open files on the iCloud Desktop directly) */
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
@@ -84,7 +89,7 @@ function compare(label, shown, counted, min) {
   const courses = FAST ? ['3A'] : ['', '3A', '3B', '1A', '1B', '28A', '28B'], widths = FAST ? [390] : [390, 1280], ranges = FAST ? [30] : [7, 30, 120];
   for (const w of widths) {
     const page = await b.newPage({ viewport: { width: w, height: 900 } }); const errs = [];
-    page.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+    page.on('pageerror', e => { const m = String(e); if (THROTTLED.test(m)) throttled++; else errs.push(m.slice(0, 160)); });
     for (const d of ranges) for (const c of courses) for (const tab of ['overview', 'questions', 'explore']) {
       const label = `${w}px ${c || 'all'} ${d}d ${tab}`;
       const r = await checkState(page, `${base}?days=${d}${c ? '&course=' + c : ''}${tab !== 'overview' ? '&tab=' + tab : ''}`, label);
@@ -105,7 +110,12 @@ function compare(label, shown, counted, min) {
       await page.goto(`${base}?course=${c}`, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => typeof SUM !== 'undefined' && SUM, null, { timeout: 60000 });
       if (!(await page.evaluate(c => [...document.getElementById('fCourse').options].some(o => o.value === c), c))) { note(`${c}: no practice yet, so it isn't in the class menu (skipped)`); continue; }
-      try { await page.waitForFunction(() => typeof TERMS !== 'undefined' && TERMS && document.querySelector('#terms .termt, #terms .empty:not(:empty)') && !/Loading/.test(document.getElementById('terms').innerText), null, { timeout: 60000 }); } catch (e) { fail(`${w}px ${c} terms: panel never loaded`); continue; }
+      const termsLoaded = () => page.waitForFunction(() => typeof TERMS !== 'undefined' && TERMS && document.querySelector('#terms .termt, #terms .empty:not(:empty)') && !/Loading/.test(document.getElementById('terms').innerText), null, { timeout: 60000 }).then(() => true, () => false);
+      if (!(await termsLoaded())) {   /* one retry after a pause: a throttled ?terms=1 call leaves the panel empty until the next load */
+        note(`${w}px ${c} terms: first load failed (receiver busy); retried`); await page.waitForTimeout(20000);
+        await page.goto(`${base}?course=${c}`, { waitUntil: 'domcontentloaded' });
+        if (!(await termsLoaded())) { fail(`${w}px ${c} terms: panel never loaded (twice)`); continue; }
+      }
       if (!(await page.$('#terms .termt'))) { const msg = await page.$eval('#terms', e => e.innerText); if (!/No practice saved/.test(msg)) fail(`${w}px ${c} terms: shows "${msg.slice(0, 80)}"`); continue; }
       const t = await page.evaluate(c => {
         const ts = TERMS.topics.filter(x => String(x.course || '').replace(/^CHEM\s*/, '') === c), terms = [...new Set(ts.map(x => x.term))].sort((a, b) => termKey(a) - termKey(b)).slice(-4);
@@ -130,6 +140,7 @@ function compare(label, shown, counted, min) {
     console.log('checked', new Set(list).size, 'links');
   }
   await b.close(); server.close();
+  if (throttled) note(`${throttled} receiver call(s) refused under load (Apps Script busy); the page handled them`);
   notes.slice(0, 10).forEach(n => console.log('note ' + n));
   console.log('checked: ' + Object.entries(seen).map(([k, v]) => v + ' ' + k).join(', '));
   if (!seen.chapter || !seen.terms) fail('nothing was compared (did the data load?)');
