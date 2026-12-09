@@ -40,7 +40,7 @@
     const U = `(?:\\((?:[^()<>]|<su[bp]>[^<]*</su[bp]>|\\((?:[^()<>]|<su[bp]>[^<]*</su[bp]>)*\\))*\\)|\\[[^\\]<>]*\\]|√?\\d[\\d.,]*(?: ?× ?10[${SUP}]+)?|\\d*(?:Δ?(?:${varAlt})°?[₀-₉]*)+(?![A-Za-z]))(?:<su[bp]>[^<]*</su[bp]>|[${SUB}${SUP}])*`;
     const OP = `(?:${U})+${unit}`;
     const fr = new RegExp(`(${OP}) (/|÷) (${OP})`, 'g');
-    const mathStart = new RegExp(`^(?:(?:${varAlt})(?![A-Za-z])|Δ|√|\\[|\\(|\\d|−|-)`);
+    const mathStart = new RegExp(`^(?:(?:${varAlt})(?![A-Za-z])|Δ|√|\\[|\\(|\\d(?![\\d.,]*[′'])|−)`);
     const prose = new RegExp(`\\b(so|the|is|are|because|then|this|that|over|each|as|with|of|to|from|for|only|in|In|and|or|by|if|when|not|after|we|you|your|it|its|was|were|has|have|which|than|use|Use|gives|means|per|times|into|on|at|be|${C.prose.map(esc).join('|') || '(?!)'})\\b`);
     VONE = new RegExp(vars.join('|') || '(?!)', 'g');
     RX = { it, fr, mathStart, prose, varAlt };
@@ -106,10 +106,10 @@
   const strip = s => s.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
 
   /* chemical equation: formula terms joined by + on both sides of → or ⇌, nothing else */
-  const TERM = `(?:\\d+ ?)?(?:[A-Z][A-Za-z${SUB}${SUP}()\\[\\]·]*|e[⁻−-]|hν|energy|heat)(?: ?\\((?:s|l|g|aq)\\))?`;
+  const TERM = `(?:\\d+ ?)?(?:[A-Z][A-Za-z0-9${SUB}${SUP}()\\[\\]·+−-]*?|e[⁻−-]|hν|energy|heat)(?: ?\\((?:s|l|g|aq)\\))?`;
   const CHEM = new RegExp(`^${TERM}(?: \\+ ${TERM})* (?:→|⇌|⟶|⇄) ${TERM}(?: \\+ ${TERM})*$`);
-  function isMath(t) { return RX.mathStart.test(t) && /[=≈]/.test(t) && !RX.prose.test(t.replace(/\b[a-z]{1,3}\/[a-z]+\b/g, '')); }
-  function isChem(t) { return C.chem && CHEM.test(t); }
+  function isMath(t) { return RX.mathStart.test(t) && / [=≈] /.test(t) && !/: \S/.test(t) && !RX.prose.test(t.replace(/\b[a-z]{1,3}\/[a-z]+\b/g, '')); }
+  function isChem(t) { return C.chem && CHEM.test(t) && !t.split(/ (?:\+|→|⇌|⟶|⇄) /).every(x => /^[ACGTU]+$/.test(x.replace(/[()\s]/g, ''))); }
 
   function disp(w) {
     if (!w) return w;
@@ -118,14 +118,14 @@
     return String(html).split(/(<br\s*\/?>|<div[\s\S]*?<\/div>|<table[\s\S]*?<\/table>|<svg[\s\S]*?<\/svg>|<ul[\s\S]*?<\/ul>|<ol[\s\S]*?<\/ol>|<p[^>]*>|<\/p>)/).map(seg => {
       if (!seg || /^<(br|div|table|svg|ul|ol|p|\/p)/.test(seg)) return seg;
       /* each sentence on its own: math or chemical-equation sentences become centered lines */
-      const pieces = seg.split(/(?<=[.;!?])\s+(?=\S)/);
+      const pieces = seg.split(/(?<=[.!?])\s+(?=\S)/);
       return pieces.map(p => {
-        const body = p.replace(/[.;]\s*$/, ''), t = strip(body);
+        const body = p.replace(/\.\s*$/, ''), t = strip(body);
         if (t && (isMath(t) || isChem(t))) return `<span class="dd-eq">${nw(body.trim())}</span>\u0001`;
         /* prose that ends in a worked line ("…, so x = 0.25."): center that last line */
-        if (!/ · /.test(p)) for (const sm of p.matchAll(/, so |: so |, giving |: /g)) {
+        if (!/ · |;/.test(p)) for (const sm of p.matchAll(/, so |: so |, giving |: /g)) {
           const head = p.slice(0, sm.index + sm[0].length), rest = p.slice(sm.index + sm[0].length).replace(/\.\s*$/, ''), mt = strip(rest);
-          if (/[=≈→⇌]/.test(mt) && (isMath(mt) || isChem(mt)) && !/[,;:]/.test(mt)) return `${head.replace(/ $/, '')}<span class="dd-eq">${nw(rest)}</span>\u0001`;
+          if (/[=≈→⇌]/.test(mt) && (isMath(mt) || isChem(mt)) && !/[,;:]/.test(mt) && (mt.match(/\(/g) || []).length === (mt.match(/\)/g) || []).length) return `${head.replace(/ $/, '')}<span class="dd-eq">${nw(rest)}</span>\u0001`;
         }
         return p;
       }).join(' ').replace(/\u0001 /g, '\u0001');
