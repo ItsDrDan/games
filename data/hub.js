@@ -172,6 +172,7 @@ window.HUB_DATA = {
    "links": {"3A": "?course=3A", "1B": "?course=1B", "1B/13": "?course=1B&mode=ice", "1B/15": "?course=1B&mode=ksp"}
   },
   {"id": "kinetics", "logo": "assets/games/kinetics.webp", "title": "Rate Race! (Chemical Kinetics)", "icon": "timer", "blurb": "Race molecules in a live collision sim, find rate laws from data, pick the straight-line plot, climb the activation-energy hill, and build mechanisms.", "topics": ["reaction rates", "collision theory", "activation energy", "effect of concentration on rate", "effect of temperature on rate", "catalysts", "method of initial rates", "rate laws and reaction order", "rate constant and its units", "integrated rate laws", "half-life", "zero, first and second order plots", "energy diagrams", "Arrhenius equation", "reaction mechanisms", "rate-determining step", "intermediates and catalysts in mechanisms"], "courses": ["1B", "3A"], "url": "https://itsdrdan.github.io/kinetics/", "links": {"3A": "?course=3A&mode=track", "3A/13": "?course=3A&mode=track"}},
+  {"id": "solids", "logo": "assets/games/solids.webp", "title": "Cell Block Party! (Solids & Unit Cells)", "icon": "lattice", "blurb": "Sort the four kinds of solids, spin 3-D unit cells, do the cell math, build ionic crystals and bounce X-rays off them with Bragg's law.", "topics": ["types of solids", "ionic, metallic, network and molecular solids", "crystalline vs amorphous", "crystal defects", "simple cubic, BCC and FCC unit cells", "counting atoms per unit cell", "coordination number", "packing efficiency", "closest packing (hcp, ccp)", "edge length, radius and density", "ionic crystal structures", "tetrahedral and octahedral holes", "radius ratio rule", "X-ray diffraction and Bragg's law"], "courses": ["1A"], "url": "https://itsdrdan.github.io/solids/"},
   {"id": "coordination", "logo": "assets/games/coordination.webp", "title": "Crystal Field Day! (Transition Metals)", "icon": "complex", "blurb": "Name complex ions, count d electrons, build chelates and isomers, and split the d orbitals to explain spin, magnetism and color.", "topics": ["transition metals", "coordination compounds", "complex ions", "naming coordination compounds", "ligands and denticity", "chelates and the chelate effect", "coordination number", "oxidation state of the metal", "d-electron count", "geometric (cis/trans, fac/mer) isomers", "optical isomers", "crystal field theory", "high spin vs low spin", "spectrochemical series", "paramagnetic vs diamagnetic", "color wheel and complementary colors", "crystal field splitting energy"], "courses": ["1B"], "url": "https://itsdrdan.github.io/coordination/"},
   {
    "id": "acidbase",
@@ -9083,7 +9084,8 @@ window.HUB_DATA = {
      ],
      "games": [
       "thermochemistry",
-      "IMF"
+      "IMF",
+      "solids"
      ],
      "videos": [
       "RNQKJ1hnHes",
