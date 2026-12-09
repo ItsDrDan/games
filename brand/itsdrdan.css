@@ -33,3 +33,54 @@ h1,h2,h3{font-weight:600}
 /* focus + motion */
 :focus-visible{outline:3px solid #9fb0ff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* ============ Button + directions standard (Dr. Dan approved, pilot 2026-12-08) ============
+   One filled button on screen at a time. Opt-in class names, so nothing changes in a game until it uses them.
+   Primary  .dd-btn          Check Answer, which turns into Next Question → under the explanation; Start
+   Helper   .dd-btn-soft     with .dd-hint (💡 Hint) or .dd-show (👀 Show answer): same words and colors in every game
+   Quiet    .dd-btn-quiet    Skip ↻, 🧭 Tour, More tips, Reference, Video, Another example, Reset
+   Layout   .dd-answer       Check across the top, Hint + Show answer side by side under it
+            .dd-steps        directions: an <ol> of at most 3 short steps
+            .dd-tips         <details> "More tips ▾" that holds the longer how-to text
+            .dd-group        a mode-group label: <h3 class="dd-group"><i>1</i> Learn</h3> (Learn → Practice → Test yourself)
+            .dd-start        a small "Start here" tag on the first Learn mode
+   Every one is at least 44 px tall. Games keep their own .btn rules; these win because this sheet loads after them. */
+.dd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:12px 20px;border:0;border-radius:14px;
+  background:var(--accent);color:#fff;font:600 18px/1.15 var(--font-display);letter-spacing:.005em;box-shadow:0 3px 0 var(--accent-d);cursor:pointer;text-align:center;text-decoration:none}
+.dd-btn:hover:not(:disabled){background:var(--accent-d)}
+.dd-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--accent-d)}
+.dd-btn-soft{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line2);
+  background:#fff;color:var(--ink);font:800 15px/1.15 var(--font);cursor:pointer;box-shadow:none;text-align:center}
+.dd-btn-soft.dd-hint{background:var(--amber);border-color:var(--amber-line);color:var(--amber-ink)}
+.dd-btn-soft.dd-show{background:var(--lav);border-color:#d9cff5;color:#5a4a99}
+.dd-btn-quiet{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line2);
+  background:#fff;color:var(--accent-d);font:800 14px/1.1 var(--font);cursor:pointer;box-shadow:none;text-align:center;text-decoration:none}
+.dd-btn-quiet:hover:not(:disabled),.dd-btn-soft:hover:not(:disabled){filter:brightness(.97)}
+.dd-btn:disabled,.dd-btn-soft:disabled,.dd-btn-quiet:disabled{opacity:.5;cursor:default}
+.dd-btn[hidden],.dd-btn-soft[hidden],.dd-btn-quiet[hidden]{display:none}
+.dd-wide{width:100%}
+.dd-answer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.dd-answer>.dd-btn{grid-column:1/-1}
+.dd-answer>.dd-btn-quiet{min-height:44px}
+/* directions */
+.dd-steps{list-style:none;display:flex;gap:6px;margin:8px 0;padding:0}
+.dd-steps>li{flex:1 1 0;min-width:0;display:flex;align-items:flex-start;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 8px;
+  font:700 13.5px/1.25 var(--font);color:var(--muted)}
+.dd-steps>li>i{font-style:normal;flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11.5px;font-weight:900;margin-top:-1px}
+.dd-steps b{color:var(--ink)}
+.dd-help{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:6px 0 4px}
+.dd-help .ddtour-btn{margin:0!important;min-height:44px!important}
+details.dd-tips{flex:1 1 auto;min-width:0}
+details.dd-tips>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line2);
+  background:#fff;color:var(--accent-d);font:800 14px/1.1 var(--font);cursor:pointer}
+details.dd-tips>summary::-webkit-details-marker{display:none}
+details.dd-tips>summary::after{content:"▾";font-size:12px}
+details.dd-tips[open]>summary::after{content:"▴"}
+details.dd-tips>div,details.dd-tips>ul{margin:8px 0 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px 10px 30px;font-size:14.5px;line-height:1.5}
+details.dd-tips>div{padding-left:14px}
+/* mode groups: Learn → Practice → Test yourself */
+.dd-group{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font:800 12.5px/1 var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.dd-group>i{font-style:normal;letter-spacing:0;display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--accent-soft);color:var(--accent-d);font-size:12px}
+.dd-group small{text-transform:none;letter-spacing:0;font-weight:700;font-size:12.5px}
+.dd-start{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;font:800 11px/1.4 var(--font);letter-spacing:.02em;vertical-align:2px;white-space:nowrap}
+@media(max-width:420px){.dd-steps>li{font-size:12.5px;padding:6px 7px}.dd-btn{font-size:17px}}

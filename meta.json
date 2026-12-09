@@ -43,6 +43,11 @@
       "use": "ddIcon(name)"
     },
     {
+      "what": "Button + directions standard (one filled button at a time; Learn → Practice → Test yourself)",
+      "where": "brand/itsdrdan.css (.dd-btn, .dd-btn-soft .dd-hint/.dd-show, .dd-btn-quiet, .dd-answer, .dd-steps, .dd-tips, .dd-group, .dd-start)",
+      "use": "Check Answer .dd-btn; Hint/Show answer .dd-btn-soft in .dd-answer; Skip ↻/Video .dd-btn-quiet; <ol class=dd-steps> with at most 3 steps; see game-template.html and STYLE-GUIDE.md. Piloted in dosage, sigfig, stoichiometry (2026-12-08)"
+    },
+    {
       "what": "Anonymous practice stats for the Professor Hub and My progress",
       "where": "track.js",
       "use": "ddTrack({game, course, mode, topic, correct, slip}) once per question"
