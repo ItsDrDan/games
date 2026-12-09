@@ -104,6 +104,7 @@
     '.ddfb-float.gone{opacity:0;pointer-events:none;transform:translateY(12px)}',
     '.ddfb-float.covers{opacity:0;pointer-events:none}',
     '@media (max-width:560px){.ddfb-float{padding:0;width:52px;height:52px;justify-content:center}.ddfb-float span{display:none}.ddfb-star{width:44px;height:44px}}',
+    '@media (max-width:360px){.ddfb-float{right:6px;bottom:6px;width:44px;height:44px;box-shadow:0 2px 0 var(--fb-edge)}.ddfb-float svg{width:19px;height:19px}}',   /* small phones: a smaller bubble tucked into the corner covers less text */
     '@media print{.ddfb,.ddfb-float{display:none!important}}'
   ].join('');
   (document.head || document.documentElement).appendChild(css);
