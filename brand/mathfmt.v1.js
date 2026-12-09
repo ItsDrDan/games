@@ -180,8 +180,8 @@
 .dd-fr>span:first-child{border-bottom:1.6px solid currentColor;padding-bottom:1px}
 .dd-fr>span:last-child{padding-top:1px}
 .dd-fr .dd-fr{font-size:.9em}
-.dd-eq{display:block;width:fit-content;max-width:100%;min-width:0;box-sizing:border-box;margin:6px auto;padding:.1em .6em;text-align:center;background:#ffffffd0;border:1px solid #d6e6dc;border-radius:12px;line-height:2;font-weight:600;overflow-wrap:anywhere;color:inherit}
-.dd-eq .dd-nw{display:inline-block;white-space:nowrap;max-width:100%}
+.dd-eq{display:block;width:fit-content;max-width:100%;min-width:0;box-sizing:border-box;margin:6px auto;padding:.1em .6em;text-align:center;background:#ffffffd0;border:1px solid #d6e6dc;border-radius:12px;line-height:2;font-weight:600;overflow-wrap:anywhere;white-space:normal;color:inherit}
+.dd-eq .dd-nw{display:inline-block;max-width:100%}
 .dd-eq .dd-fr{font-size:.92em}
 .dd-so{display:block;text-align:center;font-size:.92em;opacity:.75;margin:-4px 0}
 i.dd-v{font-family:"Times New Roman",Times,Georgia,serif;font-style:italic;font-size:1.14em;font-weight:inherit;line-height:1;padding:0 .04em}`;
