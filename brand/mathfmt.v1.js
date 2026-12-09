@@ -28,10 +28,10 @@
   function build() {
     const vars = C.vars.slice().sort((a, b) => b.length - a.length).map(esc);
     const coef = new Set(C.coef);
-    const lb = "(?<![A-Za-z0-9’'#&;_])", la = `(?![A-Za-z${SUB}${SUP}’'_])`;
     const tok = `(?:(?:${vars.join('|') || '(?!)'})[₀-₉]*)+`;
     const coefAlt = C.coef.length ? C.coef.map(esc).join('|') : '(?!)';
-    const parts = vars.length ? [`(?<![A-Za-z’'#&;_₀-₉⁰-⁹])(?=(?:${coefAlt})|(?<!\\d)(?<!\\d ))(${tok})(?![A-Za-z₀-₉’'_⁺⁻])(?![⁰-⁹]+[⁺⁻])`] : [];
+    /* no lookbehind (Safari before iOS 16.4 cannot parse it): the guards on what comes before a variable live in varOk() */
+    const parts = vars.length ? [`(${tok})(?![A-Za-z₀-₉’'_⁺⁻])(?![⁰-⁹]+[⁺⁻])`] : [];
     if (C.delta) parts.unshift(`Δ([${esc(C.delta)}])(?![A-Za-z])`);
     const it = parts.length ? new RegExp(parts.join('|'), 'g') : null;
     const varAlt = vars.length ? vars.join('|') : '(?!)';
@@ -43,7 +43,7 @@
     const mathStart = new RegExp(`^(?:(?:${varAlt})(?![A-Za-z])|(?:pH|pOH|pK[ab]?|log|ln|mol|M|E°|K)(?![A-Za-z])|(?:${varAlt}|Σ|[A-Z]{1,3})[A-Za-z₀-₉]{0,5}(?:\\([^)]*\\))? ?[=≈] (?=[^.;]*\\d)(?![^.;]*, [a-z])(?![^.;]*\\b(?!(?:mol|atm|torr|mmHg|kPa|min|days?|hours?|cal|kcal)\\b)[a-z]{3,})|-\\d|Δ|√|\\[|\\(|\\d(?![\\d.,]*[′'])|−)`);
     const prose = new RegExp(`\\b(so|the|is|are|because|then|this|that|over|each|as|with|of|to|from|for|only|in|In|and|or|by|if|when|not|after|we|you|your|it|its|was|were|has|have|which|than|use|Use|gives|means|per|times|into|on|at|be|${C.prose.map(esc).join('|') || '(?!)'})\\b`);
     VONE = new RegExp(vars.join('|') || '(?!)', 'g');
-    RX = { it, fr, mathStart, prose, varAlt, vstart: new RegExp(`^(?:${varAlt})(?![a-z])`) };
+    RX = { it, itVar: vars.length > 0, coefAt: new RegExp(`(?:${coefAlt})`, 'y'), fr, mathStart, prose, varAlt, vstart: new RegExp(`^(?:${varAlt})(?![a-z])`) };
   }
 
   function config(o) { Object.assign(C, o || {}); for (const k of ['vars', 'coef', 'units', 'prose']) C[k] = [].concat(C[k] || []); build(); return api; }
@@ -51,10 +51,31 @@
   const bare = a => /^\([^()]*\)$/.test(a) ? a.slice(1, -1) : a;
   /* A phase label: the variable sits alone inside parentheses, (s) (l) (g) */
   const EL2 = new Set('He Li Be Ne Na Mg Al Si Cl Ar Ca Sc Ti Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te Xe Cs Ba La Ce Hf Ta Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa Np Pu Am'.split(' '));
+  /* What comes before a variable (same rules as the old lookbehinds): not right after a letter, ’ ' # & ; _ or a
+     subscript/superscript digit, and not right after a number ("298 K", "30s") unless the variable is a coef. */
+  const NOT_BEFORE = /[A-Za-z’'#&;_₀-₉⁰-⁹]/;
+  function varOk(src, p) {
+    if (p > 0 && NOT_BEFORE.test(src[p - 1])) return false;
+    RX.coefAt.lastIndex = p;
+    if (RX.coefAt.test(src)) return true;
+    return !(p > 0 && /\d/.test(src[p - 1])) && !(p > 1 && src[p - 1] === ' ' && /\d/.test(src[p - 2]));
+  }
+  /* text.replace(RX.it, fn), except a variable match that fails varOk() is skipped and the search goes on from the next character */
+  function replaceIt(text, fn) {
+    const re = RX.it; let out = '', last = 0, mt;
+    re.lastIndex = 0;
+    while ((mt = re.exec(text))) {
+      const p = mt.index;
+      if (RX.itVar && mt[mt.length - 1] !== undefined && !varOk(text, p)) { re.lastIndex = p + 1; continue; }
+      out += text.slice(last, p) + fn(...mt, p, text);
+      last = re.lastIndex = p + mt[0].length;
+    }
+    return out + text.slice(last);
+  }
   function italic(text, prev, nextTag, nextText, afterSub) {
     if (!RX.it) return text;
     prev = prev || ''; nextTag = nextTag || ''; nextText = nextText || ''; afterSub = afterSub || '';
-    return text.replace(RX.it, (m, ...g) => {
+    return replaceIt(text, (m, ...g) => {
       const off = g[g.length - 2], src = g[g.length - 1];
       if (C.delta && g[0] && m[0] === 'Δ') return 'Δ<i class="dd-v">' + g[0] + '</i>';
       const before = src.slice(0, off), after = src.slice(off + m.length);
@@ -132,7 +153,9 @@
       if (!seg || /^<(br|div|table|svg|ul|ol|p|\/p)/.test(seg)) return seg;
       /* each sentence on its own: math or chemical-equation sentences become centered lines */
       const pieces = [];
-      for (const x of seg.split(/(?<![\d][.])(?<=[.!?])\s+(?=\S)|(?<=\d[.])\s+(?=[A-Z])/)) {
+      /* split after . ! ? and the spaces that follow; after "<digit>." only when a capital letter comes next (no lookbehind: old iPhones) */
+      const marked = seg.replace(/([.!?])\s+(?=(\S))/g, (m, pt, nx, off, src) => pt === '.' && /\d/.test(src[off - 1] || '') && !/[A-Z]/.test(nx) ? m : pt + '\u0002');
+      for (const x of marked.split('\u0002')) {
         const open = pieces.length && (pieces[pieces.length - 1].match(/<(?:b|strong|em|i|span|sup|sub|a|u|small)\b[^>]*>/gi) || []).length > (pieces[pieces.length - 1].match(/<\/(?:b|strong|em|i|span|sup|sub|a|u|small)>/gi) || []).length;
         if (open) pieces[pieces.length - 1] += ' ' + x; else pieces.push(x);
       }
