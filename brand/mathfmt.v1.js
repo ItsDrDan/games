@@ -127,7 +127,11 @@
     return String(html).split(/(<br\s*\/?>|<div[\s\S]*?<\/div>|<table[\s\S]*?<\/table>|<svg[\s\S]*?<\/svg>|<ul[\s\S]*?<\/ul>|<ol[\s\S]*?<\/ol>|<p[^>]*>|<\/p>)/).map(seg => {
       if (!seg || /^<(br|div|table|svg|ul|ol|p|\/p)/.test(seg)) return seg;
       /* each sentence on its own: math or chemical-equation sentences become centered lines */
-      const pieces = seg.split(/(?<=[.!?])\s+(?=\S)/);
+      const pieces = [];
+      for (const x of seg.split(/(?<![\d][.])(?<=[.!?])\s+(?=\S)|(?<=\d[.])\s+(?=[A-Z])/)) {
+        const open = pieces.length && (pieces[pieces.length - 1].match(/<(?:b|strong|em|i|span|sup|sub|a|u|small)\b[^>]*>/gi) || []).length > (pieces[pieces.length - 1].match(/<\/(?:b|strong|em|i|span|sup|sub|a|u|small)>/gi) || []).length;
+        if (open) pieces[pieces.length - 1] += ' ' + x; else pieces.push(x);
+      }
       return pieces.map(p => {
         const body = p.replace(/\.\s*$/, ''), t = strip(body);
         const so = body.split(/, so (?=\S)/);
@@ -152,7 +156,7 @@
     const b = cnt(tags(String(before).replace(/<(?![a-zA-Z\/!])/g, ''))), a = cnt(tags(String(after).replace(/<span class="dd-(?:fr|eq|nw|so)">|<i class="dd-v">/g, '').replace(/<span>(?=[\s\S])/g, '')));
     /* tags must nest: <b>1.8</span> <span>× 10</b> is a crossed tag */
     const st = [];
-    for (const m of String(after).matchAll(/<(\/?)([a-z0-9]+)[^>]*>/gi)) { const t = m[2].toLowerCase(); if (/^(br|img|input|hr|wbr)$/.test(t)) continue; if (!m[1]) st.push(t); else if (st.pop() !== t) { out.push('crossed tags near </' + t + '>'); break; } }
+    for (const m of String(after).matchAll(/<(\/?)([a-z0-9]+)[^>]*?(\/?)>/gi)) { const t = m[2].toLowerCase(); if (m[3] || /^(br|img|input|hr|wbr|meta|link|source|col|area)$/.test(t)) continue; if (!m[1]) st.push(t); else if (st.pop() !== t) { out.push('crossed tags near </' + t + '>'); break; } }
     const s = String(after), opens = (s.match(/<span\b/g) || []).length, closes = (s.match(/<\/span>/g) || []).length;
     if (opens !== closes) out.push(`unbalanced spans (${opens} open, ${closes} close)`);
     if ((s.match(/<i\b/g) || []).length !== (s.match(/<\/i>/g) || []).length) out.push('unbalanced <i>');
