@@ -8,6 +8,11 @@
   "kind": "not a study game: keep off the Study Hub and the FCC-Chem/tools catalog",
   "provides": [
     {
+      "what": "ddMath: OpenStax-style math typesetting for game text (italic variables, stacked fractions, centered equation lines and chemical equations, phone-safe wrapping) with a wording-unchanged verifier",
+      "where": "brand/mathfmt.v1.js (window.ddMath; also require()-able in Node)",
+      "use": "<script src=\"https://itsdrdan.github.io/games/brand/mathfmt.v1.js\"></script>; ddMath.config({vars:[\"P\",\"V\",\"n\",\"T\"], delta:\"H\"}); ddMath.disp(why) for explanations, ddMath.ts(text) for prompts/options/hints, ddMath.eq()/fr()/v() for explicit markup; in a check, ddMath.verify(before, after) must return []. CSS is injected automatically (dd- classes)."
+    },
+    {
       "what": "Canvas iframe auto-height + \"Rate this game\" button",
       "where": "brand/embed.js",
       "use": "<script src=\"https://itsdrdan.github.io/games/brand/embed.js\" defer></script>"

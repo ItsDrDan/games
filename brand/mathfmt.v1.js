@@ -1,0 +1,143 @@
+/* ddMath — OpenStax-style math typesetting for game text (ItsDrDan shared file, v1).
+   Load:  <script src="https://itsdrdan.github.io/games/brand/mathfmt.v1.js"></script>
+   Display only: run it on the HTML string just before it goes into the page. Never grade from its output.
+
+   ddMath.config({vars:['P','V','n','T','R'], delta:'HTSGn', coef:['x'], units:['atm','kPa']})
+       vars  : variables to set in italic (single letters or short tokens such as 'RT' or 'λ').
+               Guards are built in: not inside a word, not in a formula (K₂O, K⁺), not a phase label ((s), (l), (g)),
+               and not a unit after a number (298 K, 30 s, 5 g) unless the variable is listed in coef.
+       delta : letters that are italic after Δ (ΔH → Δ<i>H</i>).
+       coef  : variables that may follow a number (2x, 3n).
+       units : extra unit words that may follow a number inside a fraction operand.
+       prose : extra words that mark a line as prose (it then stays left-aligned).
+   ddMath.ts(html)    italic variables; "a / b" and "a ÷ b" between math terms become stacked fractions.
+   ddMath.disp(html)  ts() plus: the math lines of a worked answer become centered display equations,
+                      and (chem:true, default) a chemical equation on its own sentence line is centered.
+   ddMath.eq(text)    one centered equation line (wraps only before =, ≈, →, ⇌, × on narrow screens).
+   ddMath.fr(a,b)     a stacked fraction.   ddMath.v(x)  an italic variable.
+   ddMath.plain(html) the text a student reads (tags, spaces, "/", "÷" and periods removed): for checks.
+   ddMath.verify(before, after) → [] when the wording is unchanged, else a list of problems (Node or browser).
+   CSS is added to the page once, on load. Class names start with dd- so they never collide with a game's own CSS. */
+(function (root) {
+  'use strict';
+  const C = { vars: [], delta: '', coef: [], units: [], prose: [], chem: true };
+  const SUB = '₀-₉ₐₑₒₓₙ', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼', esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const UNITS = 'g/mol|g/L|mol/L|J/mol|kJ/mol|J/\\(g·°C\\)|J/g·°C|mol|mL|L|M|m|g|kg|mg|atm|torr|mmHg|kPa|Pa|J|kJ|K|°C|s|min|nm|cm|mm|km|h|lb|in|ft|%';
+  let RX = null, VONE = null;
+
+  function build() {
+    const vars = C.vars.slice().sort((a, b) => b.length - a.length).map(esc);
+    const coef = new Set(C.coef);
+    const lb = "(?<![A-Za-z0-9’'#&;_])", la = `(?![A-Za-z${SUB}${SUP}’'_])`;
+    const tok = `(?:(?:${vars.join('|') || '(?!)'})[₀-₉]*)+`;
+    const coefAlt = C.coef.length ? C.coef.map(esc).join('|') : '(?!)';
+    const parts = vars.length ? [`(?<![A-Za-z’'#&;_])(?=(?:${coefAlt})|(?<!\\d)(?<!\\d ))(${tok})(?![A-Za-z${SUP}’'_])`] : [];
+    if (C.delta) parts.unshift(`Δ([${esc(C.delta)}])(?![A-Za-z])`);
+    const it = parts.length ? new RegExp(parts.join('|'), 'g') : null;
+    const varAlt = vars.length ? vars.join('|') : '(?!)';
+    const unit = `(?: (?:${UNITS}${C.units.length ? '|' + C.units.map(esc).join('|') : ''})(?![A-Za-z]))?`;
+    const U = `(?:\\((?:[^()<>]|\\([^()<>]*\\))*\\)|\\[[^\\]<>]*\\]|√?\\d[\\d.,]*(?: ?× ?10[${SUP}]+)?|\\d*(?:(?:${varAlt})[₀-₉]*)+(?![A-Za-z]))(?:<su[bp]>[^<]*</su[bp]>|[${SUB}${SUP}])*`;
+    const OP = `(?:${U})+${unit}`;
+    const fr = new RegExp(`(${OP}) (/|÷) (${OP})`, 'g');
+    const mathStart = new RegExp(`^(?:${varAlt}|Δ|√|\\[|\\(|\\d|−|-)`);
+    const prose = new RegExp(`\\b(so|the|is|are|because|then|this|that|over|each|as|with|of|to|from|for|only|in|In|and|or|by|if|when|not|after|we|you|your|it|its|was|were|has|have|which|than|use|Use|gives|means|per|times|into|on|at|be|${C.prose.map(esc).join('|') || '(?!)'})\\b`);
+    VONE = new RegExp(vars.join('|') || '(?!)', 'g');
+    RX = { it, fr, mathStart, prose, varAlt };
+  }
+
+  function config(o) { Object.assign(C, o || {}); for (const k of ['vars', 'coef', 'units', 'prose']) C[k] = [].concat(C[k] || []); build(); return api; }
+
+  const bare = a => /^\([^()]*\)$/.test(a) ? a.slice(1, -1) : a;
+  /* A phase label: the variable sits alone inside parentheses, (s) (l) (g) */
+  function italic(text) {
+    if (!RX.it) return text;
+    return text.replace(RX.it, (m, ...g) => {
+      const off = g[g.length - 2], src = g[g.length - 1];
+      if (C.delta && g[0] && m[0] === 'Δ') return 'Δ<i class="dd-v">' + g[0] + '</i>';
+      if (src[off - 1] === '(' && src[off + m.length] === ')') return m;
+      return m.replace(VONE, x => '<i class="dd-v">' + x + '</i>');
+    });
+  }
+
+  function ts(html) {
+    if (html == null) return html;
+    if (!RX) build();
+    return String(html).replace(/<(?![a-zA-Z\/!])/g, '&lt;')
+      .split(/(<svg[\s\S]*?<\/svg>|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<span class="dd-fr">[\s\S]*?<\/span><\/span>|<i class="dd-v">[^<]*<\/i>|<(?:code|textarea|input|select)[\s\S]*?(?:<\/(?:code|textarea|select)>|>))/)
+      .map((chunk, i) => {
+        if (i % 2) return chunk;
+        chunk = chunk.replace(RX.fr, (m, a, op, b) => `<span class="dd-fr"><span>${bare(a)}</span><span>${bare(b)}</span></span>`);
+        return chunk.split(/(<span class="dd-fr">|<[^>]*>)/).map(p => p[0] === '<' || !p ? p : italic(p)).join('');
+      }).join('');
+  }
+
+  const nw = c => c.split(/ (?=(?:=|≈|&gt;|&lt;|→|⇌|×) )(?<!(?:&gt;|&lt;) [^ ]+)/).map(p => `<span class="dd-nw">${p}</span>`).join(' ');
+  function eq(text) { return `<span class="dd-eq">${nw(String(text).replace(/(\d) × (?=10)/g, '$1 × '))}</span>`; }
+  const fr = (a, b) => `<span class="dd-fr"><span>${a}</span><span>${b}</span></span>`;
+  const v = x => `<i class="dd-v">${x}</i>`;
+  const strip = s => s.replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim();
+
+  /* chemical equation: formula terms joined by + on both sides of → or ⇌, nothing else */
+  const TERM = `(?:\\d+ ?)?(?:[A-Z][A-Za-z${SUB}${SUP}()\\[\\]·]*|e[⁻−-]|hν|energy|heat)(?: ?\\((?:s|l|g|aq)\\))?`;
+  const CHEM = new RegExp(`^${TERM}(?: \\+ ${TERM})* (?:→|⇌|⟶|⇄) ${TERM}(?: \\+ ${TERM})*$`);
+  function isMath(t) { return RX.mathStart.test(t) && /[=≈]/.test(t) && !RX.prose.test(t.replace(/\b[a-z]{1,3}\/[a-z]+\b/g, '')); }
+  function isChem(t) { return C.chem && CHEM.test(t); }
+
+  function disp(w) {
+    if (!w) return w;
+    if (!RX) build();
+    const html = ts(w);
+    return String(html).split(/(<br\s*\/?>|<div[\s\S]*?<\/div>|<table[\s\S]*?<\/table>|<svg[\s\S]*?<\/svg>|<ul[\s\S]*?<\/ul>|<ol[\s\S]*?<\/ol>|<p[^>]*>|<\/p>)/).map(seg => {
+      if (!seg || /^<(br|div|table|svg|ul|ol|p|\/p)/.test(seg)) return seg;
+      /* each sentence on its own: math or chemical-equation sentences become centered lines */
+      const pieces = seg.split(/(?<=[.:;!?])\s+(?=\S)/);
+      return pieces.map(p => {
+        const body = p.replace(/[.;]\s*$/, ''), t = strip(body);
+        if (t && (isMath(t) || isChem(t))) return `<span class="dd-eq">${nw(body.trim())}</span>\u0001`;
+        /* prose that ends in a worked line ("…, so x = 0.25."): center that last line */
+        const m = p.match(/^([\s\S]*?(?:, so |: so |, giving |: ))([^:]*?[=≈→⇌][^:]*?)(\.?)$/);
+        if (m) { const mt = strip(m[2]); if ((isMath(mt) || isChem(mt)) && !/[,;]/.test(mt)) return `${m[1].replace(/ $/, '')}<span class="dd-eq">${nw(m[2])}</span>\u0001`; }
+        return p;
+      }).join(' ').replace(/\u0001 /g, '\u0001');
+    }).join('').replace(/<br\s*\/?>(?=<span class="dd-eq">)/g, '').replace(/\u0001(<br\s*\/?>)?/g, '');
+  }
+
+  const plain = h => String(h == null ? '' : h).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[\s /÷.()]/g, '');
+  function verify(before, after) {
+    const out = [];
+    if (plain(before) !== plain(after)) out.push('text changed: ' + plain(before).slice(0, 80) + ' ⟶ ' + plain(after).slice(0, 80));
+    const tags = s => (s.match(/<\/?([a-z0-9]+)/gi) || []).map(t => t.replace(/[<\/]/g, '').toLowerCase());
+    const cnt = a => a.reduce((m, t) => (m[t] = (m[t] || 0) + 1, m), {});
+    const b = cnt(tags(String(before).replace(/<(?![a-zA-Z\/!])/g, ''))), a = cnt(tags(String(after).replace(/<span class="dd-(?:fr|eq|nw|so)">|<i class="dd-v">/g, '').replace(/<span>(?=[\s\S])/g, '')));
+    const s = String(after), opens = (s.match(/<span\b/g) || []).length, closes = (s.match(/<\/span>/g) || []).length;
+    if (opens !== closes) out.push(`unbalanced spans (${opens} open, ${closes} close)`);
+    if ((s.match(/<i\b/g) || []).length !== (s.match(/<\/i>/g) || []).length) out.push('unbalanced <i>');
+    for (const m of s.matchAll(/<i class="dd-v">([^<]*)<\/i>/g)) if (/^\(?(s|l|g|aq)\)?$/.test(m[1]) && /\($/.test(s.slice(0, m.index))) out.push('phase label in italic');
+    if (/<span class="dd-eq">\s*<\/span>|<span class="dd-eq">[^]*?<(?:div|table|br)/.test(s) && !/<span class="dd-eq">(?:(?!<\/span><\/span>)[\s\S])*<\/span><\/span>/.test(s.replace(/<(div|table|br)[^]*$/, ''))) out.push('empty or block content in an equation');
+    if (/\u0001/.test(s)) out.push('leftover marker');
+    for (const t of ['b', 'strong', 'sub', 'sup', 'em', 'a', 'button', 'small', 'table', 'div', 'svg', 'img']) if ((b[t] || 0) !== (a[t] || 0)) out.push(`<${t}> count changed ${b[t] || 0}→${a[t] || 0}`);
+    return out;
+  }
+
+  const CSS = `.dd-fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.25;text-align:center}
+.dd-fr>span{padding:0 4px}
+.dd-fr>span:first-child{border-bottom:1.6px solid currentColor;padding-bottom:1px}
+.dd-fr>span:last-child{padding-top:1px}
+.dd-fr .dd-fr{font-size:.9em}
+.dd-eq{display:block;width:fit-content;max-width:100%;margin:6px auto;padding:.1em .6em;text-align:center;background:#ffffffd0;border:1px solid #d6e6dc;border-radius:12px;line-height:2;font-weight:600;overflow-wrap:anywhere;color:inherit}
+.dd-eq .dd-nw{display:inline-block;white-space:nowrap;max-width:100%}
+.dd-eq .dd-fr{font-size:.92em}
+.dd-eq+br{display:none}
+i.dd-v{font-family:"Times New Roman",Times,Georgia,serif;font-style:italic;font-size:1.14em;font-weight:inherit;line-height:1;padding:0 .04em}`;
+  function addCSS() {
+    if (typeof document === 'undefined' || document.getElementById('dd-math-css')) return;
+    const st = document.createElement('style'); st.id = 'dd-math-css'; st.textContent = CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  addCSS();
+
+  const api = { version: '1.0', config, ts, disp, eq, fr, v, plain, verify, css: CSS };
+  build();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.ddMath = api;
+})(typeof window !== 'undefined' ? window : globalThis);
