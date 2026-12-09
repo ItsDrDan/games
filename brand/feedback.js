@@ -228,8 +228,11 @@
     });
 
     /* Opened on its own (not inside Canvas): a small floating "Feedback" pill that jumps to the form.
-       Inside a Canvas iframe the frame is as tall as the game, so a fixed pill would sit at the very bottom; skip it there. */
-    if (!FRAMED) {
+       Inside a Canvas iframe the frame is as tall as the game, so a fixed pill would sit at the very bottom; skip it there.
+       OFF since 2026-12-09 (button standard, Dr. Dan): on phones it sat on answers and buttons; the "Rate this game"
+       card at the bottom of the page is the one way in. Set FLOAT = true to bring the pill back. */
+    var FLOAT = false;
+    if (FLOAT && !FRAMED) {
       flt = document.createElement('button');
       flt.type = 'button'; flt.className = 'ddfb ddfb-float'; flt.setAttribute('aria-label', 'Give feedback on this game');
       flt.innerHTML = CHAT + '<span>Feedback</span>';
