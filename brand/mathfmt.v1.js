@@ -37,33 +37,37 @@
     const varAlt = vars.length ? vars.join('|') : '(?!)';
     const ualt = C.units.map(esc).concat(UNITS.split('|')).sort((a, b) => b.length - a.length).join('|');
     const unit = `(?: (?:${ualt})[⁻⁰¹²³]*(?:/(?:${ualt})[⁻⁰¹²³]*)*(?![A-Za-z]))*`;
-    const U = `(?:\\((?:[^()<>]|<su[bp]>[^<]*</su[bp]>|\\((?:[^()<>]|<su[bp]>[^<]*</su[bp]>)*\\))*\\)|\\[[^\\]<>]*\\]|√?\\d[\\d.,]*(?: ?× ?10[${SUP}]+)?|\\d*(?:Δ?(?:${varAlt})°?[₀-₉]*)+(?![A-Za-z]))(?:<su[bp]>[^<]*</su[bp]>|[${SUB}${SUP}])*`;
+    const U = `(?:\\((?:[^()<>]|<su[bp]>[^<]*</su[bp]>|\\((?:[^()<>]|<su[bp]>[^<]*</su[bp]>)*\\))*\\)|\\[[^\\]<>]*\\]|√?(?:\\d[\\d,]*\\.\\d+|\\d[\\d,]*\\.?)%?(?: ?× ?10[${SUP}]+)?|\\d*(?:Δ?(?:${varAlt})°?[₀-₉]*)+(?![A-Za-z]))(?:<su[bp]>[^<]*</su[bp]>|[${SUB}${SUP}])*`;
     const OP = `(?:${U})+${unit}`;
     const fr = new RegExp(`(${OP}) (/|÷) (${OP})`, 'g');
-    const mathStart = new RegExp(`^(?:(?:${varAlt})(?![A-Za-z])|(?:pH|pOH|pK[ab]?|log|ln|mol|M|E°|K)(?![A-Za-z])|Δ|√|\\[|\\(|\\d(?![\\d.,]*[′'])|−)`);
+    const mathStart = new RegExp(`^(?:(?:${varAlt})(?![A-Za-z])|(?:pH|pOH|pK[ab]?|log|ln|mol|M|E°|K)(?![A-Za-z])|(?:${varAlt}|Σ|[A-Z]{1,3})[A-Za-z₀-₉]{0,5}(?:\\([^)]*\\))? ?[=≈] (?=[^.;]*\\d)(?![^.;]*, [a-z])(?![^.;]*\\b(?!(?:mol|atm|torr|mmHg|kPa|min|days?|hours?|cal|kcal)\\b)[a-z]{3,})|-\\d|Δ|√|\\[|\\(|\\d(?![\\d.,]*[′'])|−)`);
     const prose = new RegExp(`\\b(so|the|is|are|because|then|this|that|over|each|as|with|of|to|from|for|only|in|In|and|or|by|if|when|not|after|we|you|your|it|its|was|were|has|have|which|than|use|Use|gives|means|per|times|into|on|at|be|${C.prose.map(esc).join('|') || '(?!)'})\\b`);
     VONE = new RegExp(vars.join('|') || '(?!)', 'g');
-    RX = { it, fr, mathStart, prose, varAlt };
+    RX = { it, fr, mathStart, prose, varAlt, vstart: new RegExp(`^(?:${varAlt})(?![a-z])`) };
   }
 
   function config(o) { Object.assign(C, o || {}); for (const k of ['vars', 'coef', 'units', 'prose']) C[k] = [].concat(C[k] || []); build(); return api; }
 
   const bare = a => /^\([^()]*\)$/.test(a) ? a.slice(1, -1) : a;
   /* A phase label: the variable sits alone inside parentheses, (s) (l) (g) */
-  function italic(text, prev, nextTag, nextText) {
+  const EL2 = new Set('He Li Be Ne Na Mg Al Si Cl Ar Ca Sc Ti Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te Xe Cs Ba La Ce Hf Ta Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa Np Pu Am'.split(' '));
+  function italic(text, prev, nextTag, nextText, afterSub) {
     if (!RX.it) return text;
-    prev = prev || ''; nextTag = nextTag || ''; nextText = nextText || '';
+    prev = prev || ''; nextTag = nextTag || ''; nextText = nextText || ''; afterSub = afterSub || '';
     return text.replace(RX.it, (m, ...g) => {
       const off = g[g.length - 2], src = g[g.length - 1];
       if (C.delta && g[0] && m[0] === 'Δ') return 'Δ<i class="dd-v">' + g[0] + '</i>';
       const before = src.slice(0, off), after = src.slice(off + m.length);
-      if (before.endsWith('(') && after.startsWith(')')) return m;               /* (s) (M) (n): labels and units in parentheses */
+      if (before.endsWith('(') && after.startsWith(')') && !/(?:\/|=\s?)\($/.test(before) && !/^\)\//.test(after)) return m;               /* (s) (M) (n): labels and units in parentheses */
       if (prev === '<sub>' || (/^\s*$/.test(before) && prev === '</sup>')) return m; /* K<sub>c</sub>, 10<sup>8</sup> m/s, sp<sup>3</sup>d */
-      if (after === '' && nextTag === '<sub>' && /^\d/.test(nextText)) return m; /* P<sub>4</sub> is a formula */
-      if (/\/$/.test(before) || /^\//.test(after)) return m;                     /* M/s, N/P, m/v */
+      if (after === '' && nextTag === '<sub>' && /^\d/.test(nextText) && /^[A-Z]/.test(afterSub) && !RX.vstart.test(afterSub)) return m; /* P<sub>4</sub>O<sub>10</sub> is a formula */
+      if (EL2.has(m)) return m;                                                  /* Mn, Co, Ni: element symbols */
+      if (/^(?:i|em)$/i.test(prev.replace(/[<>]/g, ''))) return m;               /* already in <i> */
+      const across = /\/$/.test(before) ? (before.match(/([A-Za-z]+)\/$/) || [, ''])[1] : /^\//.test(after) ? (after.match(/^\/([A-Za-z]*)/) || [, ''])[1] : null;
+      if (across !== null && across !== '' && across.replace(VONE, '') !== '') return m; /* M/s, N/P, m/v */
       if (/[“‘"]$/.test(before) || /^[”’"]/.test(after) || /^-[a-z]/.test(after)) return m; /* “T”, T-shaped */
       if (/^ (?:orbital|notation|block)/.test(after) || /(?:Group|group|type|Type) $/.test(before)) return m;
-      if (/^[a-z]{2,}$/.test(m.replace(/[₀-₉]/g, '')) && !/^(?:Δ|[²³]|\(| ?=)/.test(after) && !/= ?$/.test(before)) return m; /* dry, mm, nm: words, not products */
+      if (/^[a-z]{2,}$/.test(m.replace(/[₀-₉]/g, '')) && !/^(?:Δ|[²³]|\(| ?=|\/)/.test(after) && !/(?:= ?|\/|\/\()$/.test(before) && !/^\)\//.test(after) && (before + after).trim() !== '') return m; /* dry, mm, nm: words, not products */
       return m.replace(VONE, x => '<i class="dd-v">' + x + '</i>');
     });
   }
@@ -77,7 +81,7 @@
         if (i % 2) return chunk;
         chunk = chunk.replace(RX.fr, (m, a, op, b) => `<span class="dd-fr"><span>${bare(a)}</span><span>${bare(b)}</span></span>`);
         const bits = chunk.split(/(<span class="dd-fr">|<[^>]*>)/);
-        return bits.map((p, j) => p[0] === '<' || !p ? p : italic(p, bits[j - 1], bits[j + 1], bits[j + 2])).join('');
+        return bits.map((p, j) => p[0] === '<' || !p ? p : italic(p, bits[j - 1], bits[j + 1], bits[j + 2], bits[j + 4])).join('');
       }).join('');
   }
 
@@ -118,7 +122,7 @@
   const TERM = `(?:\\d+ ?)?[⁰-⁹]*[₀-₉₋]*(?:n|γ|β|α|[A-Z][A-Za-z0-9${SUB}${SUP}()\\[\\]·+−-]*?|e[⁻−-]|hν|energy|heat)(?: ?\\((?:s|l|g|aq)\\))?`;
   const CHEM = new RegExp(`^${TERM}(?: \\+ ${TERM})* (?:→|⇌|⟶|⇄) ${TERM}(?: \\+ ${TERM})*$`);
   function isMath(t) { return RX.mathStart.test(t) && / [=≈] /.test(t) && !/: \S/.test(t) && !RX.prose.test(t.replace(/\b[a-z]{1,3}\/[a-z]+\b/g, '')); }
-  function isChem(t) { return C.chem && CHEM.test(t) && !t.split(/ (?:\+|→|⇌|⟶|⇄) /).every(x => /^[ACGTU]+$/.test(x.replace(/[()\s]/g, ''))); }
+  function isChem(t) { return C.chem && CHEM.test(t) && !t.split(/ (?:\+|→|⇌|⟶|⇄) /).some(x => /[a-z]{3,}/.test(x.replace(/\((?:s|l|g|aq)\)|^\d+ ?|energy|heat/g, ''))) && !t.split(/ (?:\+|→|⇌|⟶|⇄) /).every(x => /^[ACGTU]+$/.test(x.replace(/[()\s]/g, ''))); }
 
   function disp(w) {
     if (!w) return w;
@@ -150,6 +154,7 @@
   const plain = h => String(h == null ? '' : h).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[\s /÷.()]/g, '');
   function verify(before, after) {
     const out = [];
+    before = String(before).replace(/<(?![a-zA-Z\/!])/g, '&lt;');
     if (plain(before) !== plain(after)) out.push('text changed: ' + plain(before).slice(0, 80) + ' ⟶ ' + plain(after).slice(0, 80));
     const tags = s => (s.match(/<\/?([a-z0-9]+)/gi) || []).map(t => t.replace(/[<\/]/g, '').toLowerCase());
     const cnt = a => a.reduce((m, t) => (m[t] = (m[t] || 0) + 1, m), {});
@@ -161,7 +166,10 @@
     if (opens !== closes) out.push(`unbalanced spans (${opens} open, ${closes} close)`);
     if ((s.match(/<i\b/g) || []).length !== (s.match(/<\/i>/g) || []).length) out.push('unbalanced <i>');
     for (const m of s.matchAll(/<i class="dd-v">([^<]*)<\/i>/g)) if (/^\(?(s|l|g|aq)\)?$/.test(m[1]) && /\($/.test(s.slice(0, m.index))) out.push('phase label in italic');
-    if (/<span class="dd-eq">\s*<\/span>|<span class="dd-eq">[^]*?<(?:div|table|br)/.test(s) && !/<span class="dd-eq">(?:(?!<\/span><\/span>)[\s\S])*<\/span><\/span>/.test(s.replace(/<(div|table|br)[^]*$/, ''))) out.push('empty or block content in an equation');
+    for (const seg of s.split('<span class="dd-eq">').slice(1)) {
+      let d = 1, body = ''; for (const t of seg.split(/(<\/?span\b[^>]*>)/)) { if (/^<span/.test(t)) d++; else if (/^<\/span/.test(t) && !--d) break; body += t; }
+      if (!body.replace(/<[^>]*>/g, '').trim() || /<(?:div|table|br|p|ul|ol)\b/i.test(body)) { out.push('empty or block content in an equation'); break; }
+    }
     if (/\u0001/.test(s)) out.push('leftover marker');
     for (const t of ['b', 'strong', 'sub', 'sup', 'em', 'a', 'button', 'small', 'table', 'div', 'svg', 'img']) if ((b[t] || 0) !== (a[t] || 0)) out.push(`<${t}> count changed ${b[t] || 0}→${a[t] || 0}`);
     return out;
@@ -172,10 +180,9 @@
 .dd-fr>span:first-child{border-bottom:1.6px solid currentColor;padding-bottom:1px}
 .dd-fr>span:last-child{padding-top:1px}
 .dd-fr .dd-fr{font-size:.9em}
-.dd-eq{display:block;width:fit-content;max-width:100%;margin:6px auto;padding:.1em .6em;text-align:center;background:#ffffffd0;border:1px solid #d6e6dc;border-radius:12px;line-height:2;font-weight:600;overflow-wrap:anywhere;color:inherit}
+.dd-eq{display:block;width:fit-content;max-width:100%;min-width:0;box-sizing:border-box;margin:6px auto;padding:.1em .6em;text-align:center;background:#ffffffd0;border:1px solid #d6e6dc;border-radius:12px;line-height:2;font-weight:600;overflow-wrap:anywhere;color:inherit}
 .dd-eq .dd-nw{display:inline-block;white-space:nowrap;max-width:100%}
 .dd-eq .dd-fr{font-size:.92em}
-.dd-eq+br{display:none}
 .dd-so{display:block;text-align:center;font-size:.92em;opacity:.75;margin:-4px 0}
 i.dd-v{font-family:"Times New Roman",Times,Georgia,serif;font-style:italic;font-size:1.14em;font-weight:inherit;line-height:1;padding:0 .04em}`;
   function addCSS() {
