@@ -35,11 +35,12 @@
     if (C.delta) parts.unshift(`Δ([${esc(C.delta)}])(?![A-Za-z])`);
     const it = parts.length ? new RegExp(parts.join('|'), 'g') : null;
     const varAlt = vars.length ? vars.join('|') : '(?!)';
-    const unit = `(?: (?:${UNITS}${C.units.length ? '|' + C.units.map(esc).join('|') : ''})(?![A-Za-z]))?`;
-    const U = `(?:\\((?:[^()<>]|\\([^()<>]*\\))*\\)|\\[[^\\]<>]*\\]|√?\\d[\\d.,]*(?: ?× ?10[${SUP}]+)?|\\d*(?:(?:${varAlt})[₀-₉]*)+(?![A-Za-z]))(?:<su[bp]>[^<]*</su[bp]>|[${SUB}${SUP}])*`;
+    const ualt = C.units.map(esc).concat(UNITS.split('|')).sort((a, b) => b.length - a.length).join('|');
+    const unit = `(?: (?:${ualt})[⁻⁰¹²³]*(?![A-Za-z]))*`;
+    const U = `(?:\\((?:[^()<>]|<su[bp]>[^<]*</su[bp]>|\\((?:[^()<>]|<su[bp]>[^<]*</su[bp]>)*\\))*\\)|\\[[^\\]<>]*\\]|√?\\d[\\d.,]*(?: ?× ?10[${SUP}]+)?|\\d*(?:Δ?(?:${varAlt})°?[₀-₉]*)+(?![A-Za-z]))(?:<su[bp]>[^<]*</su[bp]>|[${SUB}${SUP}])*`;
     const OP = `(?:${U})+${unit}`;
     const fr = new RegExp(`(${OP}) (/|÷) (${OP})`, 'g');
-    const mathStart = new RegExp(`^(?:${varAlt}|Δ|√|\\[|\\(|\\d|−|-)`);
+    const mathStart = new RegExp(`^(?:(?:${varAlt})(?![A-Za-z])|Δ|√|\\[|\\(|\\d|−|-)`);
     const prose = new RegExp(`\\b(so|the|is|are|because|then|this|that|over|each|as|with|of|to|from|for|only|in|In|and|or|by|if|when|not|after|we|you|your|it|its|was|were|has|have|which|than|use|Use|gives|means|per|times|into|on|at|be|${C.prose.map(esc).join('|') || '(?!)'})\\b`);
     VONE = new RegExp(vars.join('|') || '(?!)', 'g');
     RX = { it, fr, mathStart, prose, varAlt };
@@ -54,7 +55,7 @@
     return text.replace(RX.it, (m, ...g) => {
       const off = g[g.length - 2], src = g[g.length - 1];
       if (C.delta && g[0] && m[0] === 'Δ') return 'Δ<i class="dd-v">' + g[0] + '</i>';
-      if (src[off - 1] === '(' && src[off + m.length] === ')') return m;
+      if (src[off - 1] === '(' && src[off + m.length] === ')' && /^(s|l|g|aq)$/.test(m)) return m;
       return m.replace(VONE, x => '<i class="dd-v">' + x + '</i>');
     });
   }
@@ -71,7 +72,34 @@
       }).join('');
   }
 
-  const nw = c => c.split(/ (?=(?:=|≈|&gt;|&lt;|→|⇌|×) )(?<!(?:&gt;|&lt;) [^ ]+)/).map(p => `<span class="dd-nw">${p}</span>`).join(' ');
+  function topSplit(c) {
+    const out = []; let depth = 0, frd = 0, cur = '';
+    for (let i = 0; i < c.length; i++) {
+      if (c.startsWith('<span class="dd-fr">', i)) frd++;
+      if (frd && c.startsWith('</span></span>', i)) { frd--; cur += '</span></span>'; i += 13; continue; }
+      const ch = c[i];
+      if (ch === '<') { const j = c.indexOf('>', i); cur += c.slice(i, j + 1); i = j; continue; }
+      if (ch === '(' || ch === '[') depth++; else if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+      if (ch === ' ' && !depth && !frd && /^ (?:=|≈|&gt;|&lt;|→|⇌|×) /.test(c.slice(i, i + 6)) && !/(?:&gt;|&lt;) [^ ]+$/.test(cur)) { out.push(cur); cur = ''; continue; }
+      cur += ch;
+    }
+    out.push(cur); return out;
+  }
+  function facts(p) {
+    const out = []; let depth = 0, frd = 0, cur = '';
+    for (let i = 0; i < p.length; i++) {
+      if (p.startsWith('<span class="dd-fr">', i)) frd++;
+      if (frd && p.startsWith('</span></span>', i)) { frd--; cur += '</span></span>'; i += 13; continue; }
+      const ch = p[i];
+      if (ch === '<') { const j = p.indexOf('>', i); cur += p.slice(i, j + 1); i = j; continue; }
+      if (ch === '(' && !depth && !frd && cur.endsWith(')')) { out.push(cur); cur = ''; }
+      if (ch === '(') depth++; else if (ch === ')') depth = Math.max(0, depth - 1);
+      cur += ch;
+    }
+    out.push(cur);
+    return out.map(f => '<span class="dd-nw">' + f + '</span>').join('');
+  }
+  const nw = c => topSplit(c).map(p => /\)\(/.test(p) && p.replace(/<[^>]*>/g, '').length > 28 ? facts(p) : '<span class="dd-nw">' + p + '</span>').join(' ');
   function eq(text) { return `<span class="dd-eq">${nw(String(text).replace(/(\d) × (?=10)/g, '$1 × '))}</span>`; }
   const fr = (a, b) => `<span class="dd-fr"><span>${a}</span><span>${b}</span></span>`;
   const v = x => `<i class="dd-v">${x}</i>`;
@@ -90,13 +118,15 @@
     return String(html).split(/(<br\s*\/?>|<div[\s\S]*?<\/div>|<table[\s\S]*?<\/table>|<svg[\s\S]*?<\/svg>|<ul[\s\S]*?<\/ul>|<ol[\s\S]*?<\/ol>|<p[^>]*>|<\/p>)/).map(seg => {
       if (!seg || /^<(br|div|table|svg|ul|ol|p|\/p)/.test(seg)) return seg;
       /* each sentence on its own: math or chemical-equation sentences become centered lines */
-      const pieces = seg.split(/(?<=[.:;!?])\s+(?=\S)/);
+      const pieces = seg.split(/(?<=[.;!?])\s+(?=\S)/);
       return pieces.map(p => {
         const body = p.replace(/[.;]\s*$/, ''), t = strip(body);
         if (t && (isMath(t) || isChem(t))) return `<span class="dd-eq">${nw(body.trim())}</span>\u0001`;
         /* prose that ends in a worked line ("…, so x = 0.25."): center that last line */
-        const m = p.match(/^([\s\S]*?(?:, so |: so |, giving |: ))([^:]*?[=≈→⇌][^:]*?)(\.?)$/);
-        if (m) { const mt = strip(m[2]); if ((isMath(mt) || isChem(mt)) && !/[,;]/.test(mt)) return `${m[1].replace(/ $/, '')}<span class="dd-eq">${nw(m[2])}</span>\u0001`; }
+        if (!/ · /.test(p)) for (const sm of p.matchAll(/, so |: so |, giving |: /g)) {
+          const head = p.slice(0, sm.index + sm[0].length), rest = p.slice(sm.index + sm[0].length).replace(/\.\s*$/, ''), mt = strip(rest);
+          if (/[=≈→⇌]/.test(mt) && (isMath(mt) || isChem(mt)) && !/[,;:]/.test(mt)) return `${head.replace(/ $/, '')}<span class="dd-eq">${nw(rest)}</span>\u0001`;
+        }
         return p;
       }).join(' ').replace(/\u0001 /g, '\u0001');
     }).join('').replace(/<br\s*\/?>(?=<span class="dd-eq">)/g, '').replace(/\u0001(<br\s*\/?>)?/g, '');
