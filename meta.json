@@ -78,6 +78,11 @@
       "what": "Per-game offline file lists for Save for offline (pictures games name in code, practice banks, shared brand files)",
       "where": "data/offline.json (built by tools/build_offline_list.js)",
       "use": "Rerun ~/.local/node/bin/node games/tools/build_offline_list.js after adding a game or new art, then push games."
+    },
+    {
+      "what": "Lab practical benches inside any game (ddBench)",
+      "where": "brand/labbench.v1.js",
+      "use": "<script src=\"https://itsdrdan.github.io/games/brand/labbench.v1.js\" defer> then ddBench.mount(el,'mix',{onStep,onDone,note}); auto-height iframe of labpractical/?bench=<id>"
     }
   ]
 }
