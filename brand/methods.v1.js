@@ -76,6 +76,18 @@
       tip: '22.4 L per mol only works at STP (0 °C and 1 atm). Anywhere else, use PV = nRT. Liters of one gas to liters of another gas at the same conditions? The 22.4 L factors cancel, so the mole ratio works as a liter ratio.',
       from: 'Ch 11 KEY, Q7; YouTube: Gas Law Stoichiometry Part 1'
     },
+    'stoich.gasVolVol': {
+      title: 'Gas volume to gas volume (at STP)',
+      map: 'liters given → liters desired (coefficients as a liter ratio)',
+      steps: [
+        'First step: <b>BALANCE!</b>',
+        'Both gases at STP? “You can use the coefficients to define a liter to liter ratio.” N<sub>2</sub> + 3 H<sub>2</sub> → 2 NH<sub>3</sub> means 2 L NH<sub>3</sub> = 3 L H<sub>2</sub>.',
+        'Set it up like a mole ratio, desired on top and given on the bottom: 5.5 L H<sub>2</sub> × (2 L NH<sub>3</sub> / 3 L H<sub>2</sub>) = 3.7 L NH<sub>3</sub>.',
+        'The long way gives the same answer: L given → mol given (1 mol / 22.4 L) → mol desired (mole ratio) → L desired (22.4 L / 1 mol). The 22.4 L factors cancel.'
+      ],
+      tip: 'Why it works: gases are “indiscriminate particles that you can’t tell the difference between” (kinetic molecular theory), so at the same conditions equal volumes hold equal moles.',
+      from: 'YouTube: Gas Law Stoichiometry Part 1 (STP, Ideal Gas Law PV = nRT); Ch 11 KEY'
+    },
     'stoich.gasIdeal': {
       title: 'Gas stoichiometry not at STP (PV = nRT)',
       map: 'mass given → mol given → mol gas → PV = nRT → volume gas',
@@ -182,9 +194,9 @@
     title: 'Several operations in one problem',
     steps: [
       '<b>Follow order of operations</b> (PEMDAS): parentheses, then exponents, then × and ÷, then + and −. Treat the top and the bottom of a fraction as if each is in parentheses.',
-      'Enter the problem into your calculator as one calculation and write down the number.',
+      'Work one operation at a time and write down each calculator number (don’t round it).',
       'Trace through the order of operations. At each step use that step’s rule (+ −: decimal places; × ÷: sig figs) and <b>underline the least significant figure</b>.',
-      '<b>Don’t round until the end (ALWAYS!)</b>. Then round to the digit you underlined last.'
+      '<b>Wait until the end to round (ALWAYS!)</b>. Then round to the digit you underlined last.'
     ],
     tip: '“Use a line to bookkeep your final significant digit.”',
     from: 'Lecture 1–2, slides 49–51; Ch 1 KEY, page 4 example; YouTube: Order of Operations and Rounding'
@@ -436,8 +448,8 @@
       'Atoms gain or lose valence electrons to get a noble gas configuration (the octet rule).',
       'Metals lose electrons and become positive <b>cations</b>. <b>The positive charge is equal to how many electrons are lost.</b>',
       'Nonmetals gain electrons and become negative <b>anions</b>. <b>The negative charge is equal to how many electrons are gained.</b>',
-      'Read the charge from the group: IA 1+, IIA 2+, IIIA 3+, VA 3−, VIA 2−, VIIA 1−. “Critical that you memorize this!”',
-      'Al, Zn and Ag have one charge too. Walk down “the steps”: Al 3+, Zn 2+, Ag 1+.',
+      'Read the charge from the column: the whole group 1 (IA) column is 1+, the whole group 2 (IIA) column is 2+. Noble gases are “a big fat zero”; step back one column at a time: VIIA 1−, VIA 2−, VA 3−. “Critical that you memorize this!”',
+      'Al, Zn and Ag have one charge too: “the steps.” Start at aluminum and walk down: Al 3+, Zn 2+, Ag 1+ (“one step, two step, three step”).',
       'Write the charge after the symbol, number first, then the sign: Ca<sup>2+</sup>, O<sup>2−</sup>.'
     ],
     tip: 'Cat-ions have paws, so they are “pawsitive.” An-ions are like onions: negative (they make you cry).',
@@ -775,14 +787,15 @@
     'lewis.draw': {
     title: 'Drawing a Lewis structure',
     steps: [
-      '<b>Skeleton first:</b> “The element furthest down and to the left is generally the central atom (we say ‘least electronegative’).” H can NEVER be a central atom (duet rule).',
-      'Count the total valence electrons (the group number of each atom). Ion: (+) charge → subtract electron(s); (−) charge → add electron(s).',
-      'Connect the atoms with single bonds first, then place the rest as lone pairs: complete the octets on the outer atoms, then put any remaining electrons on the central atom.',
-      '<b>Did you run out before completing all octets? Erase a lone pair and reuse it as a double bond.</b> If necessary, think about triple bonds.',
+      '<b>Count the total valence electrons</b> (the group number for each atom). Ion: each negative charge is one extra electron; each positive charge is one less. “You want to make sure you have the same number of valence electrons that you start with and that you end with.”',
+      '<b>Pick the center of attention:</b> the atom that can make the most bonds (C and Si 4, N and P 3, O and S 2, H and halogens 1). A central atom bonds to 2 or more atoms, so H can NEVER be a central atom (duet rule). Tie? The one furthest down and to the left.',
+      'Place the other atoms around it and connect them all with single bonds first.',
+      'Assign the remaining electrons so everything is happy: octets on the outer atoms, then any extra electrons on the central atom.',
+      '<b>Not happy? Move lone electrons into the middle to make a double bond.</b> If necessary, make a triple bond.',
       'Check: every atom obeys the octet rule (8 e<sup>−</sup>), H the duet rule (2 e<sup>−</sup>). Electrons in a bond count for both bonded atoms. Draw an ion in brackets with its charge outside.'
     ],
-    tip: 'Bonds by group: 1 2 3 4 3 2 1. The ideal number of bonds is the same as the predictable charge (C makes 4, N 3, O 2, H and the halogens 1). In the videos he counts the valence electrons first; either order works.',
-    from: 'Lecture 12.5 (Ch 6), slides 12 and 17–22; Ch 6 KEY (ion brackets); YT: Exceptions to the Octet Rule'
+    tip: 'Bonds by group: 1 2 3 4 3 2 1. The ideal number of bonds is the same as the predictable charge (C makes 4, N 3, O 2, H and the halogens 1). Hydrogen follows the duet rule: “It only takes two to dance.”',
+    from: 'YT: Introduction to Lewis Structures; YT: Exceptions to the Octet Rule; Lecture 12.5 (Ch 6), slides 12 and 17–22; Ch 6 KEY (ion brackets)'
     },
     'lewis.vsepr': {
     title: 'VSEPR: electron group geometry and molecular shape',
@@ -899,12 +912,12 @@
     title: 'Dispersion forces and polarizability',
     steps: [
       'Dispersion forces are in all matter: random electron movement makes an instantaneous (temporary) dipole, which induces a dipole in a neighbor.',
-      '<b>Coin-flip model:</b> each electron has the same chance of being on the left or the right side, like a coin flip. More electrons (more flips) = less chance of a perfectly even split.',
-      '“We call the tendency to form an instantaneous dipole the <b>polarizability</b>.” More electrons → more polarizable → stronger dispersion force.',
+      'The bigger the molecule (higher molar mass), the more electrons. “We call the tendency to form an instantaneous dipole the <b>polarizability</b>.” More electrons → more polarizable → stronger dispersion force.',
+      'Why? <b>Coin-flip model:</b> each electron is like a coin flip, left side or right side. More electrons (more flips) = less chance of a perfectly even split, so temporary dipoles form more often.',
       'What matters, in order of importance: the number of electrons and the size of the valence shells, then the molecular shape.'
     ],
     tip: '“The dispersion force gets stronger with molar mass (more e<sup>−</sup>)!” Check both: the heavier molecule has more electrons.',
-    from: 'Lecture 15 (Ch 7), slides 17–18 and 21–31; YT: Properties of IMF Part 2'
+    from: 'Lecture 15 (Ch 7), slides 17–18 and 21–31; YT: Properties of IMF Part 2; YouTube: Intermolecular Forces'
     },
     'imf.mixing': {
     title: 'Will they mix? Like dissolves like',
@@ -1164,7 +1177,7 @@
     'heat.mcdt': {
     title: 'Heat from a temperature change (q = m·c·ΔT)',
     steps: [
-      '<b>State Known/Unknown</b>: write the Given (m, c, T<sub>i</sub>, T<sub>f</sub>) and the Desired (q). A volume of water? Use the density to get grams.',
+      '<b>State Known/Unknown</b>: first find what the question asks for (the Desired, e.g. q = ?), then list the Given (m, c, T<sub>i</sub>, T<sub>f</sub>). A volume of water? Use the density to get grams.',
       '<b>Calculate Temperature (ΔT)</b>: ΔT = T<sub>f</sub> − T<sub>i</sub>. Always subtract initial from final, and keep the negative sign if it is negative.',
       '<b>Write out Equations/Conversions!</b> q = m·c·ΔT (and 1 kJ = 1000 J, 1 cal = 4.184 J if the answer needs them).',
       '<b>Substitute!</b> Put in m (g), c (J/g·°C) and ΔT (°C).',
@@ -1176,11 +1189,11 @@
     'heat.solveFor': {
     title: 'Solve q = m·c·ΔT for T<sub>f</sub>, m or c (and name the metal)',
     steps: [
-      '<b>State Known/Unknown</b>: list the Given and the Desired (T<sub>f</sub>, m or c).',
+      '<b>State Known/Unknown</b>: list the Given, then ask “what are we missing?”; that is the Desired (T<sub>f</sub>, m or c).',
       'Get the units ready: kJ → J (× 1000 J / 1 kJ), since c is in J/g·°C.',
+      'Rearrange q = m·c·ΔT for the unknown before you substitute (divide out what you have): <b>c = q ÷ (m·ΔT)</b>, <b>m = q ÷ (c·ΔT)</b>, or <b>T<sub>f</sub> = q ÷ (m·c) + T<sub>i</sub></b>.',
       'Find ΔT = T<sub>f</sub> − T<sub>i</sub> if both temperatures are given.',
-      'Rearrange q = m·c·ΔT for the unknown before you substitute: <b>c = q ÷ (m·ΔT)</b>, <b>m = q ÷ (c·ΔT)</b>, or <b>T<sub>f</sub> = q ÷ (m·c) + T<sub>i</sub></b>.',
-      'Substitute, cancel units and calculate.',
+      'Substitute, cancel units and calculate. Use parentheses on your calculator for the bottom: q ÷ (m × ΔT).',
       'Unknown metal? Specific heat is unique for every material: match your c to the table (Cu 0.385, Fe 0.449, Al 0.903, Ag 0.235…).'
     ],
     tip: 'Mass and specific heat are always positive; only q and ΔT carry a sign.',
@@ -1320,7 +1333,7 @@
     title: 'Ideal gas law (one set of conditions)',
     steps: [
       'Givens and desired. Nothing is changing and you have 3 of the 4 variables (P, V, n, T): use <b>PV = nRT</b>.',
-      'Units must match R = 0.08206 L·atm/(mol·K): V in L, P in atm, T in K (°C + 273.15), n in mol.',
+      'Units must match R = 0.08206 L·atm/(mol·K). Check them in order: P in atm (mm Hg ÷ 760), V in L, T in K (°C + 273.15), n in mol.',
       'Rearrange for the desired: n = PV/RT, T = PV/nR, P = nRT/V, V = nRT/P.',
       'Substitute and cancel units.',
       'Mass asked? Convert the moles to grams with the molar mass.'
@@ -1344,14 +1357,15 @@
     title: 'Molar mass of a gas (mystery gas)',
     map: 'P, V, T → n → m/n = molar mass → identity',
     steps: [
-      'Givens and desired. Molar mass is like an I.D. number: g/mol.',
-      'Get the units ready: <b>°C → K</b> (+ 273.15), mm Hg → atm (÷ 760), mL → L.',
-      '<b>Use P, V, T to get n</b>: rearrange to n = PV/RT and substitute with R = 0.08206. (At STP you can use 1 mol = 22.4 L instead.)',
+      'Givens and desired. Molar mass is like an I.D. number: grams ÷ moles. You have the grams, so the missing piece is the moles.',
+      '<b>Which form of PV = nRT gives you n?</b> Rearrange first: n = PV/RT. (At STP you can use 1 mol = 22.4 L instead.)',
+      'Units must match R = 0.08206 L·atm/(mol·K). Convert in order: pressure first, mm Hg → atm (÷ 760); then volume, mL → L; then temperature, <b>°C → K</b> (+ 273.15).',
+      '<b>Use P, V, T to get n</b>: substitute into n = PV/RT with R = 0.08206.',
       '<b>Use m/n = molar mass</b>: grams ÷ moles.',
       '<b>Use the molar mass and the clue</b> (“noble gas”, “elemental diatomic gas”) to name the gas.'
     ],
     tip: 'Don’t stop at moles: the answer is grams ÷ moles.',
-    from: 'Lecture 20, slides 5–12; Skill Check #10 KEY Q3a–b; Ch 8 KEY Q6'
+    from: 'YouTube: Introduction to the Ideal Gas Law, Tips and Tricks on Solving Gas Laws, Dalton’s Law of Partial Pressure; Lecture 20, slides 5–12; Skill Check #10 KEY Q3a–b; Ch 8 KEY Q6'
     },
     'gas.dalton': {
     title: 'Partial pressures (Dalton’s law)',
