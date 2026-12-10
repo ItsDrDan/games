@@ -1307,7 +1307,7 @@
     'gas.combined': {
     title: 'Combined gas law (P, V and T all change)',
     steps: [
-      'Write givens and desired with subscripts 1 and 2. STP means 1.00 atm and 273 K.',
+      'Write givens and desired with subscripts 1 and 2. STP means 1.00 atm and 273.15 K (0 °C).',
       'Identify which variables are changing: P, V and T.',
       'Use <b>P<sub>1</sub>V<sub>1</sub>/T<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>/T<sub>2</sub></b>. (The full form is P<sub>1</sub>V<sub>1</sub>/(n<sub>1</sub>T<sub>1</sub>) = P<sub>2</sub>V<sub>2</sub>/(n<sub>2</sub>T<sub>2</sub>); cross out anything that does not change.)',
       'Temperatures in Kelvin (K = °C + 273.15); same pressure and volume units on both sides.',
@@ -1332,7 +1332,7 @@
     title: 'Molar volume at STP (22.4 L)',
     map: 'grams → moles → liters',
     steps: [
-      'STP means P = 1.00 atm and T = 273 K.',
+      'STP means P = 1.00 atm and T = 273.15 K (0 °C).',
       '<b>Molar volume = 22.4 L for all gases at STP</b>: 1 mol gas = 22.4 L.',
       'Make a little road map: grams → moles (÷ molar mass) → liters (× 22.4 L / 1 mol).',
       'Use 22.4 L/mol as a conversion factor, just like molar mass, and cancel units.'
