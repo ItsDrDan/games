@@ -788,7 +788,7 @@
     title: 'Drawing a Lewis structure',
     steps: [
       '<b>Count the total valence electrons</b> (the group number for each atom). Ion: each negative charge is one extra electron; each positive charge is one less. “You want to make sure you have the same number of valence electrons that you start with and that you end with.”',
-      '<b>Pick the center of attention:</b> the atom that can make the most bonds (C and Si 4, N and P 3, O and S 2, H and halogens 1). A central atom bonds to 2 or more atoms, so H can NEVER be a central atom (duet rule). Tie? The one furthest down and to the left.',
+      '<b>Pick the center of attention:</b> the atom that can make the most bonds (C and Si 4, B, N and P 3, O and S 2, H and halogens 1). A central atom bonds to 2 or more atoms, so H can NEVER be a central atom (duet rule). Tie? The one furthest down and to the left.',
       'Place the other atoms around it and connect them all with single bonds first.',
       'Assign the remaining electrons so everything is happy: octets on the outer atoms, then any extra electrons on the central atom.',
       '<b>Not happy? Move lone electrons into the middle to make a double bond.</b> If necessary, make a triple bond.',
@@ -1187,11 +1187,11 @@
     from: 'Lecture 17, slide 8; Lecture 18 (Heat, Fusion and Vaporization), slides 29–35; Ch 7 KEY Q7; YouTube: Specific Heat Capacity'
     },
     'heat.solveFor': {
-    title: 'Solve q = m·c·ΔT for T<sub>f</sub>, m or c (and name the metal)',
+    title: 'Solve q = m·c·ΔT for T<sub>f</sub>, T<sub>i</sub>, m or c (and name the metal)',
     steps: [
-      '<b>State Known/Unknown</b>: list the Given, then ask “what are we missing?”; that is the Desired (T<sub>f</sub>, m or c).',
+      '<b>State Known/Unknown</b>: list the Given, then ask “what are we missing?”; that is the Desired (T<sub>f</sub>, T<sub>i</sub>, m or c).',
       'Get the units ready: kJ → J (× 1000 J / 1 kJ), since c is in J/g·°C.',
-      'Rearrange q = m·c·ΔT for the unknown before you substitute (divide out what you have): <b>c = q ÷ (m·ΔT)</b>, <b>m = q ÷ (c·ΔT)</b>, or <b>T<sub>f</sub> = q ÷ (m·c) + T<sub>i</sub></b>.',
+      'Rearrange q = m·c·ΔT for the unknown before you substitute (divide out what you have): <b>c = q ÷ (m·ΔT)</b>, <b>m = q ÷ (c·ΔT)</b>, <b>T<sub>f</sub> = T<sub>i</sub> + q ÷ (m·c)</b>, or <b>T<sub>i</sub> = T<sub>f</sub> − q ÷ (m·c)</b>.',
       'Find ΔT = T<sub>f</sub> − T<sub>i</sub> if both temperatures are given.',
       'Substitute, cancel units and calculate. Use parentheses on your calculator for the bottom: q ÷ (m × ΔT).',
       'Unknown metal? Specific heat is unique for every material: match your c to the table (Cu 0.385, Fe 0.449, Al 0.903, Ag 0.235…).'
@@ -1333,8 +1333,8 @@
     title: 'Ideal gas law (one set of conditions)',
     steps: [
       'Givens and desired. Nothing is changing and you have 3 of the 4 variables (P, V, n, T): use <b>PV = nRT</b>.',
-      'Units must match R = 0.08206 L·atm/(mol·K). Check them in order: P in atm (mm Hg ÷ 760), V in L, T in K (°C + 273.15), n in mol.',
       'Rearrange for the desired: n = PV/RT, T = PV/nR, P = nRT/V, V = nRT/P.',
+      'Units must match R = 0.08206 L·atm/(mol·K). Check them in order: P in atm (mm Hg ÷ 760), V in L, T in K (°C + 273.15), n in mol.',
       'Substitute and cancel units.',
       'Mass asked? Convert the moles to grams with the molar mass.'
     ],
