@@ -73,7 +73,7 @@
         'Grams → moles (÷ molar mass), then the mole ratio to the gas.',
         'At STP, <b>1 mol gas = 22.4 L</b>: × (22.4 L / 1 mol).'
       ],
-      tip: '22.4 L per mol only works at STP (0 °C and 1 atm). Anywhere else, use PV = nRT. Liters of one gas to liters of another gas at the same conditions? The 22.4 L factors cancel, so the mole ratio works as a liter ratio.',
+      tip: '22.4 L per mol only works at STP (1.00 atm and 273.15 K). Anywhere else, use PV = nRT. Liters of one gas to liters of another gas at the same conditions? The 22.4 L factors cancel, so the mole ratio works as a liter ratio.',
       from: 'Ch 11 KEY, Q7; YouTube: Gas Law Stoichiometry Part 1'
     },
     'stoich.gasVolVol': {
@@ -986,7 +986,7 @@
     title: 'Grams ↔ moles',
     map: 'mass (g) → ÷ molar mass → moles; moles → × molar mass → mass (g)',
     steps: [
-      'Write the Given and the Desire, with full units (g H<sub>2</sub>O, mol H<sub>2</sub>O).',
+      'Write the Given and the Desired, with full units (g H<sub>2</sub>O, mol H<sub>2</sub>O).',
       'Find the molar mass (g/mol) from the formula.',
       'Set up the factor so the units cancel: g × (1 mol / molar mass g) = mol, or mol × (molar mass g / 1 mol) = g.'
     ],
@@ -996,7 +996,7 @@
     'mole.particles': {
     title: 'Moles ↔ particles (Avogadro’s number)',
     steps: [
-      'Write the Given and the Desire, and name the particles (atoms, molecules, formula units).',
+      'Write the Given and the Desired, and name the particles (atoms, molecules, formula units).',
       '<b>1 mol = 6.022 × 10<sup>23</sup> particles</b>, the “chemist’s dozen.”',
       'Moles → particles: × (6.022 × 10<sup>23</sup> particles / 1 mol). Particles → moles: × (1 mol / 6.022 × 10<sup>23</sup> particles).'
     ],
@@ -1007,7 +1007,7 @@
     title: 'The Mole Road Map (more than one step)',
     map: 'mass (g) ⇄ moles ⇄ number of particles (÷ or × molar mass; × or ÷ N<sub>A</sub>)',
     steps: [
-      'Write the Given and the Desire. Find both on the road map.',
+      'Write the Given and the Desired. Find both on the road map.',
       '<b>Go through moles.</b> Grams → moles (÷ molar mass), then moles → particles (× 6.022 × 10<sup>23</sup>), or the reverse.',
       'Need one element in a compound? Add the formula factor (2 mol O / 1 mol CO<sub>2</sub>).',
       '“Don’t forget unit conversions!” (mg → g; mL → g with the density).',
@@ -1019,7 +1019,7 @@
     title: 'Formula subscripts as conversion factors',
     map: 'g compound → mol compound → mol element → g element (or atoms)',
     steps: [
-      'Write the Given and the Desire.',
+      'Write the Given and the Desired.',
       '<b>The subscripts in a chemical formula become conversion factors:</b> CO<sub>2</sub> gives 2 mol O / 1 mol CO<sub>2</sub>.',
       'Starting from grams? Go to moles of the compound first (÷ its molar mass).',
       'Then × the subscript factor, then × the element’s molar mass (for grams) or × 6.022 × 10<sup>23</sup> (for atoms).'
