@@ -311,6 +311,7 @@
      Turn each one into an absolutely placed box near the student's last tap. */
   var floaters = [];
   var PARTY = '.confetti,.celebration,.celebrate,#celebrate,#celebration,.xp-bonus-layer';   // celebration layers and pieces: placed on the screen
+  function docRect(el) { var r = el.getBoundingClientRect(); return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, left: r.left, right: r.right }; }
   function screenNow() { try { if (window.ddView && window.ddView.screen) return window.ddView.screen(); } catch (e) {} return { top: anchorY(640), height: 640 }; }
   function isFloater(el) {
     if (!el || el.nodeType !== 1 || el.tagName === 'DIALOG' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return false;
@@ -344,7 +345,50 @@
     var cover = kind === 'cover';
     el.style.setProperty('top', anchorY(cover ? 640 : Math.max(el.offsetHeight, 80)) + 'px', 'important');
   }
-  function placeFloaters() { floaters = floaters.filter(function (f) { return f.isConnected; }); for (var i = 0; i < floaters.length; i++) placeFloater(floaters[i], true); }
+  function placeFloaters() { floaters = floaters.filter(function (f) { return f.isConnected; }); for (var i = 0; i < floaters.length; i++) if (!isTool(floaters[i])) placeFloater(floaters[i], true); }
+  /* Tools that stay open while the student works (Retake Prep's Book/Calc buttons, the pop-up calculators) must not follow
+     the finger: moved at touch-down they slid under it, so the press on Check answer / Grade my exam was lost (2026-12-11).
+     They stay put during a press. Afterwards settle() moves small ones to a spot on screen that covers no button or
+     answer box, and leaves a big panel where it was opened unless it has scrolled out of sight. */
+  var CONTROLS = 'button,a[href],input,select,textarea,summary,label,[role="button"],[role="radio"],[tabindex="0"]', pressing = false, settleT = 0;
+  function isTool(el) {
+    return el.dataset.ddFloat === 'note' && el.offsetHeight > 0 && getComputedStyle(el).visibility !== 'hidden' &&
+      getComputedStyle(el).pointerEvents !== 'none' && (el.matches('button,a[href]') || !!el.querySelector('button,a[href],input,select'));
+  }
+  function typingIn() {
+    var a = document.activeElement;
+    try { if (!matchMedia('(pointer:coarse)').matches) return null; } catch (e) { return null; }
+    return a && a.matches && a.matches('textarea,input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=button]):not([type=submit])') && !a.readOnly && !a.disabled && !inFloater(a) ? docRect(a) : null;
+  }
+  function settleSoon(target, ms) { clearTimeout(settleT); settleT = setTimeout(function () { if (honored && !pressing) settle(target); }, ms || 80); }
+  function settle(target) {
+    var tools = floaters.filter(function (f) { return f.isConnected && isTool(f); }); if (!tools.length) return;
+    var s = screenNow(), boxes = null;
+    tools.forEach(function (el) {
+      var r = docRect(el), h = r.bottom - r.top, seen = r.bottom > s.top + 8 && r.top < s.top + s.height - 8, max = Math.max(0, pageHeight() - h);
+      if (h > 200) {                                     // a calculator or book panel
+        if (seen || !target || !target.isConnected) return;
+        var t = docRect(target); if (t.right > r.left && t.left < r.right) return;   // it would land on what was just tapped
+        el.style.setProperty('top', Math.max(0, Math.min(s.top + 8, max)) + 'px', 'important'); return;
+      }
+      if (!boxes) boxes = Array.prototype.slice.call(document.querySelectorAll(CONTROLS)).filter(function (c) { return !inFloater(c) && (c.tagName !== 'LABEL' || c.querySelector('input')); }).map(docRect)
+        .filter(function (b) { return b.bottom > b.top && b.right > b.left; });
+      var near = boxes.filter(function (b) { return b.right > r.left - 6 && b.left < r.right + 6; });
+      var over = function (y) { return near.reduce(function (n, b) { return n + Math.max(0, Math.min(b.bottom, y + h) - Math.max(b.top, y) + 6); }, 0); };
+      var spot = function (a, z) { var best = a, least = Infinity; for (var y = a; y <= z && least > 0; y += 8) { var n = over(y); if (n < least) { least = n; best = y; } } return { y: best, n: least }; };
+      /* typing on a phone: iOS slides the view to keep the answer box above the keyboard, and a framed page is not told.
+         Near the box is the one place sure to be in view; used only if it has room that covers no control. */
+      var box = typingIn(); if (box) {
+        var lo = Math.max(0, box.top - 165), hi = Math.min(max, box.bottom + 90 - h);
+        if (r.top >= lo && r.top <= hi && !over(r.top)) return;
+        var near1 = hi >= lo ? spot(lo, hi) : { n: 1 };
+        if (!near1.n) { el.style.setProperty('top', near1.y + 'px', 'important'); return; }
+      }
+      if (r.top >= s.top - 2 && r.bottom <= s.top + s.height + 2 && !over(r.top)) return;   // all of it on screen, covering nothing
+      var from = Math.max(0, Math.min(s.top + 8, max)), to = Math.max(from, Math.min(s.top + s.height - h - 8, max)), best = spot(from, to).y;
+      if (Math.abs(best - r.top) > 1) el.style.setProperty('top', best + 'px', 'important');
+    });
+  }
   function anchorY(box) {            // top edge for a floating box, near the last tap, kept inside the page
     var y = pointerSeen ? lastY : 0, h = Math.max(pageHeight(), 1);
     return Math.max(0, Math.min(y - (box || 0) / 2, h - (box || 0)));
@@ -365,15 +409,24 @@
   // its button out from under the pointer between press and release, so the click misses (Station Rotation's
   // "I'm at Station N" needed 3-5 clicks in Canvas).
   function inFloater(t) { return !!(t && t.closest && t.closest('[data-dd-float],dialog,.toasts')); }
-  document.addEventListener('pointerdown', function (e) { if (inFloater(e.target)) return; lastY = e.pageY; pointerSeen = true; if (honored) placeFloaters(); }, true);
+  document.addEventListener('pointerdown', function (e) {
+    pressing = true;
+    if (inFloater(e.target)) {   // a tool's own button may open another panel: have the closed ones ready at this spot
+      if (honored) { var was = lastY, seen = pointerSeen; lastY = e.pageY; pointerSeen = true; floaters.forEach(function (f) { if (f.isConnected && !f.offsetHeight) placeFloater(f, true); }); lastY = was; pointerSeen = seen; }
+      return;
+    }
+    lastY = e.pageY; pointerSeen = true; if (honored) placeFloaters(); }, true);
+  ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function (e) { pressing = false; settleSoon(e.target, 120); }, true); });
+  document.addEventListener('click', function (e) { pressing = false; settleSoon(e.target, 120); }, true);
   document.addEventListener('focusin', function (e) {
     var t = e.target; if (!t || !t.getBoundingClientRect || inFloater(t)) return;   // focus moving into a modal or overlay is not a new place on the page
     { lastY = t.getBoundingClientRect().top + window.scrollY; pointerSeen = true; if (honored) placeFloaters(); }
+    if (t.matches('input,textarea,select')) setTimeout(function () { settleSoon(t, 1); }, 900);   // again once the phone's keyboard has opened and shifted the page
   }, true);
 
   function start() {
     sync();
-    if (window.ResizeObserver) { var ro = new ResizeObserver(schedule); ro.observe(root); if (document.body) ro.observe(document.body); }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { schedule(); settleSoon(null, 250); }); ro.observe(root); if (document.body) ro.observe(document.body); }
     new MutationObserver(function (muts) {
       schedule();
       if (!honored) return;
