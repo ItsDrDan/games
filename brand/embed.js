@@ -444,3 +444,93 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* Phone calculator (2026-12-11): an open calculator must never cover the Check button.
+   Used by every game with a pop-up calculator: #calcDock (Retake Preps, Final Boss, Lab Practical, Algebra Trainer) and
+   #calc (Scrub In). On screens up to 700 px wide, when the calculator opens:
+     own page: the calculator stays a sheet at the bottom; the page gets room below and scrolls so Check sits just above it
+     in Canvas (and Scrub In, whose calculator sits in the page): the calculator is placed right under the Check button
+   With no Check button on screen (a mock exam), it goes under the answer box the student last used. */
+(function () {
+  if (window.ddCalcRoom) return; window.ddCalcRoom = true;
+  var CHECK = '#bCheck,#checkBtn,#plugCheck,#chk,#lwCheck,#vlCheck,[data-tcheck]', END = '#bGrade,#eSubmit,#submit,#next';
+  var dock = null, open = false, lastY = 0, lastField = null, pressing = false, downIn = false, want = false, oldPad = null;
+  var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)), liftT = 0;
+  function phone() { return window.innerWidth <= 700; }
+  function canvas() { return !!(window.ddView && window.ddView.inCanvas && window.ddView.inCanvas()); }
+  function box(el) { var r = el.getBoundingClientRect(); return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, left: r.left, right: r.right, h: r.height }; }
+  function shown(el) { return !!el && el.isConnected && el.offsetHeight > 0 && !dock.contains(el); }
+  function anchor() {
+    var best = null, d = Infinity;
+    Array.prototype.forEach.call(document.querySelectorAll(CHECK), function (b) {   // several on a lab page: the one nearest the last tap, below it first
+      if (!shown(b)) return; var y = box(b).top - lastY, n = y >= -60 ? y : 5000 - y; if (n < d) { d = n; best = b; }
+    });
+    return best || (shown(lastField) ? lastField : null);
+  }
+  function pad(px) {
+    if (oldPad === null) oldPad = document.body.style.paddingBottom;
+    document.body.style.paddingBottom = px ? px + 'px' : oldPad;
+    if (!px) oldPad = null;
+  }
+  function sheet() { return getComputedStyle(dock).position === 'fixed'; }
+  function place() {                                     // calculator that sits in the page: right under the anchor
+    var a = anchor(); if (!a) return null;
+    var y = box(a).bottom + 10, h = dock.offsetHeight;
+    Array.prototype.forEach.call(document.querySelectorAll(END), function (b) { if (shown(b)) { var r = box(b); if (r.top < y + h && r.bottom > y) y = r.bottom + 10; } });
+    var op = dock.offsetParent, off = op && op !== document.body && op !== document.documentElement ? box(op).top : 0;
+    dock.style.setProperty('top', Math.round(y - off) + 'px', canvas() ? 'important' : '');
+    pad(0); var lack = y + h + 16 - (document.body.getBoundingClientRect().bottom + window.scrollY);
+    if (lack > 0) pad(Math.ceil(lack + (parseFloat(getComputedStyle(document.body).paddingBottom) || 0)));
+    return a;
+  }
+  function show() {                                      // bring Check and the calculator on screen together
+    want = false; if (!open || !phone()) return;
+    if (!sheet()) {
+      var p = place(); if (!p) return;
+      if (canvas()) { window.ddView.reveal(dock, { block: 'nearest', keep: p }); return; }
+      var pb = box(p), db = box(dock), y = Math.min(db.bottom + 8 - window.innerHeight, pb.top - 8);
+      if (pb.top < window.scrollY || db.bottom > window.scrollY + window.innerHeight) window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+      return;
+    }
+    pad(dock.offsetHeight + 24);
+    var a = anchor(); if (!a) return;
+    var b = box(a), edge = dock.getBoundingClientRect().top - 10, bar = document.querySelector('.topbar'), over = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
+    if (b.bottom - window.scrollY > edge || b.top - window.scrollY < over) window.scrollTo({ top: Math.max(0, b.bottom - edge), behavior: 'auto' });
+  }
+  function change() {
+    var now = dock.offsetHeight > 0; if (now === open) return; open = now;
+    if (!now) { if (oldPad !== null) pad(0); want = false; return; }
+    if (!phone()) return;
+    if (pressing) { want = true; setTimeout(function () { if (want) show(); }, 500); }   // opened at touch-down: wait for the tap to finish
+    else show();
+  }
+  function start() {
+    dock = document.querySelector('#calcDock,#calc.calc'); if (!dock) return;
+    var css = document.createElement('style');
+    css.textContent = '@media(max-width:700px){#calcDock .lcd{min-height:64px!important}#calcDock .scr{max-height:84px!important}#calcDock .tcalc-brand,#calcDock .calc-brand,#calcDock .tcalc-help,#calcDock .calc-help{display:none!important}' +
+      '#calcDock{max-height:calc(100dvh - 134px)!important;padding-bottom:' + (ios ? 'calc(env(safe-area-inset-bottom) + 62px)' : '0') + '!important;background:#1f2228;overscroll-behavior:contain}html.dd-autosize #calcDock{max-height:none!important}' +
+      '#calcDock .tcalc .keys,#calcDock .calc .keys,#calcDock .keys{margin-top:4px!important;row-gap:2px!important}#calcDock .keys button{min-height:36px!important}#calcDock .dpad button{min-height:0!important}}';
+    document.head.appendChild(css);
+    new MutationObserver(change).observe(dock, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    document.addEventListener('pointerdown', function (e) {
+      pressing = true; downIn = dock.contains(e.target); if (downIn || (e.target.closest && e.target.closest('#xTools,#calcBtn'))) return; lastY = e.pageY;
+    }, true);
+    ['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { pressing = false; }, true); });
+    /* iPhone sends no click when something new appeared under the finger, and only lets us move the Canvas page inside the
+       tap itself: so move at the finger's lift, and drop a click that still follows (the page has moved under it) */
+    if (ios) document.addEventListener('touchend', function () { if (want) { liftT = Date.now(); show(); } }, true);
+    document.addEventListener('focusin', function (e) { var t = e.target; if (t.matches && t.matches('input,textarea,select') && !t.readOnly && !dock.contains(t)) lastField = t; }, true);
+    document.addEventListener('click', function (e) {
+      /* a calculator that opened at touch-down can be under the finger when it lifts: on Android that same tap then hit its
+         close button, so it opened and shut at once. A tap that began outside the calculator never presses its keys. */
+      if (e.detail > 0 && ((dock.contains(e.target) && !downIn) || Date.now() - liftT < 400)) { e.preventDefault(); e.stopImmediatePropagation(); }
+      if (want) { show(); return; }
+      if (!open || !phone() || sheet() || dock.contains(e.target)) return;
+      setTimeout(function () {                           // the page changed under an open calculator (feedback, next question)
+        var a = open && anchor(); if (!a || a === lastField) return; var r = box(a), d = box(dock);
+        if (r.top < d.bottom && r.bottom > d.top && r.left < d.right && r.right > d.left) place();
+      }, 350);
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 0); }); else start();
+})();
