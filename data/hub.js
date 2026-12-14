@@ -381,6 +381,16 @@ window.HUB_DATA = {
    "url": "https://itsdrdan.github.io/finalexam/"
   },
   {
+   "id": "molekyway",
+   "title": "Mole-ky Way! (Space Review)",
+   "icon": "game",
+   "blurb": "Fly planet to planet, blast the alien carrying the right answer, and beat the final boss. One planet for each of the 14 chapters.", "topics": ["CHEM 3A review of every chapter", "arcade review game", "chapter review", "final exam review", "boss battle"],
+   "courses": [
+    "3A"
+   ],
+   "url": "https://itsdrdan.github.io/molekyway/"
+  },
+  {
    "id": "labpractical",
    "title": "Lab Practical (Station Rotation)",
    "icon": "timer",
@@ -8402,6 +8412,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "finalexam",
+      "molekyway",
       "labpractical"
      ],
      "videos": [
