@@ -397,10 +397,11 @@ window.HUB_DATA = {
    "logo": "assets/games/trailmixture.webp",
    "title": "Trail Mixture! (Trail Review)",
    "icon": "game",
-   "blurb": "Lead a lab cart down the trail. Every right answer moves you closer to the next stop. One stop per chapter, a short Daily Trail, and a CHEM 1A trail too.", "topics": ["CHEM 3A review of every chapter", "CHEM 1A review of every chapter", "journey review game", "chapter review", "daily practice", "final exam review"],
+   "blurb": "Lead a lab cart down the trail. Every right answer moves you closer to the next stop. One stop per chapter, a short Daily Trail, and CHEM 1A and CHEM 3B trails too.", "topics": ["CHEM 3A review of every chapter", "CHEM 1A review of every chapter", "CHEM 3B review of every chapter", "journey review game", "chapter review", "daily practice", "final exam review"],
    "courses": [
     "3A",
-    "1A"
+    "1A",
+    "3B"
    ],
    "url": "https://itsdrdan.github.io/trailmixture/"
   },
