@@ -88,6 +88,7 @@
 
   // Periodic Pursuit! skills: [test, CHEM 3A chapter, OpenStax chapter]
   const PP = [[/^lab: does it dissolve/, 9, 4], [/^lab: bulb/, 9, 11], [/^lab: litmus/, 12, 14], [/^lab: flame/, 3, 6], [/^lab: acid on a carbonate/, 10, 4], [/substance tests|lab tests/, 9, 4],
+    [/alpha decay|beta decay|positron|electron capture|shielding/, 14, 21],
     [/configuration|unpaired|atomic radius|ionization energy/, 3, 6], [/electronegativity/, 6, 7], [/valence electrons/, 3, 7], [/periods|groups and families|metal, nonmetal|state at room/, 3, 2],
     [/diatomic|ion charges|ionic formulas/, 4, 2]];
   // games whose every topic sits in one chapter
