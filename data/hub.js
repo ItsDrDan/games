@@ -392,6 +392,16 @@ window.HUB_DATA = {
    "url": "https://itsdrdan.github.io/molekyway/"
   },
   {
+   "id": "trailmixture",
+   "title": "Trail Mixture! (Trail Review)",
+   "icon": "game",
+   "blurb": "Lead a lab cart down the trail. Every right answer moves you closer to the next stop. Watch your food and health. One stop for each of the 14 chapters.", "topics": ["CHEM 3A review of every chapter", "journey review game", "chapter review", "final exam review"],
+   "courses": [
+    "3A"
+   ],
+   "url": "https://itsdrdan.github.io/trailmixture/"
+  },
+  {
    "id": "labpractical",
    "title": "Lab Practical (Station Rotation)",
    "icon": "timer",
@@ -8414,6 +8424,7 @@ window.HUB_DATA = {
      "games": [
       "finalexam",
       "molekyway",
+      "trailmixture",
       "labpractical"
      ],
      "videos": [
