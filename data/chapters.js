@@ -89,6 +89,10 @@
   // Periodic Pursuit! skills: [test, CHEM 3A chapter, OpenStax chapter]
   const PP = [[/^lab: does it dissolve/, 9, 4], [/^lab: bulb/, 9, 11], [/^lab: litmus/, 12, 14], [/^lab: flame/, 3, 6], [/^lab: acid on a carbonate/, 10, 4], [/substance tests|lab tests/, 9, 4],
     [/alpha decay|beta decay|positron|electron capture|shielding/, 14, 21],
+    // More lines (v1.11): Reaction Pursuit, Quantum Address (1A), Molecule Pursuit, Ion Pursuit
+    [/reaction types|predicting products/, 10, 4], [/quantum number|subshell|filling order|orbital shapes/, 3, 6], [/attractions between molecules/, 6, 10],
+    [/molecular shape|bond angles|electron groups|lone pairs|polar or nonpolar|valence electron count|molecular formulas/, 6, 7],
+    [/cations and anions|polyatomic|oxygens in an ion|ion name|reading ion formulas|roman numerals/, 4, 2],
     [/configuration|unpaired|atomic radius|ionization energy/, 3, 6], [/electronegativity/, 6, 7], [/valence electrons/, 3, 7], [/periods|groups and families|metal, nonmetal|state at room/, 3, 2],
     [/diatomic|ion charges|ionic formulas/, 4, 2]];
   // games whose every topic sits in one chapter
@@ -128,6 +132,7 @@
     if (g === 'finalboss' || g === 'textbook' || g === 'textbook3a') { const n = (FB[b] || {})[t.split(' · ')[0]]; if (n) return n; }
     const f = (FIXED[b] || {})[g]; if (f) return f;
     // Periodic Pursuit! tracks one skill per stop (its SKN names) and one per lab test; [3A chapter, OpenStax chapter]
+    if (g === 'periodicpursuit' && b === '3B') return 1;   // Functional Group Pursuit is its only CHEM 3B line
     if (g === 'periodicpursuit' && b !== '3B') { for (const [re, a, o] of PP) if (re.test(lt)) return b === '3A' ? a : o; return 2; }
     if (b === '3A' && g === 'imf') return /mixing|cells|tonic|like dissolves|solution/.test(lt) ? 9 : /heating curve|plateau|phase|boils|heat in|surface tension|viscos|freeze|vapor/.test(lt) ? 7 : 6;
     if (b === '3A' && g === 'chem3alabs') { const e = /Exp (\d+)/.exec(t); if (e) return ok(Math.max(1, +e[1])); }
