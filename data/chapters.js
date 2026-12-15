@@ -132,7 +132,8 @@
     if (g === 'finalboss' || g === 'textbook' || g === 'textbook3a') { const n = (FB[b] || {})[t.split(' · ')[0]]; if (n) return n; }
     const f = (FIXED[b] || {})[g]; if (f) return f;
     // Periodic Pursuit! tracks one skill per stop (its SKN names) and one per lab test; [3A chapter, OpenStax chapter]
-    if (g === 'periodicpursuit' && b === '3B') return 1;   // Functional Group Pursuit is its only CHEM 3B line
+    // CHEM 3B lines (v1.12): Functional Group, Molecule (metabolism) and Reaction Pursuit; chapter = where the textbook teaches that reaction
+    if (g === 'periodicpursuit' && b === '3B') return /in metabolism|metabolism molecules/.test(lt) ? 13 : /addition|hydration|multiple bonds/.test(lt) ? 3 : /oxidation and reduction|organic reaction types|predicting organic products/.test(lt) ? 4 : /hydrolysis|esterification|conjugate bases|body ph/.test(lt) ? 6 : 1;
     if (g === 'periodicpursuit' && b !== '3B') { for (const [re, a, o] of PP) if (re.test(lt)) return b === '3A' ? a : o; return 2; }
     if (b === '3A' && g === 'imf') return /mixing|cells|tonic|like dissolves|solution/.test(lt) ? 9 : /heating curve|plateau|phase|boils|heat in|surface tension|viscos|freeze|vapor/.test(lt) ? 7 : 6;
     if (b === '3A' && g === 'chem3alabs') { const e = /Exp (\d+)/.exec(t); if (e) return ok(Math.max(1, +e[1])); }
