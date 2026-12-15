@@ -393,6 +393,17 @@ window.HUB_DATA = {
    "url": "https://itsdrdan.github.io/molekyway/"
   },
   {
+   "id": "carboncosmos",
+   "logo": "assets/games/carboncosmos.webp",
+   "title": "Carbon Cosmos! (Space Review)",
+   "icon": "game",
+   "blurb": "Fly planet to planet, blast the alien carrying the right answer, and beat the final boss. One planet for each of the 17 units.", "topics": ["CHEM 3B review of every unit", "organic chemistry review", "biochemistry review", "arcade review game", "final exam review", "boss battle"],
+   "courses": [
+    "3B"
+   ],
+   "url": "https://itsdrdan.github.io/carboncosmos/"
+  },
+  {
    "id": "trailmixture",
    "logo": "assets/games/trailmixture.webp",
    "title": "Trail Mixture! (Trail Review)",
