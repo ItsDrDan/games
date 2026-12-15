@@ -86,6 +86,10 @@
   ];
   const kw = (rules, t) => { for (const [re, ch] of rules) if (re.test(t)) return ch; return 0; };
 
+  // Periodic Pursuit! skills: [test, CHEM 3A chapter, OpenStax chapter]
+  const PP = [[/^lab: does it dissolve/, 9, 4], [/^lab: bulb/, 9, 11], [/^lab: litmus/, 12, 14], [/^lab: flame/, 3, 6], [/^lab: acid on a carbonate/, 10, 4], [/substance tests|lab tests/, 9, 4],
+    [/configuration|unpaired|atomic radius/, 3, 6], [/valence electrons/, 3, 7], [/periods|groups and families|metal, nonmetal|state at room/, 3, 2],
+    [/diatomic|ion charges|ionic formulas/, 4, 2]];
   // games whose every topic sits in one chapter
   const FIXED = {
     '3A': { sigfig: 1, metric: 1, dosage: 1, elements: 2, moles: 5, polyatomic: 4, ionicformula: 4, lewisstructures: 6, gaslaws: 8, stoichiometry: 11, thermochemistry: 7, reactions: 10, redox: 10, equilibrium: 13, acidbase: 12, nuclear: 14 },
@@ -122,6 +126,8 @@
     const u = /^Unit (\d+)\b/.exec(t); if (u && b === '3B') return UNIT3B[+u[1]] || 0;
     if (g === 'finalboss' || g === 'textbook' || g === 'textbook3a') { const n = (FB[b] || {})[t.split(' · ')[0]]; if (n) return n; }
     const f = (FIXED[b] || {})[g]; if (f) return f;
+    // Periodic Pursuit! tracks one skill per stop (its SKN names) and one per lab test; [3A chapter, OpenStax chapter]
+    if (g === 'periodicpursuit' && b !== '3B') { for (const [re, a, o] of PP) if (re.test(lt)) return b === '3A' ? a : o; return 2; }
     if (b === '3A' && g === 'imf') return /mixing|cells|tonic|like dissolves|solution/.test(lt) ? 9 : /heating curve|plateau|phase|boils|heat in|surface tension|viscos|freeze|vapor/.test(lt) ? 7 : 6;
     if (b === '3A' && g === 'chem3alabs') { const e = /Exp (\d+)/.exec(t); if (e) return ok(Math.max(1, +e[1])); }
     if (b === '3A' && g === 'labpractical') {
