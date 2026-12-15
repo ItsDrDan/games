@@ -222,4 +222,8 @@ window.HUB_GUIDES = {
  r: ["Remove nitrogen from an amino acid", ["Transamination moves the –NH₂ to α-ketoglutarate (makes glutamate)", "Oxidative deamination releases NH₄⁺ from glutamate", "NH₄⁺ enters the urea cycle in the liver", "Urea is excreted in urine"]],
  t: ["Positive nitrogen balance = growth/pregnancy; negative = starvation/illness.", "Carbon skeletons feed into glycolysis or the citric acid cycle.", "Essential amino acids must come from the diet."],
  w: ["Mixing up transamination and deamination.", "Thinking the urea cycle happens in muscle (it’s the liver)."]},
+"3B:review": {s: "Getting ready for an exam or the final? These games mix questions from every unit, so you can find the units you need to study before the test does.",
+ r: ["A week-before-the-exam plan", ["Day 1–2: play a review game and note the units you miss most", "Day 3–4: go back to those units: re-watch their videos and play their games until you’re above 80%", "Day 5: play an exam battle on just the units on your exam", "Day 6: redo the questions you missed; Day 7: rest and skim your functional group and reaction lists"]],
+ t: ["Answer before you look at the choices: that’s the real practice.", "Draw the functional groups and the reactions of each from memory, then check them.", "Read the reason under every missed question before you move on."],
+ w: ["Re-reading notes instead of practicing problems.", "Cramming the night before."]},
 };

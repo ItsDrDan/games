@@ -10952,6 +10952,25 @@ window.HUB_DATA = {
      "playlists": [],
      "icon": "egg",
      "keys": "transamination, urea cycle"
+    },
+    {
+     "id": "review",
+     "label": "Review",
+     "title": "Exam & Final Review",
+     "read": null,
+     "concepts": [
+      "exam review",
+      "final exam review",
+      "review of every unit"
+     ],
+     "games": [
+      "finalexam",
+      "carboncosmos",
+      "trailmixture"
+     ],
+     "videos": [],
+     "playlists": [],
+     "icon": "exam"
     }
    ]
   }

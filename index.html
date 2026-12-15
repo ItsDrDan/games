@@ -527,6 +527,7 @@ h2 svg.ic,h3 svg.ic{color:#6a5acd;width:1.15em;height:1.15em;margin-right:.1em}
 .dailycard:hover{transform:translateY(-2px)}
 .half{border-radius:26px;padding:18px 18px 20px;margin:0 0 26px;border:2px solid var(--hl);background:linear-gradient(180deg,var(--hb),#fff 160px)}
 .half.org{--hl:#9fd9c3;--hb:#d9f4ea;--hc:#227861}.half.bio{--hl:#f5b9a6;--hb:#ffe5dc;--hc:#b73e27}
+.half.rev{--hl:#cbbdf2;--hb:#ece6fd;--hc:#5a3fb0}
 .half-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 2px 12px}
 .half-head h2{font-size:clamp(1.5rem,3vw,1.9rem);color:var(--hc);margin:0}
 .half-head .half-n{font-weight:900;color:#fff;background:var(--hc);border-radius:999px;padding:3px 12px;font-size:.88rem}
@@ -1150,6 +1151,7 @@ function courseOverview(c) {
     h('span', {class: 'chicon', 'aria-hidden': 'true', style: hue(ch)}, ic(ch.icon)), h('span', {class: 'n'}, ch.label), h('b', {}, ch.title), ch.keys ? h('span', {class: 'keys'}, ch.keys) : null,
     h('span', {class: 'meta'}, ch.games.length ? h('span', {}, ic('game'), ` ${ch.games.length} game${ch.games.length > 1 ? 's' : ''}`) : null, ch.videos.length ? h('span', {}, ic('video'), ` ${ch.videos.length} video${ch.videos.length > 1 ? 's' : ''}`) : ch.playlists.length ? h('span', {}, ic('video'), ' playlist') : null, ch.read ? h('span', {}, ic('book'), ' reading') : null));
   const halves = (COURSE_HALVES[c.id] || []).map(x => ({...x, chs: x.ch.map(id => c.chapters.find(ch => ch.id === id)).filter(Boolean)})).filter(x => x.chs.length);
+  const rest = halves.length ? c.chapters.filter(ch => !halves.some(x => x.chs.includes(ch))) : [];
   const exam = h('a', {class: 'exambanner slim', href: '#/exams/' + c.id}, h('span', {}, h('b', {}, ic('note'), ' Exam or skill check coming up?'), ' Get a checklist and a study plan.'), h('span', {class: 'btn small'}, 'Exam guides →'));
   const gamesLink = c.id === '3B'
     ? h('a', {class: 'btn secondary', href: './3b.html' + (classMode() ? '?class=drdan' : '')}, ic('game'), ` See all ${allGames.length} ${c.name} games →`)
@@ -1165,6 +1167,10 @@ function courseOverview(c) {
       h('div', {class: 'half-head'}, h('h2', {id: 'half-' + x.cls}, x.title), h('span', {class: 'half-n'}, span(x)), h('p', {}, x.note)),
       dailyCard(c.id, {ch: x.ch, label: x.label, blurb: `Five quick questions from ${span(x)}.`}),
       h('div', {class: 'chapters-overview'}, x.chs.map(card)))),
+    /* chapters outside the halves (CHEM 3B's Review) get their own block under them */
+    rest.length ? h('section', {class: 'half rev', 'aria-labelledby': 'half-rev'},
+      h('div', {class: 'half-head'}, h('h2', {id: 'half-rev'}, 'Review'), h('p', {}, 'Games that mix questions from every unit.')),
+      h('div', {class: 'chapters-overview'}, rest.map(card))) : null,
     h('p', {style: 'margin:22px 0 0;display:flex;flex-wrap:wrap;gap:10px'}, gamesLink, labsLink));
   return h('div', {},
     weekCard(c.id),
