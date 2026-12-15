@@ -88,6 +88,11 @@
       "what": "Method cards: \"📋 How we solve it in class\" (150 cards in Dr. Dan’s class wording, CHEM 3A Ch 1–17, each with its source)",
       "where": "games/brand/methods.v1.js",
       "use": "Load https://itsdrdan.github.io/games/brand/methods.v1.js (defer); show window.ddMethod ? ddMethod.html(\"stoich.limiting\") : \"\" inside a worked answer, only after the student answers. ddMethod.list() lists ids."
+    },
+    {
+      "what": "Rich answer box (ddRich): a typed-answer box that turns ^ into a live superscript and _ into a live subscript as the student types (10^23, PO4^3-, H_2O), with the caret kept in place; reads like an <input> for a checker",
+      "where": "games/brand/richbox.v1.js",
+      "use": "Load https://itsdrdan.github.io/games/brand/richbox.v1.js; make a <div contenteditable role=textbox data-ph=\"Type your answer\"> and call ddRich.box(el). Then el.value is the text to grade (^ kept, _ dropped) and el.disabled locks it. ddRich.html(text) formats a string. Used by Mole-ky Way! and Trail Mixture! (function richBox)."
     }
   ]
 }
