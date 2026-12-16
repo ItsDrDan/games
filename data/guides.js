@@ -114,6 +114,10 @@ window.HUB_GUIDES = {
  r: ["Name a straight-chain organic molecule", ["Count carbons in the chain: meth, eth, prop, but, pent…", "Find the functional group to pick the ending (-ane, -ene, -yne, -ol…)", "Number the chain so the functional group gets the lowest number", "Put it together: position + root + ending"]],
  t: ["Learn the functional groups by picture first, then by name.", "Draw skeletal structures: each corner or end is a carbon.", "Count degrees of unsaturation to predict rings and π bonds."],
  w: ["Numbering from the wrong end.", "Forgetting hidden hydrogens in skeletal structures."]},
+"1A:review": {s: "Getting ready for an exam or the final? These games mix questions from every chapter, so you can find the chapters you need to study before the test does.",
+ r: ["A week-before-the-exam plan", ["Day 1–2: play a review game and note the chapters you miss most", "Day 3–4: go back to those chapters: re-watch their videos and play their games until you’re above 80%", "Day 5: take a timed practice final in Final Boss on just the chapters on your exam", "Day 6: redo the questions you missed; Day 7: rest and skim your equations"]],
+ t: ["Answer before you look at the choices: that’s the real practice.", "Work every calculation with units and sig figs, the way you would on the exam.", "Practice with only a periodic table and the data sheet, like on exam day."],
+ w: ["Re-reading notes instead of practicing problems.", "Dropping units in a calculation, then guessing which number goes where.", "Cramming the night before."]},
 
 /* ================= CHEM 1B ================= */
 "1B:ready": {s: "Before CHEM 1B starts, make sure your CHEM 1A tools are sharp: stoichiometry, solutions, net ionic equations, Lewis structures, and redox. 1B builds on all of them.",

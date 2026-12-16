@@ -379,7 +379,8 @@ window.HUB_DATA = {
     "1A",
     "1B"
    ],
-   "url": "https://itsdrdan.github.io/finalexam/"
+   "url": "https://itsdrdan.github.io/finalexam/",
+   "links": {"3A": "?course=3A", "3B": "?course=3B", "1A": "?course=1A", "1B": "?course=1B"}
   },
   {
    "id": "molekyway",
@@ -9249,6 +9250,26 @@ window.HUB_DATA = {
      ],
      "playlists": [],
      "icon": "organic"
+    },
+    {
+     "id": "review",
+     "label": "Review",
+     "title": "Exam & Final Review",
+     "read": null,
+     "concepts": [
+      "exam review",
+      "final exam review",
+      "ACS final exam",
+      "review of every chapter"
+     ],
+     "games": [
+      "finalexam",
+      "trailmixture",
+      "chem1bready"
+     ],
+     "videos": [],
+     "playlists": [],
+     "icon": "exam"
     }
    ]
   },
