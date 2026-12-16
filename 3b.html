@@ -94,6 +94,23 @@ section[data-sec=exam]{--sc:var(--exam);--sb:var(--exam-bg)}
 .soon{margin:14px 0 0;color:var(--muted);font-size:.95rem;background:#fff;border:1.5px dashed #d9cfee;border-radius:16px;padding:12px 16px}
 .soon b{color:var(--sc)}
 
+/* Arcade games: real games that review the whole course, above the topic groups (same look as the hub, 2026-12-16) */
+section[data-sec=arcade]{--sc:#3a2b8f;--sb:#e6e1ff}
+.arcadegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:16px}
+.arcadecard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:6px 18px;align-items:center;text-decoration:none;color:#fff;background:radial-gradient(circle at 12% 20%,#5b3fd655 0,transparent 45%),linear-gradient(135deg,#1d1747,#2b2168 60%,#3a1f6e);border:2px solid #4a3a9a;border-radius:24px;padding:18px 20px;box-shadow:0 6px 0 #140f33;transition:transform .14s,box-shadow .14s}
+.arcadecard:hover{transform:translateY(-3px);box-shadow:0 9px 0 #140f33}
+.arcadecard:active{transform:translateY(3px);box-shadow:0 3px 0 #140f33}
+.arcadeart{grid-row:1/3;width:116px;height:116px;border-radius:26px;background:#ffffff14;display:grid;place-items:center}
+.arcadeart img{width:104px;height:104px;object-fit:contain;transition:transform .2s}
+.arcadeart svg.ic{width:56px;height:56px;color:#fff}
+.arcadecard:hover .arcadeart img{transform:scale(1.08) rotate(-3deg)}
+.arcadetext{display:flex;flex-direction:column;gap:6px;min-width:0}
+.arcadetext b{font-size:1.2rem;line-height:1.25}
+.arcadeblurb{color:#d9d2ff;font-size:.98rem;line-height:1.5}
+.arcadego{justify-self:start;font-weight:900;background:#ffd34d;color:#2b2168;border-radius:999px;padding:8px 18px;box-shadow:0 3px 0 #c99a12}
+@media (max-width:560px){.arcadecard{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px}.arcadeart{grid-row:auto;width:96px;height:96px}.arcadeart img{width:86px;height:86px}.arcadego{justify-self:stretch;text-align:center}}
+@media (prefers-reduced-motion:reduce){.arcadecard,.arcadeart img{transition:none}}
+
 /* Daily 5 (the hub's Daily 5, framed in, collapsed until tapped) */
 .dailies{display:grid;gap:12px}
 .daily5{background:#fff;border:2px solid var(--sb);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
@@ -211,7 +228,7 @@ section[data-sec=exam]{--sc:var(--exam);--sb:var(--exam-bg)}
   <span>Game design and chemistry by ItsDrDan · code written with AI help (Claude by Anthropic)</span>
 </div></footer>
 
-<script src="data/hub.js?v=20261129b"></script>
+<script src="data/hub.js?v=20261216b"></script>
 <script>
 (function () {
   const D = window.HUB_DATA || {games: [], courses: []};
@@ -219,6 +236,8 @@ section[data-sec=exam]{--sc:var(--exam);--sb:var(--exam-bg)}
 
   /* Which 3B games go where. Any other game tagged 3B falls into Organic unless listed here. */
   const GROUPS = [
+    /* arcade games are the ones marked "arcade": true in data/hub.js; ARCADE_FIRST sets their order */
+    {id: 'arcade', icon: 'game', title: 'Arcade Games', blurb: 'Real games that review every unit. Fly, chase, and travel your way to the final.', arcade: true, games: []},
     {id: 'organic', icon: 'benzene', title: 'Organic Chemistry', blurb: 'Structures, functional groups, naming, and reactions (Units 1–8).',
      games: ['lewisstructures', 'organic', 'functionalgroups', 'organicreactions', 'stereochemistry', 'phcharge']},
     {id: 'bio', icon: 'dna', title: 'Biochemistry', blurb: 'Carbohydrates, amino acids, proteins, and the biomolecules behind them (Units 9–17).',
@@ -233,8 +252,15 @@ section[data-sec=exam]{--sc:var(--exam);--sb:var(--exam-bg)}
   };
 
   const games = new Map(D.games.filter(g => (g.courses || []).includes('3B')).map(g => [g.id, g]));
+  const ARCADE_FIRST = ['carboncosmos', 'trailmixture', 'periodicpursuit'];
+  const rank = id => (ARCADE_FIRST.indexOf(id) + 1) || 99;
+  const ARC = GROUPS.find(g => g.arcade), ORG = GROUPS.find(g => g.id === 'organic');
+  ARC.games = [...games.values()].filter(g => g.arcade).sort((a, b) => rank(a.id) - rank(b.id) || a.title.localeCompare(b.title)).map(g => g.id);
+  for (const grp of GROUPS) if (!grp.arcade) grp.games = grp.games.filter(id => !ARC.games.includes(id));
   const placed = new Set(GROUPS.flatMap(g => g.games));
-  for (const id of games.keys()) if (!placed.has(id)) GROUPS[0].games.push(id);
+  for (const id of games.keys()) if (!placed.has(id)) ORG.games.push(id);
+  /* open each game at its CHEM 3B version when it has one ("links": {"3B": ...} in data/hub.js) */
+  const url3B = g => g.url + ((g.links && g.links['3B']) || '');
 
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -262,18 +288,25 @@ section[data-sec=exam]{--sc:var(--exam);--sb:var(--exam-bg)}
       h('div', {class: 'actions'}, h('a', {class: 'play', href: g.url, target: '_blank', rel: 'noopener'}, 'Play')));
   }
 
+  function arcadeCard(g) {
+    return h('a', {class: 'arcadecard', href: url3B(g), target: '_blank', rel: 'noopener'},
+      h('span', {class: 'arcadeart', 'aria-hidden': 'true'}, g.logo ? h('img', {src: g.logo, alt: '', loading: 'lazy'}) : ic(g.icon)),
+      h('span', {class: 'arcadetext'}, h('b', {}, g.title.replace(/\s*\(.*\)\s*$/, '')), h('span', {class: 'arcadeblurb'}, g.blurb || '')),
+      h('span', {class: 'arcadego'}, '▶ Play'));
+  }
+
   const app = document.getElementById('app'), jump = document.getElementById('jump');
   jump.append(h('a', {class: 'chip', href: '#daily', style: '--sc:#b73e27;--sb:#ffe3ec'}, ic('calendar'), 'Daily 5'));
   for (const grp of GROUPS) {
     const list = grp.games.map(id => games.get(id)).filter(Boolean);
     if (!list.length) continue;
-    jump.append(h('a', {class: 'chip', href: '#' + grp.id, style: `--sc:var(--${grp.id === 'organic' ? 'org' : grp.id});--sb:var(--${grp.id === 'organic' ? 'org' : grp.id}-bg)`}, ic(grp.icon), grp.title, h('span', {class: 'n'}, list.length)));
+    jump.append(h('a', {class: 'chip', href: '#' + grp.id, style: grp.arcade ? '--sc:#3a2b8f;--sb:#e6e1ff' : `--sc:var(--${grp.id === 'organic' ? 'org' : grp.id});--sb:var(--${grp.id === 'organic' ? 'org' : grp.id}-bg)`}, ic(grp.icon), grp.title, h('span', {class: 'n'}, list.length)));
     app.append(h('section', {'data-sec': grp.id, id: grp.id},
       h('div', {class: 'sechead'},
         h('span', {class: 'secicon', 'aria-hidden': 'true'}, ic(grp.icon)),
         h('div', {}, h('h2', {}, grp.title), h('p', {}, grp.blurb)),
         h('span', {class: 'count'}, list.length + (list.length === 1 ? ' game' : ' games'))),
-      h('div', {class: 'grid'}, list.map(card)),
+      grp.arcade ? h('div', {class: 'arcadegrid'}, list.map(arcadeCard)) : h('div', {class: 'grid'}, list.map(card)),
       grp.soon ? h('p', {class: 'soon'}, h('b', {}, 'Coming soon · '), grp.soon) : null));
   }
   /* Daily 5 panels: load each frame the first time it's opened, then grow it to fit */
