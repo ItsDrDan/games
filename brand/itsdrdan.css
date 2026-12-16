@@ -84,3 +84,27 @@ details.dd-tips>div{padding-left:14px}
 .dd-group small{text-transform:none;letter-spacing:0;font-weight:700;font-size:12.5px}
 .dd-start{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;font:800 11px/1.4 var(--font);letter-spacing:.02em;vertical-align:2px;white-space:nowrap}
 @media(max-width:420px){.dd-steps>li{font-size:12.5px;padding:6px 7px}.dd-btn{font-size:17px}}
+/* ============ Desktop rules (2026-12-15) ============
+   Phones and tablets do not change: everything below is inside min-width:1100px, except .dd-mgroup's display:contents (which keeps today's phone grid).
+   Split card  .dd-split        put it on a play card; on wide screens the card becomes two columns
+               .dd-split-left   the simulation, picture or molecule: left column, stays in view while the right side scrolls
+               .dd-split-full   anything that spans both columns, e.g. the title row (put these first, then the left part)
+               every other child goes in the right column: question, answers, Check, explanation
+   Mode row    .dd-modes-wide   on the mode picker; wrap each group as <div class="dd-mgroup" style="--n:3"><h3 class="dd-group">…</h3> tiles…</div>
+               (--n = number of tiles, so a group with more tiles gets more room). Wide screens: Learn, Practice, Test yourself side by side.
+   Text        a step larger on wide screens in every game: directions, group labels, quiet buttons, More tips. */
+.dd-mgroup{display:contents}
+@media(min-width:1100px){
+ .dd-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start}
+ .dd-split>*{grid-column:2;min-width:0}
+ .dd-split>.dd-split-full{grid-column:1/-1}
+ .dd-split>.dd-split-left{grid-column:1;grid-row:auto/span 40;position:sticky;top:12px;align-self:start}
+ .dd-modes-wide{display:flex!important;gap:16px;align-items:flex-start}
+ .dd-modes-wide>.dd-mgroup{display:flex;flex-wrap:wrap;flex:var(--n,1) 1 0;min-width:0;gap:10px;align-content:flex-start}
+ .dd-modes-wide>.dd-mgroup>*{flex:1 1 170px;min-width:0;margin:0}
+ .dd-modes-wide>.dd-mgroup>.dd-group{flex-basis:100%;margin:0 0 2px}
+ .dd-steps>li{font-size:14.5px;padding:8px 10px}
+ .dd-group,.dd-group small{font-size:13.5px}
+ .dd-btn-quiet,details.dd-tips>summary{font-size:15px}
+ details.dd-tips>div,details.dd-tips>ul{font-size:15.5px}
+}

@@ -48,6 +48,11 @@
       "use": "Check Answer .dd-btn; Hint/Show answer .dd-btn-soft in .dd-answer; Skip ↻/Video .dd-btn-quiet; <ol class=dd-steps> with at most 3 steps; see game-template.html and STYLE-GUIDE.md. Piloted in dosage, sigfig, stoichiometry (2026-12-08)"
     },
     {
+      "what": "Desktop layout rules (wide screens only, 1100 px and up; phones unchanged)",
+      "where": "brand/itsdrdan.css (.dd-split, .dd-split-left, .dd-split-full, .dd-modes-wide, .dd-mgroup)",
+      "use": "Simulation or drawing games: add .dd-split to the play card, .dd-split-left to the picture (stays in view), .dd-split-full to the title row; question and answers go right. Mode picker: .dd-modes-wide on the nav and wrap each group in <div class=dd-mgroup style=--n:N> so Learn, Practice, Test yourself sit side by side. game-template.html uses the mode row. Also raises direction, group-label and quiet-button text a step on wide screens in every game (2026-12-15)"
+    },
+    {
       "what": "Anonymous practice stats for the Professor Hub and My progress",
       "where": "track.js",
       "use": "ddTrack({game, course, mode, topic, correct, slip}) once per question"
