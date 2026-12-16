@@ -414,7 +414,8 @@ window.HUB_DATA = {
     "1A",
     "3B"
    ],
-   "url": "https://itsdrdan.github.io/trailmixture/"
+   "url": "https://itsdrdan.github.io/trailmixture/",
+   "links": {"1A": "?course=1A", "3B": "?course=3B"}
   },
   {
    "id": "labpractical",
