@@ -62,6 +62,7 @@ window.HUB_DATA = {
   {"id": "polyatomic", "logo": "assets/games/polyatomic.webp", "title": "Polyatomic Posse (Polyatomic Ions)", "icon": "ion", "blurb": "All 30 Green Sheet ions: name ↔ formula, charges, and the -ate/-ite family.", "topics": ["polyatomic ion names, formulas, and charges", "nitrate, sulfate, phosphate, carbonate, ammonium", "-ate and -ite endings", "memorizing polyatomic ions"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/polyatomic/"},
   {"id": "ionicformula", "logo": "assets/games/ionicformula.webp", "title": "Name That Compound! (Naming & Formulas)", "icon": "formula", "blurb": "Names ↔ formulas for ionic compounds, covalent molecules and acids, with step-by-step help.", "topics": ["naming ionic compounds", "writing ionic formulas", "criss-cross method", "transition metal Roman numerals", "naming covalent (molecular) compounds with prefixes", "naming acids", "nomenclature"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/ionicformula/"},
   {"id": "saltmine", "arcade": true, "title": "Salt Mine! (Formulas & Naming)", "icon": "formula", "logo": "assets/games/saltmine.webp", "blurb": "Link touching tiles into salts, molecules, acids and hydrates, then build their names. Fill orders, crack mystery-metal charges, and ask: metal or not?", "topics": ["writing ionic formulas", "charges add to zero", "swap-drop (criss-cross) method", "lowest whole-number ratio", "transition metal Roman numerals", "polyatomic ions", "naming ionic compounds", "formula from name", "naming covalent compounds (prefixes)", "naming acids", "naming hydrates", "ionic vs covalent", "arcade game"], "courses": ["1A", "3A"], "url": "https://itsdrdan.github.io/saltmine/", "links": {"3A": "?course=3A"}},
+  {"id": "electronstacker", "arcade": true, "title": "Electron Stacker! (Electron Configurations)", "icon": "orbital", "blurb": "Electrons fall one at a time: tap the orbital box each one belongs in. Aufbau, Pauli and Hund decide, then ions (4s leave first) and noble-gas shorthand.", "topics": ["orbital diagrams", "electron configurations", "Aufbau principle", "Pauli exclusion principle", "Hund's rule", "4s before 3d", "noble gas shorthand", "electron configurations of ions", "cations lose 4s first", "unpaired electrons (para- and diamagnetic)", "Cr and Cu exceptions", "arcade game"], "courses": ["1A", "3A"], "url": "https://itsdrdan.github.io/electronstacker/", "links": {"3A": "?course=3A"}},
   {
    "id": "quantumchemistry",
    "logo": "assets/games/quantumchemistry.webp",
@@ -148,6 +149,7 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/gaslaws/"
   },
+  {"id": "gaspinball", "arcade": true, "title": "Gas Law Pinball", "icon": "gauge", "blurb": "The pinball is a gas. Hit glowing bumpers that heat, cool, squeeze or pump it, predict what happens to P, V, T and n, then solve the gas-law math with sig figs.", "topics": ["kinetic molecular theory", "Boyle's law", "Charles's law", "Gay-Lussac's law", "Avogadro's law", "combined gas law", "ideal gas law PV = nRT", "Dalton's law of partial pressures", "kelvin temperature", "arcade game"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/gaspinball/", "links": {"3A": "?course=3A"}},
   {
    "id": "thermochemistry",
    "logo": "assets/games/thermochemistry.webp",
@@ -7321,6 +7323,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "quantumchemistry",
+      "electronstacker",
       "algebratrainer"
      ],
      "videos": [
@@ -7822,6 +7825,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "gaslaws",
+      "gaspinball",
       "algebratrainer"
      ],
      "videos": [
@@ -8879,6 +8883,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "quantumchemistry",
+      "electronstacker",
       "algebratrainer"
      ],
      "videos": [
@@ -9066,6 +9071,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "gaslaws",
+      "gaspinball",
       "stoichiometry",
       "algebratrainer"
      ],
