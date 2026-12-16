@@ -58,7 +58,7 @@ window.HUB_DATA = {
    "url": "https://itsdrdan.github.io/algebratrainer/"
   },
   {"id": "elements", "logo": "brand/badges/book.webp", "title": "Symbol Safari (Element Symbols)", "icon": "periodic", "blurb": "Names ↔ symbols, the tricky Latin symbols, and finding elements and families on the periodic table.", "topics": ["element names and symbols", "periodic table groups and families", "alkali metals, halogens, noble gases", "metals, nonmetals, metalloids"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/elements/"},
-  {"id": "periodicpursuit", "logo": "assets/games/periodicpursuit.webp", "title": "Periodic Pursuit! (Periodic Table Chase)", "icon": "periodic", "blurb": "Chase a thief across the periodic table. Witness clues point to the next element, and lab tests tell you who did it. CHEM 3B has its own lines on functional groups and the reactions of metabolism.", "topics": ["periodic table groups and periods", "valence electrons and Lewis dots", "protons, neutrons, electrons", "ion charges and ionic formulas", "metals, nonmetals, metalloids", "flame tests, litmus, electrolytes", "reaction types and Scheme 2", "functional groups", "oxidation, reduction, hydrolysis in metabolism", "detective mystery game"], "courses": ["3A", "1A", "3B"], "url": "https://itsdrdan.github.io/periodicpursuit/"},
+  {"id": "periodicpursuit", "arcade": true, "logo": "assets/games/periodicpursuit.webp", "title": "Periodic Pursuit! (Periodic Table Chase)", "icon": "periodic", "blurb": "Chase a thief across the periodic table. Witness clues point to the next element, and lab tests tell you who did it. CHEM 3B has its own lines on functional groups and the reactions of metabolism.", "topics": ["periodic table groups and periods", "valence electrons and Lewis dots", "protons, neutrons, electrons", "ion charges and ionic formulas", "metals, nonmetals, metalloids", "flame tests, litmus, electrolytes", "reaction types and Scheme 2", "functional groups", "oxidation, reduction, hydrolysis in metabolism", "detective mystery game"], "courses": ["3A", "1A", "3B"], "url": "https://itsdrdan.github.io/periodicpursuit/"},
   {"id": "polyatomic", "logo": "assets/games/polyatomic.webp", "title": "Polyatomic Posse (Polyatomic Ions)", "icon": "ion", "blurb": "All 30 Green Sheet ions: name ↔ formula, charges, and the -ate/-ite family.", "topics": ["polyatomic ion names, formulas, and charges", "nitrate, sulfate, phosphate, carbonate, ammonium", "-ate and -ite endings", "memorizing polyatomic ions"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/polyatomic/"},
   {"id": "ionicformula", "logo": "assets/games/ionicformula.webp", "title": "Name That Compound! (Naming & Formulas)", "icon": "formula", "blurb": "Names ↔ formulas for ionic compounds, covalent molecules and acids, with step-by-step help.", "topics": ["naming ionic compounds", "writing ionic formulas", "criss-cross method", "transition metal Roman numerals", "naming covalent (molecular) compounds with prefixes", "naming acids", "nomenclature"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/ionicformula/"},
   {
@@ -384,6 +384,7 @@ window.HUB_DATA = {
   },
   {
    "id": "molekyway",
+   "arcade": true,
    "logo": "assets/games/molekyway.webp",
    "title": "CHEM Blast-Off: Mole-ky Way!",
    "icon": "game",
@@ -395,6 +396,7 @@ window.HUB_DATA = {
   },
   {
    "id": "carboncosmos",
+   "arcade": true,
    "logo": "assets/games/carboncosmos.webp",
    "title": "CHEM Blast-Off: Carbon Cosmos!",
    "icon": "game",
@@ -406,6 +408,7 @@ window.HUB_DATA = {
   },
   {
    "id": "trailmixture",
+   "arcade": true,
    "logo": "assets/games/trailmixture.webp",
    "title": "Trail Mixture! (Trail Review)",
    "icon": "game",

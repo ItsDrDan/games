@@ -660,6 +660,26 @@ html.dd-autosize .top,html.dd-autosize .toc{position:static}html.dd-autosize .to
 .premed .btn{margin-left:auto;flex:none}
 .premed.nursing{display:flex;background:linear-gradient(90deg,#fff,#e8f7f5 60%,#e3f0ff);border-color:#9fd8d3;box-shadow:0 5px 0 #9fd8d3}
 @media (max-width:640px){.premed{flex-wrap:wrap}.premed .btn{margin-left:0}}
+/* Arcade games: their own section on home + All games (2026-12-16) */
+.arcadesec .sub{margin-bottom:16px}
+.arcadegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:16px}
+.arcadecard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:6px 18px;align-items:center;text-decoration:none;color:#fff;background:radial-gradient(circle at 12% 20%,#5b3fd655 0,transparent 45%),linear-gradient(135deg,#1d1747,#2b2168 60%,#3a1f6e);border:2px solid #4a3a9a;border-radius:24px;padding:18px 20px;box-shadow:0 6px 0 #140f33;transition:transform .14s,box-shadow .14s}
+.arcadecard:hover{transform:translateY(-3px);box-shadow:0 9px 0 #140f33}
+.arcadecard:active{transform:translateY(3px);box-shadow:0 3px 0 #140f33}
+.arcadeart{grid-row:1/3;width:116px;height:116px;border-radius:26px;background:#ffffff14;display:grid;place-items:center}
+.arcadeart img{width:104px;height:104px;object-fit:contain;transition:transform .2s}
+.arcadecard:hover .arcadeart img{transform:scale(1.08) rotate(-3deg)}
+.arcadetext{display:flex;flex-direction:column;gap:6px;min-width:0}
+.arcadetext b{font-size:1.2rem;line-height:1.25}
+.arcadeblurb{color:#d9d2ff;font-size:.95rem;line-height:1.5}
+.arcadetext .badges{display:flex;gap:4px;flex-wrap:wrap}
+.arcadego{justify-self:start;font-weight:900;background:#ffd34d;color:#2b2168;border-radius:999px;padding:8px 18px;box-shadow:0 3px 0 #c99a12}
+.arcadebox:not(:empty){margin:18px 0 6px}
+.gsplit{display:flex;align-items:center;gap:8px;margin:22px 0 12px;font-size:1.3rem}
+.gsplit .gamecount{margin-left:4px}
+.arcadebox .gsplit:first-child{margin-top:0}
+@media (max-width:560px){.arcadecard{grid-template-columns:1fr;justify-items:center;text-align:center;padding:16px}.arcadeart{grid-row:auto;width:96px;height:96px}.arcadeart img{width:86px;height:86px}.arcadetext .badges{justify-content:center}.arcadego{justify-self:stretch;text-align:center}}
+@media (prefers-reduced-motion:reduce){.arcadecard,.arcadeart img{transition:none}}
 /* All games page polish */
 .game{transition:transform .16s,box-shadow .16s}
 .game:hover{transform:translateY(-4px);box-shadow:0 14px 28px #6b4fc91f}
@@ -795,7 +815,7 @@ body.is-home .topsearch{visibility:hidden}
   <div class="vfoot" id="vfoot"></div>
 </dialog>
 
-<script src="data/hub.js?v=20261129b"></script>
+<script src="data/hub.js?v=20261216a"></script>
 <script src="data/guides.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/now.js"></script>
@@ -1005,6 +1025,21 @@ vmodal.addEventListener('click', e => { if (e.target === vmodal) closeVideo(); }
 const COURSE_ART = {'3A': 'scale', '1A': 'react', '1B': 'equilibrium', '3B': 'molecule'};
 const HERO_CAST = ['redox', 'carbohydrates', 'moles', 'sigfig', 'lipids', 'quantumchemistry', 'finalexam', 'metabolism'];
 const MASCOT = n => 'assets/mascot/' + n + '.webp';
+/* arcade games: real games (fly, chase, travel) that review a whole course. Mark them "arcade": true in data/hub.js;
+   they get their own section on the home page and at the top of All games. ARCADE_FIRST sets their order. */
+const ARCADE_FIRST = ['molekyway', 'carboncosmos', 'trailmixture', 'periodicpursuit'];
+const isArcade = g => !!(g && g.arcade);
+const arcadeOrder = (a, b) => ((ARCADE_FIRST.indexOf(a.id) + 1) || 99) - ((ARCADE_FIRST.indexOf(b.id) + 1) || 99) || a.title.localeCompare(b.title);
+function arcadeCard(g, courseCtx) {
+  const cs = g.courses?.length ? g.courses : coursesOf(g.course);
+  return h('a', {class: 'arcadecard', href: '#/play/' + encodeURIComponent(g.id) + (courseCtx ? '?from=' + courseCtx : '')},
+    h('span', {class: 'arcadeart'}, g.logo ? h('img', {src: g.logo, alt: '', loading: 'lazy'}) : gameIcon(g)),
+    h('span', {class: 'arcadetext'},
+      h('b', {}, g.title.replace(/\s*\(.*\)\s*$/, '')),
+      h('span', {class: 'arcadeblurb'}, g.blurb || ''),
+      h('span', {class: 'badges'}, (courseCtx ? [] : cs).map(courseBadge))),
+    h('span', {class: 'arcadego'}, '▶ Play'));
+}
 const SHELF_FIRST = ['moles', 'stoichiometry', 'redox', 'sigfig', 'quantumchemistry', 'reactions', 'carbohydrates', 'lipids', 'metabolism', 'enzymes', 'nucleicacids', 'stereochemistry', 'chem1bready', 'finalexam'];
 const badgeArt = (name, cls = 'art') => h('img', {class: cls, src: 'brand/badges/' + name + '.webp', alt: '', 'aria-hidden': 'true', loading: 'lazy'});
 function weekDots(s) {
@@ -1055,7 +1090,8 @@ function viewHome() {
   const all = [...games.values()];
   const withLogo = all.filter(g => g.logo);
   const cast = HERO_CAST.map(id => games.get(id)).filter(g => g && g.logo);
-  const shelf = [...SHELF_FIRST.map(id => games.get(id)).filter(g => g && g.logo), ...withLogo.filter(g => !SHELF_FIRST.includes(g.id))];
+  const shelf = [...SHELF_FIRST.map(id => games.get(id)).filter(g => g && g.logo), ...withLogo.filter(g => !SHELF_FIRST.includes(g.id))].filter(g => !isArcade(g));
+  const arcade = all.filter(isArcade).sort(arcadeOrder);
   const nVideos = new Set(D.courses.flatMap(c => c.chapters.flatMap(ch => ch.videos))).size || videos.size;
   const nChapters = D.courses.reduce((n, c) => n + c.chapters.length, 0);
   const s = window.ddDaily ? window.ddDaily.streak() : {streak: 0, best: 0};
@@ -1092,12 +1128,16 @@ function viewHome() {
         h('p', {}, s.streak ? 'Keep it going: five questions takes about five minutes.' : 'Short daily practice beats one long cram session the night before.'),
         weekDots(s),
         h('div', {class: 'cardacts'}, h('a', {class: 'btn', href: '#/daily'}, 'Do today’s Daily 5 →')))),
+    arcade.length ? h('section', {class: 'section wrap arcadesec', 'aria-labelledby': 'arcadeH'},
+      h('div', {class: 'eyebrow'}, 'Arcade'), h('h2', {id: 'arcadeH'}, 'Real games that review the whole course'),
+      h('p', {class: 'sub'}, 'Fly, chase, and travel your way through every chapter. Great before a final.'),
+      h('div', {class: 'arcadegrid'}, arcade.map(g => arcadeCard(g)))) : null,
     h('section', {class: 'section wrap shelfsec'},
-      h('div', {class: 'shelfhead'}, h('div', {class: 'shelftitle'}, h('div', {}, h('div', {class: 'eyebrow'}, 'Meet the games'), h('h2', {}, 'Pick one and play'))),
+      h('div', {class: 'shelfhead'}, h('div', {class: 'shelftitle'}, h('div', {}, h('div', {class: 'eyebrow'}, 'Study games'), h('h2', {}, 'Pick a topic and practice'))),
         h('div', {class: 'shelfnav'},
           h('button', {class: 'arrow', type: 'button', 'aria-label': 'Scroll games left', onclick: e => e.currentTarget.closest('.shelfsec').querySelector('.shelf').scrollBy({left: -540, behavior: 'smooth'})}, '←'),
           h('button', {class: 'arrow', type: 'button', 'aria-label': 'Scroll games right', onclick: e => e.currentTarget.closest('.shelfsec').querySelector('.shelf').scrollBy({left: 540, behavior: 'smooth'})}, '→'),
-          h('a', {class: 'btn secondary', href: '#/games'}, `See all ${all.length} games →`))),
+          h('a', {class: 'btn secondary', href: '#/games'}, `See all ${all.length - arcade.length} study games →`))),
       h('div', {class: 'shelf', tabindex: '0', 'aria-label': 'Game shelf, scroll sideways'}, shelf.map(g => {
         const cs = g.courses?.length ? g.courses : coursesOf(g.course);
         return h('a', {class: 'shelfcard', href: '#/play/' + encodeURIComponent(g.id)},
@@ -1286,6 +1326,7 @@ function viewGames(params) {
   setTitle('All games');
   let active = params.get('course') || 'all';
   const list = h('div', {class: 'grid'});
+  const arcadeBox = h('div', {class: 'arcadebox'});   // arcade games sit above the study games
   const daily = h('div', {class: 'gamesdaily'});   // Daily 5 sits above the game list and follows the course chip
   const q = h('input', {class: '', type: 'search', 'aria-label': 'Filter games by topic or chapter', placeholder: 'Try “gases” or “ch 11”', style: 'height:44px;border:1.5px solid #cfdfd8;border-radius:12px;padding:0 14px;min-width:min(300px,100%);font-size:1rem', oninput: draw});
   const chips = h('div', {class: 'filters', role: 'group', 'aria-label': 'Filter by course'}, h('strong', {}, 'COURSE'),
@@ -1308,11 +1349,14 @@ function viewGames(params) {
     if (!found.length && qt.length) found = pool.filter(g => scoreText(haystack(used(g).flatMap(x => x.ch.concepts)), qt));
     const items = found
       .sort((a, b) => (active !== 'all' ? firstCh(a) - firstCh(b) : 0) || a.title.localeCompare(b.title));
-    list.replaceChildren(...(items.length ? items.map(g => gameCard(g, active !== 'all' ? active : '', true)) : [h('div', {class: 'noresults mascotmsg'}, h('img', {src: 'assets/mascot/thinking.webp', alt: ''}), h('p', {}, 'No games match. Try a chapter number like “11”, a topic like “gases”, or choose All.'))]));
+    const arc = items.filter(isArcade).sort(arcadeOrder), rest = items.filter(g => !isArcade(g));
+    const ctx = active !== 'all' ? active : '';
+    arcadeBox.replaceChildren(...(arc.length ? [h('h3', {class: 'gsplit'}, ic('game'), ' Arcade games', h('span', {class: 'gamecount'}, arc.length)), h('div', {class: 'arcadegrid'}, arc.map(g => arcadeCard(g, ctx))), rest.length ? h('h3', {class: 'gsplit'}, ic('flask'), ' Study games', h('span', {class: 'gamecount'}, rest.length)) : null] : []));
+    list.replaceChildren(...(rest.length ? rest.map(g => gameCard(g, ctx, true)) : arc.length ? [] : [h('div', {class: 'noresults mascotmsg'}, h('img', {src: 'assets/mascot/thinking.webp', alt: ''}), h('p', {}, 'No games match. Try a chapter number like “11”, a topic like “gases”, or choose All.'))]));
   }
   draw();
-  app.replaceChildren(h('section', {class: 'section wrap'}, h('div', {class: 'eyebrow'}, 'Every game in one place'), h('h2', {}, 'All study games', h('span', {class: 'gamecount'}, games.size + ' games')),
-    h('p', {class: 'sub'}, 'New games show up here automatically once they’re published.'), daily, chips, list));
+  app.replaceChildren(h('section', {class: 'section wrap'}, h('div', {class: 'eyebrow'}, 'Every game in one place'), h('h2', {}, 'All games', h('span', {class: 'gamecount'}, games.size + ' games')),
+    h('p', {class: 'sub'}, 'New games show up here automatically once they’re published.'), daily, chips, arcadeBox, list));
 }
 
 function viewPlay(id, params) {
