@@ -662,6 +662,7 @@ html.dd-autosize .top,html.dd-autosize .toc{position:static}html.dd-autosize .to
 @media (max-width:640px){.premed{flex-wrap:wrap}.premed .btn{margin-left:0}}
 /* Arcade games: their own section on home + All games (2026-12-16) */
 .arcadesec .sub{margin-bottom:16px}
+.coursearcade{margin:26px 0 30px}.coursearcade h2{display:flex;align-items:center;gap:8px;margin-bottom:4px}.coursearcade .sub{margin-top:0}
 .arcadegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:16px}
 .arcadecard{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:6px 18px;align-items:center;text-decoration:none;color:#fff;background:radial-gradient(circle at 12% 20%,#5b3fd655 0,transparent 45%),linear-gradient(135deg,#1d1747,#2b2168 60%,#3a1f6e);border:2px solid #4a3a9a;border-radius:24px;padding:18px 20px;box-shadow:0 6px 0 #140f33;transition:transform .14s,box-shadow .14s}
 .arcadecard:hover{transform:translateY(-3px);box-shadow:0 9px 0 #140f33}
@@ -1183,6 +1184,17 @@ function viewCourse(cid, chid) {
 const COURSE_HALVES = {'3B': [
   {label: 'Organic', title: 'Organic chemistry', note: 'Structures, functional groups, naming, and reactions.', ch: ['1', '2', '3', '4', '5', '6', '7', '8'], cls: 'org'},
   {label: 'Biochemistry', title: 'Biochemistry', note: 'Carbohydrates, lipids, proteins, enzymes, DNA, and metabolism.', ch: ['9', '10', '11', '12', '13', '14', '15', '16', '17'], cls: 'bio'}]};
+/* course pages that show their arcade games above the chapters (add a course id to turn it on) */
+const ARCADE_ON_COURSE = ['3A'];
+function arcadeRow(c) {
+  if (!ARCADE_ON_COURSE.includes(c.id)) return null;
+  const list = [...games.values()].filter(g => isArcade(g) && (g.courses || []).includes(c.id)).sort(arcadeOrder);
+  if (!list.length) return null;
+  return h('section', {class: 'arcadesec coursearcade', 'aria-labelledby': 'arcadeH-' + c.id},
+    h('h2', {class: 'ct', id: 'arcadeH-' + c.id}, ic('game'), ' Arcade games', h('span', {class: 'gamecount'}, list.length)),
+    h('p', {class: 'sub'}, `Real games that review all of ${c.name}. Great before a final.`),
+    h('div', {class: 'arcadegrid'}, list.map(g => arcadeCard(g, c.id))));
+}
 function courseOverview(c) {
   const allGames = [...new Set(c.chapters.flatMap(ch => ch.games))].map(id => games.get(id)).filter(Boolean);
   // add discovered games tagged with this course that no chapter lists yet
@@ -1216,6 +1228,7 @@ function courseOverview(c) {
     weekCard(c.id),
     dailyCard(c.id),
     exam,
+    arcadeRow(c),
     h('h2', {class: 'ct', style: 'margin-top:8px'}, `Pick a ${c.id === '3B' ? 'unit' : 'chapter'}`),
     h('div', {class: 'chapters-overview'}, c.chapters.map(card)),
     h('p', {style: 'margin:22px 0 0'}, gamesLink));
