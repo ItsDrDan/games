@@ -14,6 +14,25 @@
     (document.head || document.documentElement).appendChild(s);
   } catch (e) {}
 })();
+/* ?mute=1 — silent test runs. Add it to a game's link (index.html?mute=1) and the page makes no sound:
+   every Web Audio context starts suspended and stays that way, and <audio>/<video> play muted.
+   For automated tests and the iPhone simulator / browser pane, so test runs don't play on Dr. Dan's Mac.
+   Students never use it: links without ?mute=1 are untouched. Games make their sounds only after a tap,
+   so this file (loaded with defer) is always in place before the first sound. */
+(function () {
+  try {
+    if (!/[?&]mute=1(&|#|$)/.test(location.search + '#')) return;
+    window.ddMuted = true;
+    ['AudioContext', 'webkitAudioContext'].forEach(function (n) {
+      var A = window[n]; if (!A || A.ddMuted) return;
+      var M = function (o) { var c = o === undefined ? new A() : new A(o); try { c.suspend(); } catch (e) {}
+        c.resume = function () { return Promise.resolve(); }; return c; };
+      M.prototype = A.prototype; M.ddMuted = true; window[n] = M;
+    });
+    var P = window.HTMLMediaElement && HTMLMediaElement.prototype, play = P && P.play;
+    if (play) P.play = function () { this.muted = true; return play.apply(this, arguments); };
+  } catch (e) {}
+})();
 /* ddView: keep the question on the student's screen after Check / Next, on its own page AND inside Canvas.
      ddView.toQuestion(el)            call right after Next has drawn the new question: el's top goes near the top of the screen
                                       (nothing happens if it is already in the top third)
