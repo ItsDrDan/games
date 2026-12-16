@@ -1185,7 +1185,7 @@ const COURSE_HALVES = {'3B': [
   {label: 'Organic', title: 'Organic chemistry', note: 'Structures, functional groups, naming, and reactions.', ch: ['1', '2', '3', '4', '5', '6', '7', '8'], cls: 'org'},
   {label: 'Biochemistry', title: 'Biochemistry', note: 'Carbohydrates, lipids, proteins, enzymes, DNA, and metabolism.', ch: ['9', '10', '11', '12', '13', '14', '15', '16', '17'], cls: 'bio'}]};
 /* course pages that show their arcade games above the chapters (add a course id to turn it on) */
-const ARCADE_ON_COURSE = ['3A', '1A'];
+const ARCADE_ON_COURSE = ['3A', '1A', '3B'];
 function arcadeRow(c) {
   if (!ARCADE_ON_COURSE.includes(c.id)) return null;
   const list = [...games.values()].filter(g => isArcade(g) && (g.courses || []).includes(c.id)).sort(arcadeOrder);
@@ -1215,6 +1215,7 @@ function courseOverview(c) {
   if (halves.length) return h('div', {},
     weekCard(c.id),
     exam,
+    arcadeRow(c),
     halves.map(x => h('section', {class: 'half ' + x.cls, 'aria-labelledby': 'half-' + x.cls},
       h('div', {class: 'half-head'}, h('h2', {id: 'half-' + x.cls}, x.title), h('span', {class: 'half-n'}, span(x)), h('p', {}, x.note)),
       dailyCard(c.id, {ch: x.ch, label: x.label, blurb: `Five quick questions from ${span(x)}.`}),
