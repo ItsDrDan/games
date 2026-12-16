@@ -201,11 +201,12 @@ window.HUB_DATA = {
   {
    "id": "dosage",
    "logo": "assets/games/dosage.webp",
-   "title": "Dose Right!",
+   "title": "Convert It! (Unit Conversions + Dosage)",
    "icon": "flask",
-   "blurb": "Build dosage setups, draw up syringes, work weight-based orders, set IV pumps and drip rates, and follow patient cases. All drugs and orders are made up.", "topics": ["dosage calculations", "dimensional analysis", "conversion factors", "lb to kg", "mg/kg", "weight-based dosing", "safe dose range", "syringe reading", "IV flow rate", "mL/h", "drip rate", "gtt/min", "infusion time", "percent solutions", "dilution", "M1V1 = M2V2", "nursing math"],
+   "blurb": "Tap conversion factors so the units cancel: metric, US units, squared and cubed units, density and rates, on a 6-stop Conversion Trail. Then dosage math: syringes, weight-based orders, IV pumps and patient cases (made-up drugs and orders).", "topics": ["unit conversions", "conversion factors", "dimensional analysis", "drag the units", "metric to US", "inches to cm", "pounds to kg", "squared and cubed units", "density as a conversion factor", "rates", "km/h to m/s", "significant figures in conversions", "exact numbers", "dosage calculations", "dimensional analysis", "conversion factors", "lb to kg", "mg/kg", "weight-based dosing", "safe dose range", "syringe reading", "IV flow rate", "mL/h", "drip rate", "gtt/min", "infusion time", "percent solutions", "dilution", "M1V1 = M2V2", "nursing math"],
    "courses": [
-    "3A"
+    "3A",
+    "1A"
    ],
    "url": "https://itsdrdan.github.io/dosage/"
   },
@@ -8530,6 +8531,7 @@ window.HUB_DATA = {
      "games": [
       "sigfig",
       "metric",
+      "dosage",
       "algebratrainer"
      ],
      "videos": [
