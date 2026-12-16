@@ -865,14 +865,24 @@ const SLIPS={x1000:'Factor of 1000 (exponent / EE key)','mL-L':'mL ↔ L (or mmo
  /* Mole-ky Way! mistake patterns (same names the student sees in the game's mission report) */
  kelvin:'Left a temperature in °C',diatomic:'Forgot a diatomic element',ln:'Used ln instead of log',exponent:'Missed an exponent (K expression)',molar:'Molar mass slip',particles:'Mixed up atomic number, mass number or neutrons',subscript:'Slipped on a subscript',charge:'Slipped on a charge',sigfig:'Sig figs or rounding',operation:'Multiplied instead of divided (or the reverse)',unit:'Skipped a unit conversion',dT:'Used one temperature, not the change',limit:'Limiting reactant mix-up',count:'Miscounted half-lives',skip:'Stopped one step early'};
 
+/* Game-specific slip names: these games use a short slip code that means something else in other games (e.g. Salt Mine! 'ratio' = formula not reduced). Shown as game|slip. */
+const SLIPS_G={saltmine:{'numeral-missing':'Naming: Roman numeral left off a Type II metal','numeral-wrong':'Naming: wrong Roman numeral (charge not worked out)','numeral-sub':'Formula: Roman numeral used as a subscript','numeral-place':'Naming: Roman numeral in the wrong place','numeral-extra':'Naming: Roman numeral on a fixed-charge metal',
+ prefix:'Naming: mono-/di- prefixes on an ionic compound',ide:'Naming: anion not changed to -ide',anion:'Naming: wrong polyatomic ion name',ammonia:'Naming: ammonium called ammonia',incomplete:'Naming: a part of the name missing',order:'Naming: anion named before the cation',
+ 'prefix-missing':'Covalent: prefix left off','prefix-count':'Covalent: wrong prefix (atoms miscounted)','prefix-place':'Covalent: prefix in the wrong place','prefix-first':'Covalent: first prefix left off','prefix-swap':'Covalent: prefixes swapped (subscripts reversed)','mono-first':'Covalent: mono- on the first element',
+ 'acid-ending':'Acids: -ate/-ite → -ic/-ous ending wrong','ic-ous':'Acids: -ic vs -ous mixed up','hydro-missing':'Acids: hydro- left off a binary acid','hydro-extra':'Acids: hydro- added to an oxyacid','acid-ionic':'Acids: named like an ionic compound',
+ 'hyd-count':'Hydrates: wrong number of waters','hyd-prefix':'Hydrates: wrong water prefix','hyd-missing':'Hydrates: -hydrate part left off','hyd-water':'Hydrates: “water” instead of -hydrate','hyd-none':'Hydrates: not a real hydrate','water-only':'Hydrates: water with no salt',
+ brackets:'Formula: brackets missing around a polyatomic ion',ratio:'Formula: not reduced to the lowest ratio',charge:'Formula: charges do not add to zero','order-miss':'Formula from name: made the wrong salt',kind:'Ionic vs covalent vs acid misjudged',
+ same:'Tiles: only cations or only anions picked',one:'Tiles: a single tile picked',mixed:'Tiles: two kinds of cation or anion in one salt','no-ion':'Tiles: nonmetal that forms no ion here','cov-unknown':'Tiles: not a real molecule',hint:'Used a hint before making it'}};
+const slipKey=x=>SLIPS_G[x.game]&&SLIPS_G[x.game][x.slip]?x.game+'|'+x.slip:x.slip;
+const slipName=k=>{const i=k.indexOf('|');if(i>0){const g=k.slice(0,i),s=k.slice(i+1);return SLIPS_G[g][s]+' ('+gname(g)+')'}return SLIPS[k]||k};
 function renderSlips(){
  let src=SUM.slips||[],scoped=false;
  if(SUM.slipsBy){const c=$('fCourse').value,g=$('fGame').value,m=$('fMode').value,t=$('fType').value,agg={};
-  SUM.slipsBy.forEach(x=>{if((c&&courseOf(x)!==c)||(g&&x.game!==g)||(m&&x.mode!==m)||!typeOk(x.game,t))return;agg[x.slip]=(agg[x.slip]||0)+x.n});
+  SUM.slipsBy.forEach(x=>{if((c&&courseOf(x)!==c)||(g&&x.game!==g)||(m&&x.mode!==m)||!typeOk(x.game,t))return;const k=slipKey(x);agg[k]=(agg[k]||0)+x.n});
   src=Object.keys(agg).map(k=>({slip:k,n:agg[k]})).sort((a,b)=>b.n-a.n);scoped=!!(c||g||m||t)}
  $('slipScope').textContent=(scoped?'for these filters':'all classes')+(chapSel()||sloSel()||$('fSearch').value.trim()?' (chapter, outcome and search not applied)':'')+(INST?' · '+instName(INST):'')+' · first wrong answers the games could name';
  const sl=src.filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip));
- $('slips').innerHTML=sl.length?'<table><thead><tr><th>Slip</th><th class="n">Times</th></tr></thead><tbody>'+sl.slice(0,12).map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No named slips yet in this time range.</div>';
+ $('slips').innerHTML=sl.length?'<table><thead><tr><th>Slip</th><th class="n">Times</th></tr></thead><tbody>'+sl.slice(0,12).map(x=>'<tr><td>'+esc(slipName(x.slip))+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No named slips yet in this time range.</div>';
 }
 function renderDaily(){
  const dd=dailyData();$('dailyScope').textContent=dayScope();if(!dd.rows){$('daily').innerHTML='<div class="empty">Loading the days for these filters (up to 30 seconds the first time)…</div>';return}
@@ -983,7 +993,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
   const filt=[$('fType').value&&($('fType').value==='lab'?'Lab practice only':'Lecture games only'),INST&&'Instructor: '+instName(INST),m&&'Mode: '+m,q&&'Topics matching “'+q+'”',chapSel()&&('Chapter: '+CHAPTERS.chapterName(c,+chapSel())),sloSel()&&('Outcome: '+CHAPTERS.sloName(c,+sloSel())),'Topics with at least '+min+' tries'].filter(Boolean).join(' · ');
   const qs=await Promise.all(TOPQ.slice(0,10).map(questionHTML));
   const gl=Object.values(rows.reduce((o,x)=>{const a=o[x.game]||(o[x.game]={game:x.game,answers:0,wrong:0});a.answers+=x.answers;a.wrong+=x.wrong;return o},{})).sort((a,b)=>b.answers-a.answers).slice(0,12);
-  const sl=(SUM.slips||[]).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip)).slice(0,8);
+  const sl=(SUM.slipsBy?Object.entries(SUM.slipsBy.reduce((o,x)=>{const k=slipKey(x);o[k]=(o[k]||0)+x.n;return o},{})).map(([slip,n])=>({slip,n})).sort((a,b)=>b.n-a.n):(SUM.slips||[])).filter(x=>x.slip&&!['revealed','other','choice','value','blank','gave-up'].includes(x.slip)).slice(0,8);
   const pm=prevMap(),reteach=[...tops].sort((a,b)=>b.miss-a.miss||b.wrong-a.wrong).slice(0,12);
   $('report').innerHTML='<h1>Class report · '+esc(title)+'</h1><p class="meta">'+range+' · made '+new Date().toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(filt?' · '+esc(filt):'')+'</p>'+
    '<div class="kpis"><div class="kpi"><b>'+A.answers.toLocaleString()+'</b><span>questions answered</span><em>'+(cmpOK(A.answers,P.answers)?deltaPct(A.answers,P.answers):'')+'</em></div><div class="kpi"><b>'+pct(A.answers-A.wrong,A.answers)+'</b><span>right on the first try</span><em>'+(rateOK(A.answers,P.answers)?deltaPts(r,rateOf(P)):'')+'</em></div><div class="kpi"><b>'+st[1]+'</b><span>overall status</span></div><div class="kpi"><b>'+gl.length+'</b><span>games used</span></div></div>'+
@@ -993,7 +1003,7 @@ async function makeReport(){if(!SUM)return;const b=$('report-btn');b.disabled=tr
    '<h2>First-try % by day ('+esc(dayScope())+')</h2><div class="chart">'+trendSVG()+'</div>'+
    '<h2>Questions with the lowest % right</h2>'+(TOPQ.length?TOPQ.slice(0,10).map((t,i)=>'<div class="rq"><b>'+(i+1)+'. '+esc(qLabel(t.g,t.x.item))+'</b> · '+esc(gname(t.g))+' · '+pct(Math.min(t.x.correct,t.ans),t.ans)+' right of '+t.ans+(t.x.n>t.ans?' answered (+'+(t.x.n-t.ans)+' blank)':'')+(t.wrong?' · most-picked wrong: '+esc(t.wrong):'')+(qs[i]||'')+'</div>').join(''):'<p>No questions with enough answers.</p>')+
    sloTableHTML()+chapTableHTML()+'<h2>Games</h2><table><thead><tr><th>Game</th><th class="n">Answers</th><th class="n">First-try right</th></tr></thead><tbody>'+gl.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+x.answers+'</td><td class="n">'+pct(x.answers-x.wrong,x.answers)+'</td></tr>').join('')+'</tbody></table>'+
-   (sl.length?'<h2>Common slips (all classes)</h2><table><tbody>'+sl.map(x=>'<tr><td>'+esc(SLIPS[x.slip]||x.slip)+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'')+
+   (sl.length?'<h2>Common slips (all classes)</h2><table><tbody>'+sl.map(x=>'<tr><td>'+esc(slipName(x.slip))+'</td><td class="n">'+x.n+'</td></tr>').join('')+'</tbody></table>':'')+
    '<p class="foot">Dr. Dan’s Study Games · Chemistry Professor Hub · itsdrdan.github.io/games/stats.html. Anonymous practice data: no names or student IDs. Tables: “Right” = right on the first try; answers left blank or revealed with Show answer are counted separately. KPIs: first-try right counts those as misses. “Before” = the same length of time just before this range.</p>';
   document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',done)};addEventListener('afterprint',done);
   setTimeout(()=>{window.print();setTimeout(()=>{if(!matchMedia('print').matches)done()},1500)},50);
