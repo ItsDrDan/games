@@ -49,8 +49,8 @@
     },
     {
       "what": "Desktop layout rules (wide screens only, 1100 px and up; phones unchanged)",
-      "where": "brand/itsdrdan.css (.dd-split, .dd-split-left, .dd-split-full, .dd-modes-wide, .dd-mgroup)",
-      "use": "Simulation or drawing games: add .dd-split to the play card, .dd-split-left to the picture (stays in view), .dd-split-full to the title row; question and answers go right. Mode picker: .dd-modes-wide on the nav and wrap each group in <div class=dd-mgroup style=--n:N> so Learn, Practice, Test yourself sit side by side. game-template.html uses the mode row. Also raises direction, group-label and quiet-button text a step on wide screens in every game (2026-12-15)"
+      "where": "brand/itsdrdan.css (.dd-split, .dd-split-left, .dd-split-full, .dd-split-pass, .dd-split-off, --dd-left-row, --dd-cols; .dd-modes-wide, .dd-mgroup, --n, --dd-tile)",
+      "use": "Simulation or drawing games: add .dd-split to the play card, .dd-split-left to the picture (stays in view), .dd-split-full to the title row; question and answers go right. Mode picker: .dd-modes-wide on the nav and wrap each group in <div class=dd-mgroup style=--n:N> so Learn, Practice, Test yourself sit side by side. game-template.html uses the mode row. Also raises direction, group-label and quiet-button text a step on wide screens in every game (2026-12-15). Split card stays one column while .dd-split-left is empty or hidden; .dd-split-pass lets a wrapper such as #qArea join the grid. Used by Equilibrium Park!, Nuclear Glow Up!, Rate Race!, Quantum Quest, Thermochemistry (2026-12-15)"
     },
     {
       "what": "Anonymous practice stats for the Professor Hub and My progress",

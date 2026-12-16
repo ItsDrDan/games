@@ -89,19 +89,26 @@ details.dd-tips>div{padding-left:14px}
    Split card  .dd-split        put it on a play card; on wide screens the card becomes two columns
                .dd-split-left   the simulation, picture or molecule: left column, stays in view while the right side scrolls
                .dd-split-full   anything that spans both columns, e.g. the title row (put these first, then the left part)
+               .dd-split-pass   a wrapper (e.g. #qArea) whose children should join the card grid (display:contents)
                every other child goes in the right column: question, answers, Check, explanation
+               The picture starts on row 2 (one full-width row above it). With more full-width rows set style="--dd-left-row:N" on the card (N = rows above + 1).
+               Column widths: --dd-cols (default minmax(0,1.1fr) minmax(0,1fr)).
+               The card stays one column when its .dd-split-left is missing, empty or hidden, or when the card has .dd-split-off.
    Mode row    .dd-modes-wide   on the mode picker; wrap each group as <div class="dd-mgroup" style="--n:3"><h3 class="dd-group">…</h3> tiles…</div>
-               (--n = number of tiles, so a group with more tiles gets more room). Wide screens: Learn, Practice, Test yourself side by side.
+               (--n = number of tiles, so a group with more tiles gets more room; --dd-tile on the picker sets the narrowest tile, default 170px). Wide screens: Learn, Practice, Test yourself side by side.
    Text        a step larger on wide screens in every game: directions, group labels, quiet buttons, More tips. */
 .dd-mgroup{display:contents}
 @media(min-width:1100px){
- .dd-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:24px;row-gap:0;align-items:start}
- .dd-split>*{grid-column:2;min-width:0}
- .dd-split>.dd-split-full{grid-column:1/-1}
- .dd-split>.dd-split-left{grid-column:1;grid-row:auto/span 40;position:sticky;top:12px;align-self:start}
+ .dd-split{display:grid;grid-template-columns:var(--dd-cols,minmax(0,1.1fr) minmax(0,1fr));grid-template-rows:repeat(40,auto) 1fr;grid-auto-flow:row dense;column-gap:24px;row-gap:0;align-items:start}
+ .dd-split>*,.dd-split>.dd-split-pass>*{grid-column:2;min-width:0}
+ .dd-split>.dd-split-pass{display:contents}
+ .dd-split>.dd-split-full,.dd-split>.dd-split-pass>.dd-split-full{grid-column:1/-1}
+ .dd-split>.dd-split-left,.dd-split>.dd-split-pass>.dd-split-left{grid-column:1;grid-row:var(--dd-left-row,2)/-1;position:sticky;top:12px;align-self:start;margin-top:0}
+ .dd-split.dd-split-off,.dd-split:not(:has(.dd-split-left:not(:empty):not([hidden]))){display:block}
+ .dd-split.dd-split-off .dd-split-left{position:static}
  .dd-modes-wide{display:flex!important;gap:16px;align-items:flex-start}
  .dd-modes-wide>.dd-mgroup{display:flex;flex-wrap:wrap;flex:var(--n,1) 1 0;min-width:0;gap:10px;align-content:flex-start}
- .dd-modes-wide>.dd-mgroup>*{flex:1 1 170px;min-width:0;margin:0}
+ .dd-modes-wide>.dd-mgroup>*{flex:1 1 var(--dd-tile,170px);min-width:0;margin:0}
  .dd-modes-wide>.dd-mgroup>.dd-group{flex-basis:100%;margin:0 0 2px}
  .dd-steps>li{font-size:14.5px;padding:8px 10px}
  .dd-group,.dd-group small{font-size:13.5px}
