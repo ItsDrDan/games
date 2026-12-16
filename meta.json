@@ -90,6 +90,11 @@
       "use": "<script src=\"https://itsdrdan.github.io/games/brand/labbench.v1.js\" defer> then ddBench.mount(el,'mix',{onStep,onDone,note}); auto-height iframe of labpractical/?bench=<id>"
     },
     {
+      "what": "Practice calculator for any game (ddCalc): the TI-36X Pro-style calculator from Final Boss and Mole-ky Way! as one shared file. Adds a Calculator button next to every Hint button and after the Tour button, the pop-up calculator (#calcDock, kept clear of Check on phones by embed.js), and a tour step",
+      "where": "games/brand/calc.v1.js",
+      "use": "Add <script src=\"https://itsdrdan.github.io/games/brand/calc.v1.js\"></script> right after the tour.v2.js script tag. Nothing else to write. A page with its own #calcDock is left alone. ddCalc.open() / close() / toggle() / scan()."
+    },
+    {
       "what": "Method cards: \"📋 How we solve it in class\" (150 cards in Dr. Dan’s class wording, CHEM 3A Ch 1–17, each with its source)",
       "where": "games/brand/methods.v1.js",
       "use": "Load https://itsdrdan.github.io/games/brand/methods.v1.js (defer); show window.ddMethod ? ddMethod.html(\"stoich.limiting\") : \"\" inside a worked answer, only after the student answers. ddMethod.list() lists ids."
