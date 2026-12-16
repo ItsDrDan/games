@@ -385,7 +385,7 @@ window.HUB_DATA = {
   {
    "id": "molekyway",
    "logo": "assets/games/molekyway.webp",
-   "title": "Mole-ky Way! (Space Review)",
+   "title": "CHEM Blast-Off: Mole-ky Way!",
    "icon": "game",
    "blurb": "Fly planet to planet, blast the alien carrying the right answer, and beat the final boss. One planet for each of the 14 chapters.", "topics": ["CHEM 3A review of every chapter", "arcade review game", "chapter review", "final exam review", "boss battle"],
    "courses": [
@@ -396,7 +396,7 @@ window.HUB_DATA = {
   {
    "id": "carboncosmos",
    "logo": "assets/games/carboncosmos.webp",
-   "title": "Carbon Cosmos! (Space Review)",
+   "title": "CHEM Blast-Off: Carbon Cosmos!",
    "icon": "game",
    "blurb": "Fly planet to planet, blast the alien carrying the right answer, and beat the final boss. One planet for each of the 17 units.", "topics": ["CHEM 3B review of every unit", "organic chemistry review", "biochemistry review", "arcade review game", "final exam review", "boss battle"],
    "courses": [
