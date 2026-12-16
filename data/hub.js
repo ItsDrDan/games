@@ -61,6 +61,7 @@ window.HUB_DATA = {
   {"id": "periodicpursuit", "arcade": true, "logo": "assets/games/periodicpursuit.webp", "title": "Periodic Pursuit! (Periodic Table Chase)", "icon": "periodic", "blurb": "Chase a thief across the periodic table. Witness clues point to the next element, and lab tests tell you who did it. CHEM 3B has its own lines on functional groups and the reactions of metabolism.", "topics": ["periodic table groups and periods", "valence electrons and Lewis dots", "protons, neutrons, electrons", "ion charges and ionic formulas", "metals, nonmetals, metalloids", "flame tests, litmus, electrolytes", "reaction types and Scheme 2", "functional groups", "oxidation, reduction, hydrolysis in metabolism", "detective mystery game"], "courses": ["3A", "1A", "3B"], "url": "https://itsdrdan.github.io/periodicpursuit/", "links": {"1A": "?course=1A", "3B": "?course=3B"}},
   {"id": "polyatomic", "logo": "assets/games/polyatomic.webp", "title": "Polyatomic Posse (Polyatomic Ions)", "icon": "ion", "blurb": "All 30 Green Sheet ions: name ↔ formula, charges, and the -ate/-ite family.", "topics": ["polyatomic ion names, formulas, and charges", "nitrate, sulfate, phosphate, carbonate, ammonium", "-ate and -ite endings", "memorizing polyatomic ions"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/polyatomic/"},
   {"id": "ionicformula", "logo": "assets/games/ionicformula.webp", "title": "Name That Compound! (Naming & Formulas)", "icon": "formula", "blurb": "Names ↔ formulas for ionic compounds, covalent molecules and acids, with step-by-step help.", "topics": ["naming ionic compounds", "writing ionic formulas", "criss-cross method", "transition metal Roman numerals", "naming covalent (molecular) compounds with prefixes", "naming acids", "nomenclature"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/ionicformula/"},
+  {"id": "saltmine", "arcade": true, "title": "Salt Mine! (Ionic Formulas & Naming)", "icon": "formula", "blurb": "Drag across touching ions to build neutral salts, then name what you made. Lessons, 12 mine levels and a 90-second rush.", "topics": ["writing ionic formulas", "charges add to zero", "swap-drop (criss-cross) method", "lowest whole-number ratio", "transition metal Roman numerals", "polyatomic ions", "naming ionic compounds", "arcade game"], "courses": ["1A", "3A"], "url": "https://itsdrdan.github.io/saltmine/", "links": {"3A": "?course=3A"}},
   {
    "id": "quantumchemistry",
    "logo": "assets/games/quantumchemistry.webp",
@@ -7437,6 +7438,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "ionicformula",
+      "saltmine",
       "polyatomic",
       "elements"
      ],
@@ -8607,6 +8609,7 @@ window.HUB_DATA = {
       "elements",
       "periodicpursuit",
       "ionicformula",
+      "saltmine",
       "polyatomic"
      ],
      "videos": [
