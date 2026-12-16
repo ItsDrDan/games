@@ -100,7 +100,7 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/reactions/"
   },
-  {"id": "reactionrunner", "arcade": true, "title": "Reaction Runner! (Balancing & Reaction Types)", "icon": "flask", "blurb": "Run the lab bench: balance the equation so Fizz fits through the wall, then run into the lane with the right reaction type, product, solubility or net ionic equation.", "topics": ["balancing chemical equations", "coefficients", "reaction types", "combination", "decomposition", "single displacement", "double displacement", "combustion", "predicting products", "activity series", "solubility rules", "precipitation", "net ionic equations", "spectator ions", "arcade game"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/reactionrunner/", "links": {"1A": "?course=1A"}},
+  {"id": "reactionrunner", "arcade": true, "logo": "assets/games/reactionrunner.webp", "title": "Reaction Runner! (Balancing & Reaction Types)", "icon": "flask", "blurb": "Run the lab bench: balance the equation so Fizz fits through the wall, then run into the lane with the right reaction type, product, solubility or net ionic equation.", "topics": ["balancing chemical equations", "coefficients", "reaction types", "combination", "decomposition", "single displacement", "double displacement", "combustion", "predicting products", "activity series", "solubility rules", "precipitation", "net ionic equations", "spectator ions", "arcade game"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/reactionrunner/", "links": {"1A": "?course=1A"}},
   {
    "id": "redox",
    "logo": "assets/games/redox.webp",
