@@ -16,7 +16,8 @@ window.HUB_DATA = {
   "reactionrunner",
   "gaspinball",
   "buffertower",
-  "chiralitypilot"
+  "chiralitypilot",
+  "limitingfactory"
  ],
  "playlists": {
   "PLEaxsqCAZKoAvzESG5KwkzeNLHWl0ElL9": "CHEM 3A · Chapter 9: Aqueous Solutions",
