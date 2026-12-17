@@ -190,44 +190,6 @@
      "1B/14": "?course=1B"
     }
    }
-  },
-  {
-   "id": "chiralitypilot",
-   "since": "2026-12-16",
-   "after": "stereochemistry",
-   "places": [
-    {
-     "course": "3B",
-     "chapter": "6",
-     "at": 1
-    }
-   ],
-   "game": {
-    "id": "chiralitypilot",
-    "arcade": true,
-    "logo": "assets/games/chiralitypilot.webp",
-    "title": "Chirality Pilot! (3-D Chirality)",
-    "icon": "game",
-    "blurb": "Fly a ship around real 3-D molecules: star the chiral carbons, line up mirror images to call enantiomers or diastereomers, and dock in the Fischer view to read D or L.",
-    "topics": [
-     "chirality",
-     "chiral carbons",
-     "2^n stereoisomers",
-     "enantiomers",
-     "diastereomers",
-     "constitutional isomers",
-     "Fischer projections",
-     "D and L sugars",
-     "L amino acids",
-     "3-D molecules",
-     "R and S (beyond 3B)",
-     "arcade game"
-    ],
-    "courses": [
-     "3B"
-    ],
-    "url": "https://itsdrdan.github.io/chiralitypilot/"
-   }
   }
  ]
 }
