@@ -107,7 +107,7 @@
     {
       "what": "Class board (ddBoard): opt-in daily or weekly class leaderboard with a nickname, class code and one number (best score or running total); join form, name filter, top 10 + you, Refresh/Leave. The shared version of the Mole-ky Way! board (same Firebase rules, mwboards/<prefix><class>/<date>)",
       "where": "games/brand/classboard.v1.js",
-      "use": "Load https://itsdrdan.github.io/games/brand/classboard.v1.js; add <details><summary>… <span id=\"lbChip\"></span></summary><div id=\"lbBody\"></div></details>; call ddBoard.init({id:GAME_KEY,prefix:'xx-',period:'day'|'week',mode:'best'|'total',mount:'#lbBody',chip:'#lbChip',what:'…',unit:'pts'}) and ddBoard.post(n) after a round. Pick a new 2–3 letter prefix per game. ?net=local tests without Firebase. First used by Salt Mine! v2.1 (Daily Rush)."
+      "use": "Load https://itsdrdan.github.io/games/brand/classboard.v1.js; add <details><summary>… <span id=\"lbChip\"></span></summary><div id=\"lbBody\"></div></details>; call ddBoard.init({id:GAME_KEY,prefix:'xx-',period:'day'|'week',mode:'best'|'total',mount:'#lbBody',chip:'#lbChip',what:'…',unit:'pts'}) and ddBoard.post(n) after a round. Pick a new 2–3 letter prefix per game. ?net=local tests without Firebase. A second board in the same game shares the join: const wk=ddBoard.make({id:GAME_KEY,key:'week',prefix:'xw-',period:'week',mode:'total',mount:'#wkBody'}); wk.post(n). First used by Salt Mine! v2.1 (Daily Rush) and v2.2 (weekly steady points)."
     }
   ]
 }
