@@ -11,7 +11,12 @@ window.HUB_DATA = {
  "hide": [
   "games",
   "chemistry-hub",
-  "ioniccompound"
+  "ioniccompound",
+  "electronstacker",
+  "reactionrunner",
+  "gaspinball",
+  "buffertower",
+  "chiralitypilot"
  ],
  "playlists": {
   "PLEaxsqCAZKoAvzESG5KwkzeNLHWl0ElL9": "CHEM 3A · Chapter 9: Aqueous Solutions",
@@ -62,7 +67,6 @@ window.HUB_DATA = {
   {"id": "polyatomic", "logo": "assets/games/polyatomic.webp", "title": "Polyatomic Posse (Polyatomic Ions)", "icon": "ion", "blurb": "All 30 Green Sheet ions: name ↔ formula, charges, and the -ate/-ite family.", "topics": ["polyatomic ion names, formulas, and charges", "nitrate, sulfate, phosphate, carbonate, ammonium", "-ate and -ite endings", "memorizing polyatomic ions"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/polyatomic/"},
   {"id": "ionicformula", "logo": "assets/games/ionicformula.webp", "title": "Name That Compound! (Naming & Formulas)", "icon": "formula", "blurb": "Names ↔ formulas for ionic compounds, covalent molecules and acids, with step-by-step help.", "topics": ["naming ionic compounds", "writing ionic formulas", "criss-cross method", "transition metal Roman numerals", "naming covalent (molecular) compounds with prefixes", "naming acids", "nomenclature"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/ionicformula/"},
   {"id": "saltmine", "arcade": true, "title": "Salt Mine! (Formulas & Naming)", "icon": "formula", "logo": "assets/games/saltmine.webp", "blurb": "Link touching tiles into salts, molecules, acids and hydrates, then build their names. Crack a new 📅 vault puzzle every day, and take a 📝 Skill Check like the test: missed names come back until they stick.", "topics": ["writing ionic formulas", "charges add to zero", "swap-drop (criss-cross) method", "lowest whole-number ratio", "transition metal Roman numerals", "polyatomic ions", "naming ionic compounds", "formula from name", "naming covalent compounds (prefixes)", "naming acids", "naming hydrates", "ionic vs covalent", "skill check", "daily puzzle", "arcade game"], "courses": ["1A", "3A"], "url": "https://itsdrdan.github.io/saltmine/", "links": {"3A": "?course=3A"}},
-  {"id": "electronstacker", "arcade": true, "logo": "assets/games/electronstacker.webp", "title": "Hotel Inspector! (Electron Configurations)", "icon": "orbital", "blurb": "Every guest’s orbital diagram hides a mistake: find it and name the rule it breaks (Aufbau, Pauli, Hund, electron count, 4s leave first, Cr and Cu).", "topics": ["orbital diagrams", "electron configurations", "Aufbau principle", "Pauli exclusion principle", "Hund's rule", "4s before 3d", "noble gas shorthand", "electron configurations of ions", "cations lose 4s first", "Cr and Cu exceptions", "spot the mistake"], "courses": ["1A", "3A"], "url": "https://itsdrdan.github.io/electronstacker/", "links": {"3A": "?course=3A"}},
   {
    "id": "quantumchemistry",
    "logo": "assets/games/quantumchemistry.webp",
@@ -100,7 +104,6 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/reactions/"
   },
-  {"id": "reactionrunner", "arcade": true, "logo": "assets/games/reactionrunner.webp", "title": "Reaction Runner! (Balancing & Reaction Types)", "icon": "flask", "blurb": "Run the lab bench: balance the equation so Fizz fits through the wall, then run into the lane with the right reaction type, product, solubility or net ionic equation.", "topics": ["balancing chemical equations", "coefficients", "reaction types", "combination", "decomposition", "single displacement", "double displacement", "combustion", "predicting products", "activity series", "solubility rules", "precipitation", "net ionic equations", "spectator ions", "arcade game"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/reactionrunner/", "links": {"1A": "?course=1A"}},
   {
    "id": "redox",
    "logo": "assets/games/redox.webp",
@@ -150,7 +153,6 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/gaslaws/"
   },
-  {"id": "gaspinball", "arcade": true, "title": "Gas Law Pinball", "icon": "gauge", "logo": "assets/games/gaspinball.webp", "blurb": "The pinball is a gas. Hit the glowing bumper to heat, cool, squeeze or pump it, sink the ball in the Gas Lab, predict what happens to P, V, T and n, then solve the gas-law math with sig figs.", "topics": ["kinetic molecular theory", "Boyle's law", "Charles's law", "Gay-Lussac's law", "Avogadro's law", "combined gas law", "ideal gas law PV = nRT", "Dalton's law of partial pressures", "kelvin temperature", "arcade game"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/gaspinball/", "links": {"3A": "?course=3A"}},
   {
    "id": "thermochemistry",
    "logo": "assets/games/thermochemistry.webp",
@@ -190,7 +192,6 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/acidbase/"
   },
-  {"id": "buffertower", "logo": "assets/games/buffertower.webp", "arcade": true, "title": "Buffer Tower Defense (Acids, Bases & Buffers)", "icon": "ph", "blurb": "Build acid, base and buffer towers to keep the beaker's pH in its band. Earn each tower with a card, refill towers that run dry, and work out the pH between waves.", "topics": ["strong and weak acids", "strong and weak bases", "conjugate acid-base pairs", "neutralization", "spectator ions", "pH and pOH", "[H3O+] from pH", "buffers", "buffer capacity", "Henderson–Hasselbalch", "pKa", "blood buffer", "arcade game"], "courses": ["3A", "1B"], "url": "https://itsdrdan.github.io/buffertower/", "links": {"1B": "?course=1B", "1B/14": "?course=1B"}},
   {
    "id": "nuclear",
    "logo": "assets/games/nuclear.webp",
@@ -285,7 +286,6 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/stereochemistry/"
   },
-  {"id": "chiralitypilot", "arcade": true, "logo": "assets/games/chiralitypilot.webp", "title": "Chirality Pilot! (3-D Chirality)", "icon": "game", "blurb": "Fly a ship around real 3-D molecules: star the chiral carbons, line up mirror images to call enantiomers or diastereomers, and dock in the Fischer view to read D or L.", "topics": ["chirality", "chiral carbons", "2^n stereoisomers", "enantiomers", "diastereomers", "constitutional isomers", "Fischer projections", "D and L sugars", "L amino acids", "3-D molecules", "R and S (beyond 3B)", "arcade game"], "courses": ["3B"], "url": "https://itsdrdan.github.io/chiralitypilot/"},
   {
    "id": "phcharge",
    "logo": "assets/games/phcharge.webp",
@@ -7326,7 +7326,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "quantumchemistry",
-      "electronstacker",
       "algebratrainer"
      ],
      "videos": [
@@ -7828,7 +7827,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "gaslaws",
-      "gaspinball",
       "algebratrainer"
      ],
      "videos": [
@@ -8101,7 +8099,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "reactions",
-      "reactionrunner",
       "redox"
      ],
      "videos": [
@@ -8286,7 +8283,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "acidbase",
-      "buffertower",
       "stoichiometry",
       "algebratrainer"
      ],
@@ -8754,7 +8750,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "reactions",
-      "reactionrunner",
       "stoichiometry",
       "redox"
      ],
@@ -8889,7 +8884,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "quantumchemistry",
-      "electronstacker",
       "algebratrainer"
      ],
      "videos": [
@@ -9077,7 +9071,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "gaslaws",
-      "gaspinball",
       "stoichiometry",
       "algebratrainer"
      ],
@@ -9445,7 +9438,6 @@ window.HUB_DATA = {
       "acid–base indicators"
      ],
      "games": [
-      "buffertower",
       "algebratrainer"
      ],
      "videos": [
@@ -10218,7 +10210,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "stereochemistry",
-      "chiralitypilot",
       "carbohydrates"
      ],
      "videos": [
