@@ -150,7 +150,7 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/gaslaws/"
   },
-  {"id": "gaspinball", "arcade": true, "title": "Gas Law Pinball", "icon": "gauge", "blurb": "The pinball is a gas. Hit glowing bumpers that heat, cool, squeeze or pump it, predict what happens to P, V, T and n, then solve the gas-law math with sig figs.", "topics": ["kinetic molecular theory", "Boyle's law", "Charles's law", "Gay-Lussac's law", "Avogadro's law", "combined gas law", "ideal gas law PV = nRT", "Dalton's law of partial pressures", "kelvin temperature", "arcade game"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/gaspinball/", "links": {"3A": "?course=3A"}},
+  {"id": "gaspinball", "arcade": true, "title": "Gas Law Pinball", "icon": "gauge", "logo": "assets/games/gaspinball.webp", "blurb": "The pinball is a gas. Hit the glowing bumper to heat, cool, squeeze or pump it, sink the ball in the Gas Lab, predict what happens to P, V, T and n, then solve the gas-law math with sig figs.", "topics": ["kinetic molecular theory", "Boyle's law", "Charles's law", "Gay-Lussac's law", "Avogadro's law", "combined gas law", "ideal gas law PV = nRT", "Dalton's law of partial pressures", "kelvin temperature", "arcade game"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/gaspinball/", "links": {"3A": "?course=3A"}},
   {
    "id": "thermochemistry",
    "logo": "assets/games/thermochemistry.webp",
