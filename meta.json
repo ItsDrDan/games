@@ -103,6 +103,11 @@
       "what": "Rich answer box (ddRich): a typed-answer box that turns ^ into a live superscript and _ into a live subscript as the student types (10^23, PO4^3-, H_2O), with the caret kept in place; reads like an <input> for a checker",
       "where": "games/brand/richbox.v1.js",
       "use": "Load https://itsdrdan.github.io/games/brand/richbox.v1.js; make a <div contenteditable role=textbox data-ph=\"Type your answer\"> and call ddRich.box(el). Then el.value is the text to grade (^ kept, _ dropped) and el.disabled locks it. ddRich.html(text) formats a string. Used by Mole-ky Way! and Trail Mixture! (function richBox)."
+    },
+    {
+      "what": "Class board (ddBoard): opt-in daily or weekly class leaderboard with a nickname, class code and one number (best score or running total); join form, name filter, top 10 + you, Refresh/Leave. The shared version of the Mole-ky Way! board (same Firebase rules, mwboards/<prefix><class>/<date>)",
+      "where": "games/brand/classboard.v1.js",
+      "use": "Load https://itsdrdan.github.io/games/brand/classboard.v1.js; add <details><summary>… <span id=\"lbChip\"></span></summary><div id=\"lbBody\"></div></details>; call ddBoard.init({id:GAME_KEY,prefix:'xx-',period:'day'|'week',mode:'best'|'total',mount:'#lbBody',chip:'#lbChip',what:'…',unit:'pts'}) and ddBoard.post(n) after a round. Pick a new 2–3 letter prefix per game. ?net=local tests without Firebase. First used by Salt Mine! v2.1 (Daily Rush)."
     }
   ]
 }
