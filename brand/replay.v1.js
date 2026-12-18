@@ -37,7 +37,7 @@
      R.pick(list, idOf) → the item shown longest ago (never shown first; ties at random)   R.order(list, idOf)
    4. "✅ You can now…": R.roundStart(); …answers…; R.roundResult() → {n, ok, skills, slips, saved, fixed}
      R.summaryHTML({title}) → the block to show at the end of a round or lesson (empty string if nothing was answered)
-   5. Day streak: R.streak() → {n, best, today}; R.streakText() → '🔥 3-day streak · play today to keep it'
+   5. Day streak: R.streak() → {n, best, today}; R.streakText() → '📅 3-day streak · play today to keep it'
    Panel: R.panel(el, {skills, onReview, title}) fills el with streak, due mistakes (a quiet 🔁 Review button) and skill bars.
    R.say(text) reads text out through a polite live region.   R.reset() erases this record (wins over the other tab too).
 
@@ -213,8 +213,8 @@ function create(opts) {
     },
     streakText: function () {
       var s = R.streak();
-      if (!s.n) return '🔥 Play today to start a day streak';
-      return '🔥 ' + s.n + '-day streak · ' + (s.today ? 'played today ✅' : 'play today to keep it');
+      if (!s.n) return '📅 Play today to start a day streak';
+      return '📅 ' + s.n + '-day streak · ' + (s.today ? 'played today ✅' : 'play today to keep it');
     },
     /* rounds and the "You can now" summary */
     roundStart: function (name) { round = { name: name || '', list: [], saved: 0, fixed: 0 }; },
