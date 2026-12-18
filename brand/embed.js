@@ -33,6 +33,40 @@
     if (play) P.play = function () { this.muted = true; return play.apply(this, arguments); };
   } catch (e) {}
 })();
+/* 📽️ ?project — shared projector mode (class vote) for any game: index.html?project. Everything it shows lives in
+   brand/project.v1.js, which is loaded ONLY when the link has ?project; without it this block just leaves a stub.
+   Here (before anything is tapped) it stops the page saving: localStorage writes go to memory for this visit only
+   (reads still see them, so the game runs normally), and ddTrack stats, class-board posts and beacons do nothing.
+   Games with their own ?project mode (a #projExit button or body.proj: Buffer Tower, Chirality Pilot, Salt Mine) are left alone.
+   A game can tune or switch off the shared mode with ddProject.register({...}); see project.v1.js. */
+(function () {
+  var q = []; window.ddProject = window.ddProject || { on: false, register: function (o) { q.push(o); }, _q: q };
+  try {
+    var sp = new URLSearchParams(location.search);
+    if (!sp.has('project') || /^(0|off|false)$/i.test(sp.get('project'))) return;
+    if (document.getElementById('projExit') || (document.body && document.body.classList.contains('proj')) || window.ddProjectOwn) return;   // the game runs its own projector mode
+    var LS = null; try { LS = window.localStorage; } catch (e) {}
+    var mem = Object.create(null), gone = Object.create(null), wiped = false, S = window.Storage && Storage.prototype;
+    window.ddProject.on = true; window.ddProject.blocked = [];
+    if (LS && S && !S.ddProj) {
+      var g = S.getItem, s = S.setItem, r = S.removeItem, c = S.clear; S.ddProj = true;
+      S.setItem = function (k, v) { if (this !== LS) return s.apply(this, arguments); k = String(k); mem[k] = String(v); delete gone[k]; window.ddProject.blocked.push(k); };
+      S.getItem = function (k) { if (this !== LS) return g.apply(this, arguments); k = String(k); return k in mem ? mem[k] : (wiped || gone[k]) ? null : g.call(this, k); };
+      S.removeItem = function (k) { if (this !== LS) return r.apply(this, arguments); k = String(k); delete mem[k]; gone[k] = 1; };
+      S.clear = function () { if (this !== LS) return c.apply(this, arguments); mem = Object.create(null); wiped = true; };
+    }
+    var nop = function () {};
+    window.ddTrack = nop;
+    try { if (navigator.sendBeacon) navigator.sendBeacon = function () { return true; }; } catch (e) {}
+    if (window.ddBoard) { window.ddBoard.post = nop; var mk = window.ddBoard.make; if (mk) window.ddBoard.make = function (o) { var b = mk.call(this, o); if (b) b.post = nop; return b; }; }
+    var F = window.fetch;   // class-board scores (classboard.v1.js writes PUT/DELETE under /mwboards/) are not sent either
+    if (F) window.fetch = function (u, o) { try { if (o && o.method && !/^(GET|HEAD)$/i.test(o.method) && /\/mwboards\//.test(String(u && u.url || u))) return Promise.resolve(new Response('null')); } catch (e) {} return F.apply(this, arguments); };
+    document.documentElement.classList.add('dd-proj');
+    var me = document.currentScript && document.currentScript.src, el = document.createElement('script');
+    el.src = me ? me.replace(/embed\.js(\?.*)?$/, 'project.v1.js') : 'https://itsdrdan.github.io/games/brand/project.v1.js';
+    (document.head || document.documentElement).appendChild(el);
+  } catch (e) {}
+})();
 /* ddView: keep the question on the student's screen after Check / Next, on its own page AND inside Canvas.
      ddView.toQuestion(el)            call right after Next has drawn the new question: el's top goes near the top of the screen
                                       (nothing happens if it is already in the top third)

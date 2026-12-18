@@ -113,6 +113,11 @@
       "what": "Class board (ddBoard): opt-in daily or weekly class leaderboard with a nickname, class code and one number (best score or running total); join form, name filter, top 10 + you, Refresh/Leave. The shared version of the Mole-ky Way! board (same Firebase rules, mwboards/<prefix><class>/<date>)",
       "where": "games/brand/classboard.v1.js",
       "use": "Load https://itsdrdan.github.io/games/brand/classboard.v1.js; add <details><summary>… <span id=\"lbChip\"></span></summary><div id=\"lbBody\"></div></details>; call ddBoard.init({id:GAME_KEY,prefix:'xx-',period:'day'|'week',mode:'best'|'total',mount:'#lbBody',chip:'#lbChip',what:'…',unit:'pts'}) and ddBoard.post(n) after a round. Pick a new 2–3 letter prefix per game. ?net=local tests without Firebase. A second board in the same game shares the join: const wk=ddBoard.make({id:GAME_KEY,key:'week',prefix:'xw-',period:'week',mode:'total',mount:'#wkBody'}); wk.post(n). First used by Salt Mine! v2.1 (Daily Rush) and v2.2 (weekly steady points)."
+    },
+    {
+      "what": "Projector mode for any game (ddProject): add ?project to a game's link and the current multiple-choice question goes full screen with A–D cards for a class vote (tap the class's pick, Reveal, Next); nothing is saved (localStorage writes stay in memory, no ddTrack stats, no class-board posts); toasts, tours and badge pop-ups hidden; slim header; ✕ Exit projector",
+      "where": "games/brand/project.v1.js (loaded by brand/embed.js only when the URL has ?project)",
+      "use": "Nothing to add: every game that loads embed.js gets it. It finds .choice/.opt/.option buttons, the #prompt/#stem/.question text and right/wrong classes by itself. For a game it can't read, call ddProject.register({choices, stem, feedback, next, check, status}) (or push the same object onto window.ddProjectQ from an inline script); register({off:true}) keeps it out. Games with their own ?project mode (#projExit or body.proj: Buffer Tower, Chirality Pilot, Salt Mine) are skipped."
     }
   ]
 }
