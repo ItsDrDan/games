@@ -154,6 +154,28 @@ async function online() {
   await Promise.all(Array.from({length: 8}, one));
 }
 
+/* ---- the hub.js?v= stamp ----
+   Browsers keep their saved copy of data/hub.js until the ?v= stamp in the page changes. So every page that loads
+   hub.js must use the same stamp, and a change to hub.js that is not on GitHub yet needs a new stamp
+   (on 2026-12-17 held games kept showing because the stamp stayed the same). */
+{
+  const pages = fs.readdirSync(ROOT).filter(f => f.endsWith('.html'));
+  const stamps = {};
+  for (const f of pages) { const m = fs.readFileSync(path.join(ROOT, f), 'utf8').match(/data\/hub\.js\?v=([\w.-]+)/); if (m) (stamps[m[1]] = stamps[m[1]] || []).push(f); }
+  const keys = Object.keys(stamps);
+  if (keys.length > 1) err(`pages load hub.js with different stamps: ${keys.map(k => `${k} (${stamps[k].join(', ')})`).join('; ')}. Give them all the same new stamp.`);
+  if (keys.length === 1) {
+    try {
+      const { execFileSync } = require('child_process');
+      const git = a => execFileSync('git', ['-C', ROOT, ...a], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']});
+      const upHub = git(['show', '@{u}:data/hub.js']), upIndex = git(['show', '@{u}:index.html']);
+      const upStamp = (upIndex.match(/data\/hub\.js\?v=([\w.-]+)/) || [])[1];
+      const nowHub = fs.readFileSync(path.join(ROOT, 'data', 'hub.js'), 'utf8');
+      if (nowHub !== upHub && upStamp === keys[0]) err(`data/hub.js changed but the pages still load it as ?v=${keys[0]}, the stamp already on GitHub. Change the stamp in every page (${stamps[keys[0]].join(', ')}), for example to ?v=${new Date().toISOString().slice(0, 10).replace(/-/g, '')}a, or browsers keep the old list.`);
+    } catch (e) { /* no git or no upstream: skip this part */ }
+  }
+}
+
 (async () => {
   if (ONLINE) await online();
   for (const w of warns) console.log('WARN  ' + w);
