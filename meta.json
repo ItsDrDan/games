@@ -95,6 +95,11 @@
       "use": "Add <script src=\"https://itsdrdan.github.io/games/brand/calc.v1.js\"></script> right after the tour.v2.js script tag. Nothing else to write. A page with its own #calcDock is left alone. ddCalc.open() / close() / toggle() / scan()."
     },
     {
+      "what": "Replay library for any game (ddReplay): missed questions come back (18 hours, 3 days, then a 7-day check-up; 2 right answers fix one), 🎯 skill bars from the last 10 first tries, no-repeat memory shared by every mode, the \"✅ You can now\" round summary and a day streak; per-game localStorage, merges two open tabs, never overwrites. Pilots: Sig Fig Sleuth, Holy Moley!",
+      "where": "games/brand/replay.v1.js",
+      "use": "<script src=\"https://itsdrdan.github.io/games/brand/replay.v1.js\" onerror=\"(load ../games/brand/replay.v1.js)\"></script>; R=ddReplay.create({id,scope,skills,slips}); on each FIRST try R.answer(key, ok, {skill, slip}); serve R.nextDue() (the game rebuilds a question from the key); R.pick(list,idOf) + R.seen(id) for no-repeat; R.roundStart() then R.summaryHTML(); R.panel(el,{onReview}). Header comment has the full API; tests: games/tools/test-replay.js; wiring example: sigfig/index.html (search rpAnswer)."
+    },
+    {
       "what": "Method cards: \"📋 How we solve it in class\" (150 cards in Dr. Dan’s class wording, CHEM 3A Ch 1–17, each with its source)",
       "where": "games/brand/methods.v1.js",
       "use": "Load https://itsdrdan.github.io/games/brand/methods.v1.js (defer); show window.ddMethod ? ddMethod.html(\"stoich.limiting\") : \"\" inside a worked answer, only after the student answers. ddMethod.list() lists ids."
