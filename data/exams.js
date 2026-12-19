@@ -88,7 +88,7 @@ window.HUB_EXAMS = {
      ["14", "Compare the penetrating and ionizing power of alpha, beta, and gamma radiation"],
      ["14", "Solve half-life problems, including radiocarbon dating"],
      ["14", "Tell fission from fusion and describe uses of radioactivity in medicine"]],
-    tips: ["The final is a standardized ACS exam: multiple choice, no partial credit, so speed and accuracy both matter.", "Chapters 8–14 weren’t on Exams 1–2, so the plan gives each of them its own day.", "Chapters 13 and 14 don’t have a game yet: use the skill recipe and the video key moments instead.", "Do a timed practice set to build pacing."],
+    tips: ["The final is a standardized ACS exam: multiple choice, no partial credit, so speed and accuracy both matter.", "Chapters 8–14 weren’t on Exams 1–2, so the plan gives each of them its own day.", "Do a timed practice set to build pacing."],
     plan: [
      {t: "Measurement and atoms", ch: ["1", "2"], note: "Read the nutshell and skill recipe, watch the key moments you need, then play the game to 80%."},
      {t: "Light, electrons, and trends", ch: ["3"], note: "Read the nutshell and skill recipe, watch the key moments you need, then play the game to 80%."},
@@ -187,7 +187,7 @@ window.HUB_EXAMS = {
      ["20", "Recognize alkanes, alkenes, alkynes, alcohols, carboxylic acids, and amines"],
      ["20", "Name straight-chain organic molecules"],
      ["20", "Draw Lewis structures of simple organic molecules"]],
-    tips: ["Redo your missed exam and skill-check topics first.", "Chapters 10, 11, and 20 weren’t on Exams 1–3, so the plan gives each of them its own day.", "Chapter 11 doesn’t have a game yet: use the skill recipe and the video key moments instead.", "Do one full timed practice session before the final."],
+    tips: ["Redo your missed exam and skill-check topics first.", "Chapters 10, 11, and 20 weren’t on Exams 1–3, so the plan gives each of them its own day.", "Do one full timed practice session before the final."],
     plan: [
      {t: "Measurement and atoms", ch: ["1", "2"], note: "Read the nutshell and skill recipe, watch the key moments you need, then play the game to 80%."},
      {t: "Composition and solutions", ch: ["3"], note: "Read the nutshell and skill recipe, watch the key moments you need, then play the game to 80%."},
@@ -198,7 +198,7 @@ window.HUB_EXAMS = {
      {t: "Advanced bonding theories", ch: ["8"], note: "Read the nutshell and skill recipe, watch the key moments you need, then play the game to 80%."},
      {t: "Gases", ch: ["9"], note: "Read the nutshell and skill recipe, watch the key moments you need, then play the game to 80%."},
      {t: "Liquids and solids", ch: ["10"], note: "New since Exam 3: give it the full day. Read the nutshell, work the skill recipe, watch the key moments, then play the game to 80%."},
-     {t: "Solutions and colloids", ch: ["11"], note: "New since Exam 3: give it the full day. Read the nutshell, work the skill recipe, and watch the key moments."},
+     {t: "Solutions and colloids", ch: ["11"], note: "New since Exam 3: give it the full day. Read the nutshell, work the skill recipe, watch the key moments, then play the game to 80%."},
      {t: "Organic chemistry", ch: ["20"], note: "New since Exam 3: read the nutshell, practice naming, and play the game to 80%."},
      {t: "Mixed practice", i: "repeat", ch: [], note: "Uncheck anything shaky in the checklist above and redo just those. Play each game once more in mixed mode."},
      {t: "⏱️ Timed practice", ch: [], note: "Do one full timed practice session, like it’s the real final. Note what you missed and fix it."},

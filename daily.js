@@ -230,7 +230,7 @@
     for (const k of [2, .5, 3, 1 / 3, 4, .25]) if (near(r, k)) return 'ratio';
     return '';
   }
-  function fmtSig(a, n) { const t = a.toPrecision(n); return /e/.test(t) ? t.replace(/e([+-]?)(\d+)/, (m, sg, d) => ' × 10^' + (sg === '-' ? '-' : '') + Number(d)) : t; }
+  function fmtSig(a, n) { const t = (a !== 0 && (Math.abs(a) < 1e-3 || Math.abs(a) >= 1e5)) ? a.toExponential(n - 1) : a.toPrecision(n); return /e/.test(t) ? t.replace(/e([+-]?)(\d+)/, (m, sg, d) => ' × 10^' + (sg === '-' ? '-' : '') + Number(d)).replace(/^-/, '−') : t.replace(/^-/, '−'); }
   const SLIP_TEXT = {sigfigs: 'Right value, wrong number of significant figures.', close: 'Very close: rounding drifted. Keep extra digits until the last step.', sign: 'Right size, wrong sign. Check the direction.', 'kJ-J': 'Off by a factor of 1000: J vs kJ.', 'mL-L': 'Off by a factor of 1000: mL ↔ L (or mmol ↔ mol).', x1000: 'Off by a factor of 1000 (10³). Check the exponent; use the EE key.', 273: 'Off by 273: convert between °C and K.', inverted: 'Looks inverted (1 ÷ the right answer). Check what is on top and bottom.', power10: 'Off by a power of ten. Check the exponent.', ratio: 'Off by a simple factor: a coefficient or mole ratio was probably skipped or flipped.'};
 
   /* ---- growth & learning messages: every Daily 5 (all courses) shows one of these, a new one each day.
@@ -350,15 +350,23 @@
       root.append(wait);
       let qs = null; try { qs = await pickQuestions(cid, st.only, st.week && st.week.focus, st.week && st.week.mix); } catch (e) { qs = null; }
       if (!qs) { wait.replaceChildren(h('p', {}, 'The question bank can’t be reached right now. Try again in a minute, or open a game below.'), h('a', {class: 'btn secondary', ...hubLink('#/games?course=' + cid, cid)}, 'All CHEM ' + cid + ' games →')); return; }
-      st.qs = qs.map(q => { if (!q.choices) return {...q, choices: undefined}; const idx = shuffle(q.choices.map((c, i) => i)); return {...q, ord: idx, choices: idx.map(i => q.choices[i]), why: Array.isArray(q.why) ? idx.map(i => q.why[i]) : undefined}; });  // keep each choice's 'why' with it
+      st.qs = qs.map(q => fewShapes(q, cid)).map(q => { if (!q.choices) return {...q, choices: undefined}; const idx = shuffle(q.choices.map((c, i) => i)); return {...q, ord: idx, choices: idx.map(i => q.choices[i]), why: Array.isArray(q.why) ? idx.map(i => q.why[i]) : undefined}; });  // keep each choice's 'why' with it
       st.done = 0; st.results = []; save(st.key || STATE_KEY, st);
       const seen = loadSeen(); save(SEEN_KEY, seen.concat(qs.map(q => q.id)).slice(-80));
       return render(root, cid, st);
     }
     // after "Next", put keyboard and screen-reader focus on the new card (not back at the top of the page)
-    const land = el => { root.append(el); if (st.done > 0) { el.setAttribute('tabindex', '-1'); el.style.outline = 'none'; try { el.focus({preventScroll: true}); } catch {} } };
+    const land = el => { root.append(el); if (st.done > 0) { el.setAttribute('tabindex', '-1'); el.style.outline = 'none'; try { el.focus({preventScroll: true}); } catch {} try { window.ddView && ddView.toQuestion(el); } catch {} } };
     if (st.done >= st.qs.length) { if (st.round === 1) streakDone(); root.replaceChildren(header(cid, st)); return land(summary(cid, st)); }
     land(questionCard(root, cid, st));
+  }
+  /* VSEPR shape items carry all 11 shapes. CHEM 3A and 3B teach only 2–4 electron groups, so show just those five shapes there
+     (form 'shapes': the class report then counts right/wrong, not picks in the bank's 11-choice order) */
+  const SHAPES_3A = ['Linear', 'Bent or Angular', 'Trigonal planar', 'Tetrahedral', 'Trigonal pyramidal'];
+  function fewShapes(q, cid) {
+    if (cid === '1A' || cid === '1B' || q.type !== 'mc' || !Array.isArray(q.choices) || q.choices.length <= 6 || !SHAPES_3A.includes(q.answer) || !/vsepr/i.test(String(q.skill || ''))) return q;
+    const keep = q.choices.map((c, i) => i).filter(i => SHAPES_3A.includes(q.choices[i])); if (keep.length < 3) return q;
+    return {...q, form: q.form || 'shapes', choices: keep.map(i => q.choices[i]), why: Array.isArray(q.why) ? keep.map(i => q.why[i]) : q.why};
   }
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -402,7 +410,7 @@
       if (QB.sfOnly && QB.sfOnly(q, resp)) { sfClose = String(resp); if (tries === 1) firstSlip = 'sigfigs'; return finish(true, false); }
       let slip = slipFor(q, resp), msg = slip && SLIP_TEXT[slip] ? SLIP_TEXT[slip] : q.type === 'number' ? 'Check units, the mole ratio, and your calculator entry.' : 'Try again.';
       if (q.type === 'number' && q.sigfigs) { const x = parseNum(resp), a = Number(q.answer); if (isFinite(x) && isFinite(a) && Math.abs(x - a) <= Math.abs(a) * (q.tolerance || .01)) { slip = 'close'; msg = 'Very close, but your last digits don’t match. Recheck your arithmetic and rounding, and keep extra digits until the final step.'; } }
-      if (q.type === 'mc' && QB.why) { const w = QB.why(q, resp); if (w) { msg = w; slip = slip || 'choice'; } }
+      if (q.type === 'mc' && QB.why) { const w = QB.why(q, resp); if (w) { msg = stack(w); slip = slip || 'choice'; } }
       if (tries === 1) firstSlip = slip;
       fb.className = 'daily-fb bad'; fb.innerHTML = '<b>Not yet.</b> ' + msg + (tries >= 2 ? ' Tap <b>Show answer</b> if you’re stuck.' : '');
       ddTrackSafe(cid, q, false, firstSlip, firstPick);
@@ -430,7 +438,14 @@
       prompt, answerArea, hintBox, fb,
       h('div', {class: 'daily-btns'}, hintBtn, showBtn, nextBtn));
   }
-  function answerText(q) { if (q.type === 'number') { const a = Number(q.answer); /* show the answer the checker accepts: the item's own sig figs when it has them, otherwise the stored value (not a 3-sig-fig rounding of it) */ const big = Math.abs(a) >= 1e6 || (Math.abs(a) < 1e-3 && a !== 0); return '<b>' + stack(Number.isFinite(a) ? (q.sigfigs ? fmtSig(a, q.sigfigs) : big ? Number(a.toPrecision(6)).toExponential().replace(/e([+-]?)(\d+)/, (m, sg, d) => ' × 10^' + (sg === '-' ? '-' : '') + d) : String(Number(a.toPrecision(8)))) : esc(q.answer)) + (q.unit ? ' ' + stack(q.unit) : '') + '</b>'; } return '<b>' + stack(q.answer) + '</b>'; }
+  /* the worked solution's own final number (e.g. 152.1 when the stored key is 152.06), so the Answer line and the solution agree */
+  function shownAnswer(q, a) {
+    if (!q.explain || !Number.isFinite(a) || a === 0) return null;
+    const nums = String(q.explain).replace(/<[^>]+>/g, ' ').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(/[−\-]?\d+(?:\.\d+)?(?![\d.]|\s*[×x]\s*10)/g) || [];
+    for (let i = nums.length - 1; i >= 0; i--) { const x = Number(nums[i].replace('−', '-')); if (Math.abs(x - a) <= Math.abs(a) * Math.min(0.005, (q.tolerance === 0 ? 0 : q.tolerance || 0.01) / 2) && nums[i].replace(/[−\-]/, '').length < String(Math.abs(Number(a.toPrecision(8)))).length) return nums[i].replace('-', '−'); }
+    return null;
+  }
+  function answerText(q) { if (q.type === 'number') { const a = Number(q.answer), seen = !q.sigfigs && shownAnswer(q, a); if (seen) return '<b>' + seen + (q.unit ? ' ' + stack(q.unit) : '') + '</b>'; /* show the answer the checker accepts: the item's own sig figs when it has them, otherwise the stored value (not a 3-sig-fig rounding of it) */ const big = Math.abs(a) >= 1e6 || (Math.abs(a) < 1e-3 && a !== 0); return '<b>' + stack(Number.isFinite(a) ? (q.sigfigs ? fmtSig(a, q.sigfigs) : big ? Number(a.toPrecision(6)).toExponential().replace(/e([+-]?)(\d+)/, (m, sg, d) => ' × 10^' + (sg === '-' ? '-' : '') + d) : String(Number(a.toPrecision(8))).replace(/^-/, '−')) : esc(q.answer)) + (q.unit ? ' ' + stack(q.unit) : '') + '</b>'; } return '<b>' + stack(q.answer) + '</b>'; }
   let logged = {};
   /* which question this was, for the class report's "Questions to check": bank items send their bank id; made-fresh items send their template.
      Bank multiple choice (fixed wording) sends pick/key in the bank's stored choice order + a wording fingerprint (ver);

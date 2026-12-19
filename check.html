@@ -127,7 +127,7 @@ section[data-sec=exam]{--sc:var(--exam);--sb:var(--exam-bg)}
 .btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--edge)} .btn.secondary:hover{background:#f4f0ff}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
 
-.footer{padding:24px 0 36px;color:var(--soft);font-size:.85rem}
+.footer{padding:24px 0 36px;color:var(--muted);font-size:.85rem}
 .footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .footbrand{display:flex;gap:8px;align-items:center}
 .footer small{display:block;opacity:.8;margin-top:2px}
@@ -197,7 +197,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
     <div class="facts" id="facts"></div>
     <div class="jump">
       <a class="chip" href="#plan">📅 Study plan</a>
-      <a class="chip" href="#daily" style="--sc:#d9654f">⚡ Daily 5</a>
+      <a class="chip" href="#daily" style="--sc:#b8432a">⚡ Daily 5</a>
       <a class="chip" href="#games" style="--sc:var(--brand)">🎮 Games</a>
     </div>
   </div>
@@ -232,7 +232,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   }
 
   if (!C) {
-    app.replaceChildren(h('div', {class: 'panel'}, h('h2', {}, 'Skill Check page not found'), h('p', {}, 'This link is missing its skill check. Try the '), h('a', {class: 'btn', href: './'}, 'Study Hub →')));
+    app.replaceChildren(h('div', {class: 'panel'}, h('h2', {}, 'Skill Check page not found'), h('p', {}, 'This link is missing its skill check. Open your class on the Study Hub to find your skill check.'), h('a', {class: 'btn', href: './'}, 'Study Hub →'))); { const j = document.querySelector('.jump'); if (j) j.style.display = 'none'; }
     return;
   }
   const [c, cb] = COLORS[C.course] || COLORS['3A'];
@@ -262,7 +262,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   /* Daily 5 (the hub's, with this check's mix; open by default) */
   const back = location.href.split('#')[0];
   const src = './?embed=1&v=20261105c#/daily/' + C.course + '?plan=' + encodeURIComponent(id) + '&back=' + encodeURIComponent(back) + '&backname=' + encodeURIComponent('Skill Check #' + C.n + ' plan');
-  const d5 = h('details', {class: 'daily5', open: true, style: '--sc:#d9654f;--sb:#ffe3ec'},
+  const d5 = h('details', {class: 'daily5', open: true, style: '--sc:#b8432a;--sb:#ffe3ec'},
     h('summary', {}, h('span', {class: 'secicon', 'aria-hidden': 'true'}, '⚡'),
       h('span', {class: 't'}, h('b', {}, 'Daily 5 · Skill Check #' + C.n + ' prep'), h('small', {}, 'Five quick questions a day until skill check day. Keep a streak going.')),
       h('span', {class: 'count'}, 'Hide')),
