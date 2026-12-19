@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Chemistry Professor Hub · Dr. Dan's Study Games</title>
 <meta name="theme-color" content="#8D191B">
@@ -275,6 +275,12 @@ body{padding-top:0}
 .fold.folded>:not(h2){display:none!important}
 .fold.folded{align-self:start}.fold>h2 small{flex:1 1 100%;order:3}
 @media print{.hhero{background:#fff;color:#000}.hhero *{color:#000!important}.jump,.fbar .morebtn,.newbie{display:none!important}.fold.folded>:not(h2){display:revert!important}}
+</style>
+<style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pv{padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+/* phone turned sideways (short screen): the section buttons stay one scrolling row, as on a phone */
+@media (orientation:landscape) and (max-height:500px){.jump{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}.jump button{flex:none}}
 </style>
 </head>
 <body>

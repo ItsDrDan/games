@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>How to Use the Chemistry Professor Hub</title>
 <meta name="description" content="A short guide to the Chemistry Professor Hub: reading the numbers, finding what to reteach, SLO reports, seeing only your own students, and adding practice stats to your own study game with a free AI chat.">
 <link rel="icon" href="assets/logo-32.png">
@@ -99,6 +99,11 @@ footer{background:var(--red-dark);color:#fff;margin-top:44px;padding:28px 0}
 footer a{color:var(--gold)}
 @media print{body::after,.hero::after{display:none}.btnbar,.cta,.nextbar,.row .bigbtn{display:none}section{display:block!important}details{break-inside:avoid}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.navgrid button{transition:none}}
+</style>
+<style id="dd-safe-area">/* iPhone notch and home bar (viewport-fit=cover) */
+html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* phone turned sideways (short screen): the tall button bar scrolls away with the page */
+@media (orientation:landscape) and (max-height:500px){.btnbar{position:static}}
 </style>
 </head>
 <body>
