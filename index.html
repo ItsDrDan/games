@@ -89,6 +89,7 @@ h1 span{color:var(--brand)}
 [data-course="1A"]{--c:var(--c1A);--cb:var(--c1A-bg)}
 [data-course="1B"]{--c:var(--c1B);--cb:var(--c1B-bg)}
 [data-course="3B"]{--c:var(--c3B);--cb:var(--c3B-bg)}
+.badge.tagbadge{--c:#3f4d78;--cb:#e9edf7}
 [data-course="3A"]{--c:var(--c3A);--cb:var(--c3A-bg)}
 .badge{display:inline-block;background:var(--cb,#eef3f1);color:var(--c,#3d5b5d);font-weight:800;font-size:.72rem;border-radius:100px;padding:3px 8px;white-space:nowrap}
 
@@ -816,7 +817,7 @@ body.is-home .topsearch{visibility:hidden}
   <div class="vfoot" id="vfoot"></div>
 </dialog>
 
-<script src="data/hub.js?v=20261217a"></script>
+<script src="data/hub.js?v=20261218a"></script>
 <script src="data/guides.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/now.js"></script>
@@ -876,6 +877,8 @@ const thumb = id => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.
 const ytUrl = (id, t) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}${t ? '&t=' + Math.floor(t) + 's' : ''}`;
 const plUrl = id => `https://www.youtube.com/playlist?list=${encodeURIComponent(id)}`;
 function courseBadge(id) { return h('span', {class: 'badge', 'data-course': id}, 'CHEM ' + id); }
+/* extra label only (g.alsoFor in hub.js, e.g. "CHEM 28/29"): a badge on the card, no course page or filter */
+function tagBadges(g) { return (g.alsoFor || []).map(t => h('span', {class: 'badge tagbadge'}, t)); }
 function setTitle(t) { document.title = t ? t + ' · Dr. Dan’s Chemistry Study Hub' : 'Dr. Dan’s Chemistry Study Hub'; }
 function remember(k, v) { try { localStorage.setItem('hub-' + k, v); } catch {} }
 function recall(k) { try { return localStorage.getItem('hub-' + k); } catch { return null; } }
@@ -988,7 +991,7 @@ function gameCard(g, courseCtx, showCh, chId) {
   const cs = g.courses?.length ? g.courses : coursesOf(g.course);
   const chs = showCh && courseCtx ? chaptersUsing('game', g.id).filter(x => x.c.id === courseCtx) : [];
   return h('article', {class: 'game'},
-    h('div', {class: 'game-top'}, gameIcon(g), courseCtx ? null : h('div', {class: 'badges'}, cs.map(courseBadge))),
+    h('div', {class: 'game-top'}, gameIcon(g), h('div', {class: 'badges'}, [...(courseCtx ? [] : cs.map(courseBadge)), ...tagBadges(g)])),
     h('h4', {}, g.title),
     chs.length ? h('div', {class: 'chtags'}, chs.map(({c, ch}) => h('a', {class: 'chtag', href: `#/course/${c.id}/${ch.id}`, 'data-course': c.id, title: `${ch.label}: ${ch.title}`}, [ic(ch.icon, '', hue(ch)), chs.length === 1 ? ` ${ch.label}: ${ch.title}` : ` ${ch.label}`]))) : null,
     h('p', {}, g.blurb || g.description || ''),
@@ -1038,7 +1041,7 @@ function arcadeCard(g, courseCtx) {
     h('span', {class: 'arcadetext'},
       h('b', {}, g.title.replace(/\s*\(.*\)\s*$/, '')),
       h('span', {class: 'arcadeblurb'}, g.blurb || ''),
-      h('span', {class: 'badges'}, (courseCtx ? [] : cs).map(courseBadge))),
+      h('span', {class: 'badges'}, [...(courseCtx ? [] : cs).map(courseBadge), ...tagBadges(g)])),
     h('span', {class: 'arcadego'}, '▶ Play'));
 }
 const SHELF_FIRST = ['moles', 'stoichiometry', 'redox', 'sigfig', 'quantumchemistry', 'reactions', 'carbohydrates', 'lipids', 'metabolism', 'enzymes', 'nucleicacids', 'stereochemistry', 'chem1bready', 'finalexam'];
@@ -1144,7 +1147,7 @@ function viewHome() {
         return h('a', {class: 'shelfcard', href: '#/play/' + encodeURIComponent(g.id)},
           h('span', {class: 'shelfart'}, h('img', {src: g.logo, alt: '', loading: 'lazy'})),
           h('b', {}, g.title.replace(/\s*\(.*\)\s*$/, '')),
-          h('span', {class: 'badges'}, cs.slice(0, 3).map(courseBadge)));
+          h('span', {class: 'badges'}, [...cs.slice(0, 3).map(courseBadge), ...tagBadges(g)]));
       }))),
     h('section', {class: 'section wrap', style: 'padding-top:6px'}, h('div', {class: 'premedrow'},
       h('a', {class: 'premed', href: 'https://itsdrdan.github.io/MCAT/', target: '_blank', rel: 'noopener'},

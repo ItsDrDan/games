@@ -288,7 +288,7 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/stereochemistry/"
   },
-  {"id": "chiralitypilot", "arcade": true, "logo": "assets/games/chiralitypilot.webp", "title": "Chirality Pilot! (3-D Chirality)", "icon": "game", "blurb": "Fly a ship around real 3-D molecules: star the chiral carbons, line up mirror images to call enantiomers or diastereomers, and dock in the Fischer view to read D or L.", "topics": ["chirality", "chiral carbons", "2^n stereoisomers", "enantiomers", "diastereomers", "constitutional isomers", "Fischer projections", "D and L sugars", "L amino acids", "chiral drugs", "wedge and dash drawings", "building isomers", "epimers", "Fischer projections", "Haworth projections", "3-D molecules", "R and S (beyond 3B)", "arcade game"], "courses": ["3B"], "url": "https://itsdrdan.github.io/chiralitypilot/"},
+  {"id": "chiralitypilot", "arcade": true, "logo": "assets/games/chiralitypilot.webp", "title": "Chirality Pilot! (3-D Chirality)", "icon": "game", "blurb": "Fly a ship around real 3-D molecules: star the chiral carbons, line up mirror images to call enantiomers or diastereomers, and dock in the Fischer view to read D or L.", "topics": ["chirality", "chiral carbons", "2^n stereoisomers", "enantiomers", "diastereomers", "constitutional isomers", "Fischer projections", "D and L sugars", "L amino acids", "chiral drugs", "wedge and dash drawings", "building isomers", "epimers", "Fischer projections", "Haworth projections", "3-D molecules", "R and S (beyond 3B)", "arcade game"], "courses": ["3B"], "alsoFor": ["CHEM 28/29"], "url": "https://itsdrdan.github.io/chiralitypilot/"},
   {
    "id": "phcharge",
    "logo": "assets/games/phcharge.webp",
