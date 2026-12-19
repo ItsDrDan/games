@@ -15,7 +15,6 @@ window.HUB_DATA = {
   "electronstacker",
   "reactionrunner",
   "gaspinball",
-  "buffertower",
   "limitingfactory",
   "sigfigslice",
   "shapeshifter"
@@ -194,6 +193,7 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/acidbase/"
   },
+  {"id": "buffertower", "logo": "assets/games/buffertower.webp", "arcade": true, "title": "Buffer Tower Defense (Acids, Bases & Buffers)", "icon": "ph", "blurb": "Build acid, base and buffer towers to keep the beaker’s pH in its band. Earn each tower with a card, then hold a patient’s blood pH or a real-world buffer.", "topics": ["strong and weak acids", "strong and weak bases", "conjugate acid-base pairs", "neutralization", "spectator ions", "pH and pOH", "[H3O+] from pH", "buffers", "buffer capacity", "Henderson–Hasselbalch", "pKa", "blood buffer", "titration curves", "blood gases (acidosis and alkalosis)", "real-world buffers (ocean, pool, cells)", "indicators", "arcade game"], "courses": ["3A", "1B"], "url": "https://itsdrdan.github.io/buffertower/", "links": {"1B": "?course=1B", "1B/14": "?course=1B"}},
   {
    "id": "nuclear",
    "logo": "assets/games/nuclear.webp",
@@ -8286,6 +8286,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "acidbase",
+      "buffertower",
       "stoichiometry",
       "algebratrainer"
      ],
@@ -9441,6 +9442,7 @@ window.HUB_DATA = {
       "acid–base indicators"
      ],
      "games": [
+      "buffertower",
       "algebratrainer"
      ],
      "videos": [
