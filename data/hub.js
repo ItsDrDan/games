@@ -17,6 +17,7 @@ window.HUB_DATA = {
   "gaspinball",
   "limitingfactory",
   "sigfigslice",
+  "lablostfound",
   "shapeshifter"
  ],
  "playlists": {
