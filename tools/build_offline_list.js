@@ -17,7 +17,7 @@ const SKIP = /^(tools|tests?|docs?|node_modules|scratch|drafts?|src)\/|(^|\/)\.|
 const OWN_WORKER = new Set(['finalexam', 'MCAT', 'teas', 'virtualpractical']);
 const MAX = 4 * 1024 * 1024;
 const out = {};
-for (const g of D.games) {
+for (const g of D.games.concat(D.merged || [])) {
   const m = /^https:\/\/itsdrdan\.github\.io\/([^/]+)\//.exec(g.url || '');
   if (!m || out[m[1]] || OWN_WORKER.has(m[1])) continue;
   const repo = m[1], dir = path.join(ROOT, repo);

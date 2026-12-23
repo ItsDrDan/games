@@ -423,8 +423,8 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
  <div class="pvhead"><div><small id="pvGame"></small><h2 id="pvTitle">Question preview</h2></div><button type="button" id="pvClose" class="btn" aria-label="Close the preview">✕ Close</button></div>
  <div id="pvBody"></div>
 </aside>
-<script src="data/hub.js?v=20261222b"></script>
-<script src="data/topicnames.js?v=20261201"></script>
+<script src="data/hub.js?v=20261223a"></script>
+<script src="data/topicnames.js?v=20261223"></script>
 <script src="data/chapters.js?v=20261201"></script>
 <script>
 const STATS_URL='https://script.google.com/macros/s/AKfycbylSKoW9GE6AkN4HiC1uts3Y5Z4oUPHY7OQ88vXrjpcanooloYRTIGW9cS5n0dulp4vQg/exec';
@@ -809,7 +809,7 @@ async function showQuestion(d){
 const PVROWS={},PV={};let pvSeq=0,pvOpener=null;
 function pvButton(g,x,label){const key=g+'|'+x.item+'|'+(x.ver||'');PVROWS[key]={g,x};return '<button type="button" class="qbtn" data-pv="'+esc(key)+'">'+label+'<span class="eye" aria-hidden="true">👁 Preview</span></button>'}
 const GAME_URL=g=>{if(g==='teas')return 'https://itsdrdan.github.io/teas/';if(g==='mcat')return 'https://itsdrdan.github.io/MCAT/';
- const id=String(ALIAS[g]||g).toLowerCase(),x=(window.HUB_DATA&&HUB_DATA.games||[]).find(y=>String(y.id).toLowerCase()===id);return x&&x.url||null};
+ const id=String(ALIAS[g]||g).toLowerCase(),x=(window.HUB_DATA?HUB_DATA.games.concat(HUB_DATA.merged||[]):[]).find(y=>String(y.id).toLowerCase()===id);return x&&x.url||null};
 function findId(node,id,ctx){if(!node||typeof node!=='object')return null;
  if(Array.isArray(node)){for(const v of node){const r=findId(v,id,ctx);if(r)return r}return null}
  if(node.id===id&&(node.q!=null||node.o))return {q:node,ctx};

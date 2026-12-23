@@ -4,7 +4,9 @@
    reading, the games (by repo name), and the YouTube videos (by video ID).
    Each game may list "topics": the skills it practices, in the words students search for. Search uses them
    to send a topic straight to the right game. Each chapter may list "needs": earlier chapters in the same
-   course that it builds on (shown as "Builds on" on the chapter page). Run `node tools/check_hub.js` after editing. */
+   course that it builds on (shown as "Builds on" on the chapter page).
+   "merged": games that now open as a mode inside another game ("into"). They have no tile, but their old hub links,
+   saved progress and class-report rows still need a name and an address. Run `node tools/check_hub.js` after editing. */
 window.HUB_DATA = {
  "updated": "2026-11-12",
  "channel": "https://www.youtube.com/@itsdrdan",
@@ -17,7 +19,13 @@ window.HUB_DATA = {
   "gaspinball",
   "limitingfactory",
   "sigfigslice",
-  "shapeshifter"
+  "shapeshifter",
+  "metric",
+  "organic"
+ ],
+ "merged": [
+  {"id": "metric", "title": "Prefix Power-Up (SI Prefixes)", "logo": "assets/games/metric.webp", "url": "https://itsdrdan.github.io/metric/", "into": "dosage", "query": "?mode=prefix"},
+  {"id": "organic", "title": "Functional Group Flashcards", "logo": "assets/games/organic.webp", "url": "https://itsdrdan.github.io/organic/", "into": "functionalgroups", "query": "?mode=cards"}
  ],
  "playlists": {
   "PLEaxsqCAZKoAvzESG5KwkzeNLHWl0ElL9": "CHEM 3A · Chapter 9: Aqueous Solutions",
@@ -49,7 +57,6 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/sigfig/"
   },
-  {"id": "metric", "logo": "assets/games/metric.webp", "title": "Prefix Power-Up (SI Prefixes)", "icon": "measure", "blurb": "Prefixes and powers of ten, metric conversions, squared and cubed units, plus IV volume and tablet-dose practice.", "topics": ["metric prefixes", "kilo, centi, milli, micro, nano", "unit conversions", "dimensional analysis", "powers of ten", "squared and cubed units", "dosage calculations"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/metric/"},
   {
    "id": "algebratrainer",
    "logo": "assets/games/algebratrainer.webp",
@@ -211,7 +218,7 @@ window.HUB_DATA = {
    "logo": "assets/games/dosage.webp",
    "title": "Convert It! (Unit Conversions + Dosage)",
    "icon": "flask",
-   "blurb": "Tap conversion factors so the units cancel: metric, US units, squared and cubed units, density and rates, on a 6-stop Conversion Trail. Then dosage math: syringes, weight-based orders, IV pumps and patient cases (made-up drugs and orders).", "topics": ["unit conversions", "conversion factors", "dimensional analysis", "drag the units", "metric to US", "inches to cm", "pounds to kg", "squared and cubed units", "density as a conversion factor", "rates", "km/h to m/s", "significant figures in conversions", "exact numbers", "dosage calculations", "dimensional analysis", "conversion factors", "lb to kg", "mg/kg", "weight-based dosing", "safe dose range", "syringe reading", "IV flow rate", "mL/h", "drip rate", "gtt/min", "infusion time", "percent solutions", "dilution", "M1V1 = M2V2", "nursing math"],
+   "blurb": "Tap conversion factors so the units cancel: metric, US units, squared and cubed units, density and rates, on a 6-stop Conversion Trail, with Prefix Power-Up to learn the metric prefixes. Then dosage math: syringes, weight-based orders, IV pumps and patient cases (made-up drugs and orders).", "topics": ["unit conversions", "metric prefixes", "SI prefixes", "kilo, centi, milli, micro, nano", "powers of ten", "conversion factors", "dimensional analysis", "drag the units", "metric to US", "inches to cm", "pounds to kg", "squared and cubed units", "density as a conversion factor", "rates", "km/h to m/s", "significant figures in conversions", "exact numbers", "dosage calculations", "dimensional analysis", "conversion factors", "lb to kg", "mg/kg", "weight-based dosing", "safe dose range", "syringe reading", "IV flow rate", "mL/h", "drip rate", "gtt/min", "infusion time", "percent solutions", "dilution", "M1V1 = M2V2", "nursing math"],
    "courses": [
     "3A",
     "1A"
@@ -256,27 +263,19 @@ window.HUB_DATA = {
    "url": "https://itsdrdan.github.io/bondingtheories/"
   },
   {
-   "id": "organic",
-   "logo": "assets/games/organic.webp",
-   "title": "Functional Group Flashcards",
-   "icon": "cards",
-   "blurb": "Flip through the 16 functional groups, then quiz yourself: picture, name, or a real molecule’s formula.", "topics": ["functional groups", "alcohol, aldehyde, ketone, carboxylic acid, ester, amine, amide, ether", "recognizing functional groups in real molecules"],
-   "courses": [
-    "3B",
-    "1A"
-   ],
-   "url": "https://itsdrdan.github.io/organic/"
-  },
-  {
    "id": "functionalgroups",
    "logo": "assets/games/functionalgroups.webp",
    "title": "Organic Origins (Hydrocarbons to Amides)",
    "icon": "organic",
-   "blurb": "Start here for 3B: spot, classify, name, and draw organic compounds, then compare their properties.", "topics": ["functional groups", "alkanes, alkenes, alkynes", "IUPAC naming of organic compounds", "drawing organic structures", "condensed and skeletal structures", "isomers", "boiling point and solubility of organic compounds"],
+   "blurb": "Start here for 3B: learn the 17 functional groups with flashcards, then spot, classify, name, and draw organic compounds, then compare their properties.", "topics": ["functional groups", "functional group flashcards", "alcohol, aldehyde, ketone, carboxylic acid, ester, amine, amide, ether", "alkanes, alkenes, alkynes", "IUPAC naming of organic compounds", "drawing organic structures", "condensed and skeletal structures", "isomers", "boiling point and solubility of organic compounds"],
    "courses": [
-    "3B"
+    "3B",
+    "1A"
    ],
-   "url": "https://itsdrdan.github.io/functionalgroups/"
+   "url": "https://itsdrdan.github.io/functionalgroups/",
+   "links": {
+    "1A": "?mode=cards"
+   }
   },
   {
    "id": "stereochemistry",
@@ -7153,7 +7152,6 @@ window.HUB_DATA = {
      "games": [
       "sigfig",
       "lablostfound",
-      "metric",
       "dosage",
       "algebratrainer"
      ],
@@ -8543,7 +8541,6 @@ window.HUB_DATA = {
      "games": [
       "sigfig",
       "lablostfound",
-      "metric",
       "dosage",
       "algebratrainer"
      ],
@@ -9262,7 +9259,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "lewisstructures",
-      "organic"
+      "functionalgroups"
      ],
      "videos": [
       "gSKpPWYVnTU",
@@ -9875,7 +9872,6 @@ window.HUB_DATA = {
      ],
      "games": [
       "lewisstructures",
-      "organic",
       "functionalgroups"
      ],
      "videos": [

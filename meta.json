@@ -118,6 +118,11 @@
       "what": "Projector mode for any game (ddProject): add ?project to a game's link and the current multiple-choice question goes full screen with A–D cards for a class vote (tap the class's pick, Reveal, Next); nothing is saved (localStorage writes stay in memory, no ddTrack stats, no class-board posts); toasts, tours and badge pop-ups hidden; slim header; ✕ Exit projector",
       "where": "games/brand/project.v1.js (loaded by brand/embed.js only when the URL has ?project)",
       "use": "Nothing to add: every game that loads embed.js gets it. It finds .choice/.opt/.option buttons, the #prompt/#stem/.question text and right/wrong classes by itself. For a game it can't read, call ddProject.register({choices, stem, feedback, next, check, status}) (or push the same object onto window.ddProjectQ from an inline script); register({off:true}) keeps it out. Games with their own ?project mode (#projExit or body.proj: Buffer Tower, Chirality Pilot, Salt Mine) are skipped."
+    },
+    {
+      "what": "Show one study game inside another as a mode (ddFrame): the smaller game keeps its one copy, old link, saved progress and class-report id; the frame grows to fit, no inner scrolling",
+      "where": "games/brand/gameframe.v1.js",
+      "use": "Load https://itsdrdan.github.io/games/brand/gameframe.v1.js; ddFrame.mount(el,'metric',{title:'…',query:{course:'1A'}}) once, then hide/show el. The inner game needs brand/embed.js and an ?embed=1 look that hides its title, steps and tour (html.dd-inside; see metric or organic). List it under \"merged\" and \"hide\" in data/hub.js. First used by Convert It! and Organic Origins."
     }
   ]
 }

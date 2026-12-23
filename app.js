@@ -58,8 +58,8 @@
   function courseUrls(c) {
     var D = window.HUB_DATA || {}, ids = {}, out = [];
     (c.chapters || []).forEach(function (ch) { (ch.games || []).forEach(function (id) { ids[id] = 1; }); });
-    (D.games || []).forEach(function (g) {
-      if (!ids[g.id] || !g.url) return;
+    (D.games || []).concat(D.merged || []).forEach(function (g) {   /* merged: a game shown inside another one is saved with it */
+      if (!(ids[g.id] || ids[g.into]) || !g.url) return;
       var u = g.url.indexOf('https://itsdrdan.github.io/') === 0 ? local(g.url) : /^\/[^/]/.test(g.url) ? location.origin + g.url : null;
       if (u && !OWN_WORKER.test(u)) out.push(u);
     });

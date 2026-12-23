@@ -832,7 +832,7 @@ dialog.vmodal{width:min(960px,94vw,calc((100vh - 140px)*16/9));width:min(960px,9
   <div class="vfoot" id="vfoot"></div>
 </dialog>
 
-<script src="data/hub.js?v=20261222b"></script>
+<script src="data/hub.js?v=20261223a"></script>
 <script src="data/guides.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/now.js"></script>
@@ -841,7 +841,7 @@ dialog.vmodal{width:min(960px,94vw,calc((100vh - 140px)*16/9));width:min(960px,9
 <script src="https://itsdrdan.github.io/questionbank/qb.js"></script>
 <script>if(!window.QB){const s=document.createElement('script');s.src='../questionbank/qb.js';s.onload=()=>{if(/^#\/daily/.test(location.hash)&&typeof route==='function')route();};document.head.append(s);}  /* local fallback; QB is only used once a Daily 5 starts, so re-open that page when it arrives */</script>
 <script src="track.js" defer></script>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 <script src="daily.js"></script>
 <script>
 'use strict';
@@ -1392,13 +1392,15 @@ function viewGames(params) {
 }
 
 function viewPlay(id, params) {
+  /* a merged game (hub.js "merged"): its old hub link opens the game that now holds it, on that mode */
+  const mg = (D.merged || []).find(x => x.id === id); if (mg) id = mg.into;
   const g = games.get(id);
   if (!g) return viewNotFound('That game could not be found. It may still be loading. Try All games.');
   setTitle(g.title);
   const from = params.get('from');
   noteRecent({t: 'game', c: from && courseById[from] ? from : '', id});
   /* a game may open at the right course or mode for this chapter: "links": {"1B": "?course=1B", "1B/13": "?course=1B&mode=ice"} in data/hub.js */
-  const L = g.links || {}, ch = params.get('ch'), q = (from && ch && L[from + '/' + ch]) || (from && L[from]) || '', src = g.url + q;
+  const L = g.links || {}, ch = params.get('ch'), q = (from && ch && L[from + '/' + ch]) || (from && L[from]) || '', src = g.url + (mg ? mg.query : q);
   const frame = h('iframe', {src, title: g.title + ' (interactive study game)', allow: 'fullscreen', allowfullscreen: true});
   const box = h('section', {class: 'player'},
     h('div', {class: 'player-bar'}, h('div', {}, h('div', {class: 'eyebrow'}, 'Now practicing'), h('h2', {class: 'playtitle'}, g.logo ? h('img', {src: g.logo, alt: ''}) : (g.icon ? ic(g.icon) : ''), g.title)),

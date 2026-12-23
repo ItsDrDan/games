@@ -78,7 +78,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
  <div id="app"></div>
  <p class="note" id="note"></p>
 </main>
-<script src="data/hub.js?v=20261222b"></script>
+<script src="data/hub.js?v=20261223a"></script>
 <script src="progress-readers.js"></script>
 <script>
 (function(){
@@ -89,7 +89,7 @@ const ALIAS={finalboss:'finalexam',phcharge:'pHcharge',imf:'IMF',mcat:'MCAT',ret
 const EXTRA={hub:['Daily 5','./#/daily'],finalboss:['Final Boss','https://itsdrdan.github.io/finalexam/'],labpractical:['Lab Practical Prep','https://itsdrdan.github.io/labpractical/'],
  teas:['TEAS Study Hub','https://itsdrdan.github.io/teas/'],mcat:['MCAT Hub','https://itsdrdan.github.io/MCAT/'],retakeprep:['CHEM 3A Retake Prep','https://itsdrdan.github.io/retakeprepCHEM3A/'],
  retakeprep1a:['CHEM 1A Retake Prep','https://itsdrdan.github.io/retakeprepCHEM1A/'],textbook:['CHEM 3B textbook Try It',''],textbook3a:['CHEM 3A textbook Try It','']};
-const GAMES={};try{(window.HUB_DATA&&HUB_DATA.games||[]).forEach(g=>{GAMES[String(g.id).toLowerCase()]=g})}catch(e){}
+const GAMES={};try{(window.HUB_DATA?HUB_DATA.games.concat(HUB_DATA.merged||[]):[]).forEach(g=>{GAMES[String(g.id).toLowerCase()]=g})}catch(e){}
 function info(id){const g=GAMES[(ALIAS[id]||id).toLowerCase()];const x=EXTRA[id];
  return {name:g?String(g.title).replace(/\s*\(.*\)\s*$/,''):x?x[0]:id,full:g?g.title:x?x[0]:id,url:g?g.url:x?x[1]:'',logo:g&&g.logo?g.logo:'assets/logo-mark.svg'}}
 const COURSE_NAME=c=>/^\d/.test(c)?'CHEM '+c:c;
