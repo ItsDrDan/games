@@ -19,7 +19,6 @@ window.HUB_DATA = {
   "gaspinball",
   "limitingfactory",
   "sigfigslice",
-  "shapeshifter",
   "metric",
   "organic"
  ],
@@ -101,6 +100,7 @@ window.HUB_DATA = {
    ],
    "url": "https://itsdrdan.github.io/lewisstructures/"
   },
+  {"id": "shapeshifter", "arcade": true, "logo": "assets/games/shapeshifter.webp", "title": "Shape Shifter! (Lewis Structures & Shapes)", "icon": "molecule", "blurb": "Build each Lewis structure before it lands, then watch it snap into its 3-D shape. Name the shape, bond angle and polarity. Five new drops every day, and a 📝 Skill Check like the test.", "topics": ["drawing Lewis structures", "counting valence electrons", "central atom", "octet rule and exceptions", "resonance", "formal charge", "electron groups", "VSEPR molecular shape", "bond angles", "polar and nonpolar molecules", "hybridization"], "courses": ["3A", "1A"], "url": "https://itsdrdan.github.io/shapeshifter/", "links": {"1A": "?course=1A"}},
   {
    "id": "reactions",
    "logo": "assets/games/reactions.webp",
@@ -7628,6 +7628,7 @@ window.HUB_DATA = {
      ],
      "games": [
       "lewisstructures",
+      "shapeshifter",
       "IMF"
      ],
      "videos": [
@@ -8955,7 +8956,8 @@ window.HUB_DATA = {
       "lattice energy"
      ],
      "games": [
-      "lewisstructures"
+      "lewisstructures",
+      "shapeshifter"
      ],
      "videos": [
       "CGmbd2YwflY",
