@@ -1278,7 +1278,7 @@
       '<b>Enthalpy amounts can be calculated just like a product</b>: cancel units to kJ.',
       'Interpret your final answer: negative = the reaction releases heat (exothermic); positive = it absorbs heat.'
     ],
-    tip: 'Use the coefficient of the substance you were given in the conversion factor (2 mol B<sub>2</sub>O<sub>3</sub> goes with −1273 kJ in 4 B + 3 O<sub>2</sub> → 2 B<sub>2</sub>O<sub>3</sub>).',
+    tip: 'Use the coefficient of the substance you were given in the conversion factor (2 mol B<sub>2</sub>O<sub>3</sub> goes with −2546 kJ in 4 B + 3 O<sub>2</sub> → 2 B<sub>2</sub>O<sub>3</sub>).',
     from: 'Lectures 24–25 (Ch 11), slides 19–24; YouTube: Enthalpy (H) Stoichiometry Practice Problems'
     },
     /* ---------- Gases (CHEM 3A Ch 8; Lecture 18 Gas Laws Part I, Lecture 20 Gases Part II, Ch 8 KEY, Skill Check #10) ---------- */
