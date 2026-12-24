@@ -91,8 +91,8 @@
     },
     {
       "what": "Practice calculator for any game (ddCalc): the TI-36X Pro-style calculator from Final Boss and Mole-ky Way! as one shared file. Adds a Calculator button next to every Hint button and after the Tour button, the pop-up calculator (#calcDock, kept clear of Check on phones by embed.js), and a tour step",
-      "where": "games/brand/calc.v1.js",
-      "use": "Add <script src=\"https://itsdrdan.github.io/games/brand/calc.v1.js\"></script> right after the tour.v2.js script tag. Nothing else to write. A page with its own #calcDock is left alone. ddCalc.open() / close() / toggle() / scan()."
+      "where": "games/brand/calc.v2.js",
+      "use": "Add <script src=\"https://itsdrdan.github.io/games/brand/calc.v2.js\"></script> right after the tour.v2.js script tag. Nothing else to write. A page with its own #calcDock is left alone. ddCalc.open() / close() / toggle() / scan()."
     },
     {
       "what": "Replay library for any game (ddReplay): missed questions come back (18 hours, 3 days, then a 7-day check-up; 2 right answers fix one), 🎯 skill bars from the last 10 first tries, no-repeat memory shared by every mode, the \"✅ You can now\" round summary and a day streak; per-game localStorage, merges two open tabs, never overwrites. Pilots: Sig Fig Sleuth, Holy Moley!",
