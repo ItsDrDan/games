@@ -431,6 +431,7 @@ window.HUB_DATA = {
    "url": "https://itsdrdan.github.io/trailmixture/",
    "links": {"1A": "?course=1A", "3B": "?course=3B"}
   },
+  {"id": "beakersbeasts", "arcade": true, "logo": "assets/games/beakersbeasts.webp", "title": "Beakers & Beasts! (Dungeon Review)", "icon": "game", "blurb": "Explore a dungeon where every hit needs a right answer. Tame 28 beasts, each with its own chemistry trick, and beat five bosses. Quick runs take about 10 minutes. Pick any chapters.", "topics": ["CHEM 3A review of every chapter", "dungeon review game", "chapter review", "final exam review", "daily practice", "weakest chapters", "boss battle"], "courses": ["3A"], "url": "https://itsdrdan.github.io/beakersbeasts/"},
   {
    "id": "labpractical",
    "title": "Lab Practical (Station Rotation)",
@@ -8459,6 +8460,7 @@ window.HUB_DATA = {
       "finalexam",
       "molekyway",
       "trailmixture",
+      "beakersbeasts",
       "labpractical",
       "lablostfound"
      ],
