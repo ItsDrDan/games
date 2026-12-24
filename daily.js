@@ -285,7 +285,7 @@
     if (d && Array.isArray(d.mix)) {
       /* a planned topic mix, e.g. mix:[{ch:'11', n:2, skills:[…]}, {ch:'9', n:1, gen:'molarity'}] */
       const mix = normMix(c, d.mix);
-      if (mix.length) return {chs: mixChapters(mix), mix, title: d.title || now.lecture?.text || '', note: d.note || '', names: []};
+      if (mix.length) return {chs: mixChapters(mix), mix, title: d.title || now.lecture?.text || '', heading: d.heading || '', note: d.note || '', names: []};
     }
     if (d && (d.focus || d.review)) {
       /* a planned mix, e.g. {focus:{ch:'11', n:2, skills:[...]}, review:['1',…,'10'], title, note} */
@@ -299,6 +299,8 @@
     const names = ids.map(id => { const ch = c.chapters.find(x => x.id === id); return ch.label + ' ' + ch.title; });
     return {chs: ids, names, title: [now.lecture?.text, now.check?.n ? 'Skill Check #' + now.check.n + ' prep' : ''].filter(Boolean).join(' · ')};
   }
+
+  function planFor(cid) { const now = (window.HUB_NOW || {})[cid]; return now && (now.reset || (typeof classMode === 'function' && classMode())) ? thisWeek(cid) : null; }
 
   function viewDaily(cid, params) {
     cid = (cid || recall('course') || '').toUpperCase();
@@ -314,15 +316,26 @@
       if (mix.length) { week = {chs: mixChapters(mix), mix, title: plan.daily.title || ('Skill Check #' + plan.n + ' prep'), note: plan.daily.note || '', names: [], plan: planId, heading: 'Skill Check #' + plan.n + ': ' + plan.title}; only = week.chs; if (!label) label = 'Skill Check #' + plan.n; }
     }
     else if (only.length === 1 && only[0] === 'now') {
-      week = thisWeek(cid); only = week ? week.chs : []; if (!label) label = 'This week';
+      week = thisWeek(cid); only = week ? week.chs : []; if (!label) label = week && week.heading ? 'Start here' : 'This week';
     }
-    const key = STATE_KEY + (week && week.plan ? ':plan:' + week.plan : only.length ? ':' + cid + ':' + only.join(',') : '');
+    /* no ?ch=: Dr. Dan's classes get this week's plan, and a course that is starting over (reset in data/now.js) opens on its
+       first chapter. ch=all (the link under the title) mixes every chapter instead; the choice is remembered on this device. */
+    const can = !only.length && !week || (only.length === 1 && only[0] === 'all'), hasPlan = can && planFor(cid);
+    let side = '';
+    if (can) {
+      if (only[0] === 'all') { side = 'all'; remember('daily-side:' + cid, 'all'); }
+      else if (params && params.get('ch') === '') { side = 'plan'; remember('daily-side:' + cid, 'plan'); }
+      else side = recall('daily-side:' + cid) === 'all' ? 'all' : 'plan';
+      only = []; if (side === 'plan') week = hasPlan;
+      if (!hasPlan) side = '';
+    }
+    const key = STATE_KEY + (side ? (side === 'all' ? ':all' : '') : week && week.plan ? ':plan:' + week.plan : only.length ? ':' + cid + ':' + only.join(',') : '');
     remember('course', cid); setTitle('Daily 5 · CHEM ' + cid + (label ? ' · ' + label : ''));
     let st = load(key, null);
     const fresh = st && st.date === today() && st.course === cid && Array.isArray(st.qs) && st.qs.length;
     const extra = params && params.get('more') === '1';
     if (!fresh || (extra && st.done >= st.qs.length)) st = {date: today(), course: cid, qs: [], done: 0, results: [], round: fresh && extra ? (st.round || 1) + 1 : 1};
-    st.key = key; st.only = only; st.label = label; st.week = week;
+    st.key = key; st.side = side; st.only = only; st.label = label; st.week = week;
     st.back = safeBack((params && params.get('back')) || ''); st.backname = ((params && params.get('backname')) || '').slice(0, 60);
     const root = h('section', {class: 'wrap daily', 'data-course': cid});
     app.replaceChildren(root);
@@ -338,7 +351,8 @@
         /* every Daily 5 (all courses, hub and Canvas) shows the day's growth message; a planned week/skill-check note shows above it */
         st.week && st.week.note && st.week.note !== 'rotate' ? h('p', {class: 'daily-weeknote'}, st.week.note) : null,
         h('p', {class: 'daily-weeknote daily-growth'}, growthMessage()),
-        h('p', {class: 'daily-streak'}, streakLine(s)))),
+        h('p', {class: 'daily-streak'}, streakLine(s)),
+        st.side && !EMBED ? h('p', {class: 'daily-weeknote'}, h('a', {href: '#/daily/' + cid + (st.side === 'all' ? '?ch=' : '?ch=all')}, st.side === 'all' ? '← Back to ' + ((planFor(cid) || {}).heading || 'this week’s five') : 'Further along? Mix every chapter →')) : null)),
       st.week ? h('a', {class: 'btn daily-allgames', href: './?course=' + cid + CLS() + '#/course/' + cid, target: '_blank', rel: 'noopener'}, '🕹️ All study games →') : null,
       courseChips(cid));
   }
@@ -467,7 +481,7 @@
   }
   function ddTrackSafe(cid, q, correct, slip, firstPick) { try { if (!window.ddTrack || logged[q.id]) return; logged[q.id] = 1; ddTrack({game: 'hub', course: cid, mode: 'Daily 5', topic: q.chLabel + ' ' + q.chTitle, correct, tries: slip ? 'slip:' + slip : '', slip, ...itemInfo(q, correct, slip, firstPick)}); } catch {} }
 
-  const sub = st => (st.week && st.week.plan ? '&plan=' + encodeURIComponent(st.week.plan) : st.week ? '&ch=now' : st.only && st.only.length ? '&ch=' + st.only.join(',') : '') + (st.label ? '&label=' + encodeURIComponent(st.label) : '') + (st.back ? '&back=' + encodeURIComponent(st.back) + (st.backname ? '&backname=' + encodeURIComponent(st.backname) : '') : '');
+  const sub = st => (st.side ? (st.side === 'all' ? '&ch=all' : '') : st.week && st.week.plan ? '&plan=' + encodeURIComponent(st.week.plan) : st.week ? '&ch=now' : st.only && st.only.length ? '&ch=' + st.only.join(',') : '') + (st.label ? '&label=' + encodeURIComponent(st.label) : '') + (st.back ? '&back=' + encodeURIComponent(st.back) + (st.backname ? '&backname=' + encodeURIComponent(st.backname) : '') : '');
   function summary(cid, st) {
     const c = courseById[cid], right = st.results.filter(r => r && r.firstTry).length;
     const s = st.round > 1 ? streak() : streakDone();
@@ -484,9 +498,9 @@
   /* small card other views can drop in (home page and course overview) */
   function dailyCard(cid, opt) {   // opt {ch: [...ids], label}: a Daily 5 for one part of a course (e.g. 3B Organic)
     const ch = opt && opt.ch && opt.ch.length ? opt.ch : null, label = opt && opt.label || '';
-    const s = streak(), st = load(STATE_KEY + (ch ? ':' + cid + ':' + ch.join(',') : ''), null), doneToday = st && st.date === today() && (!cid || !st.course || st.course === cid) && st.done >= (st.qs || []).length && (st.qs || []).length;
+    const s = streak(), side = !ch && cid && planFor(cid) && recall('daily-side:' + cid) === 'all' ? ':all' : '', st = load(STATE_KEY + (ch ? ':' + cid + ':' + ch.join(',') : side), null), doneToday = st && st.date === today() && (!cid || !st.course || st.course === cid) && st.done >= (st.qs || []).length && (st.qs || []).length;
     const href = '#/daily' + (cid ? '/' + cid : '') + (ch ? '?ch=' + ch.join(',') + (label ? '&label=' + encodeURIComponent(label) : '') : '');
-    const blurb = ch && opt.blurb ? opt.blurb : 'Five quick questions a day: what you missed, what you haven’t seen, what’s on this week.';
+    const blurb = ch && opt.blurb ? opt.blurb : cid && !side && planFor(cid) ? 'Five quick questions a day. ' + (planFor(cid).heading || 'This week: ' + planFor(cid).title) + '.' : 'Five quick questions a day: what you missed, what you haven’t seen, what’s on this week.';
     return h('a', {class: 'dailycard' + (ch ? ' part' : ''), 'data-course': cid || null, href},
       h('span', {class: 'daily-ico', html: cal}),
       h('span', {class: 'dc-txt'}, h('b', {}, 'Daily 5' + (label ? ' · ' + label : cid ? ' · CHEM ' + cid : '')), h('small', {}, doneToday ? '✓ Done for today · ' + streakLine(s) : blurb + ' ' + streakLine(s) + '.')),

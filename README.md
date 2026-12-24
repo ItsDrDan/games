@@ -22,7 +22,8 @@ Or search any topic (“limiting reactant”, “buffers”, “3A chapter 8”)
 (`itsdrdan.github.io/questionbank`): one each from five chapters, weighted toward the chapter the class is on this week
 (from `data/now.js` / the syllabus), chapters missed in the last 7 days, and chapters not seen in a while. Chapters the
 class hasn't reached yet are almost never used. Only `mc`, `number` and `text` questions are shown, and questions that
-refer to a table or figure they don't carry are skipped. Finishing the five keeps a day streak in
+refer to a table or figure they don't carry are skipped. When `data/now.js` has a plan for the course
+(Dr. Dan's classes, or a course that is starting over), those five planned picks come first; `?ch=all` mixes every chapter. Finishing the five keeps a day streak in
 `localStorage["itsdrdan-daily-streak"]`, which every ItsDrDan game on this origin can share (`window.ddDaily.done()`).
 Each answer is logged through `track.js` as game `hub`, mode `Daily 5`, with the chapter as the topic and, when a
 mistake-catcher recognizes the first wrong answer, a `slip` label (x1000, sign, 273, inverted, sigfigs…).
@@ -99,3 +100,8 @@ so adding those in YouTube Studio makes the “key moments” richer.
 `data/syllabus.json` holds the weekly calendar from Dr. Dan's public Simple Syllabus pages. The hub uses it to show
 "This week" (lecture topic, skill check, next exam) and exam weeks. Refresh it each semester, or when TBD skill checks
 are filled in, by asking Claude to "update the hub from my syllabus" or by running `python3 tools/update_syllabus.py`.
+
+CHEM 3A is automatic: `data/now.js` holds the whole term (`PLAN_3A`, one row per week) and moves to the next row every
+Sunday, for both "This week" and the Daily 5. The calendar itself lives in `syllabus/chem3a/weeks.js`. After changing a week
+there, change the same row in `data/now.js` and run `node tools/sync-3a-weeks.js --write`, which reports any difference and
+rebuilds the 3A part of `data/syllabus.json`. Courses that aren't running start over at their first chapter (`START`).

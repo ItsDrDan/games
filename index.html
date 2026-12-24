@@ -1609,6 +1609,7 @@ function weekCard(cid) {
   const sc = sylCourse(cid);
   const now = (window.HUB_NOW || {})[cid];
   const fresh = now && (Date.now() - new Date(now.updated + 'T12:00:00').getTime()) < 21 * 864e5;
+  if (now && now.auto && !now.week) return null;   // no class this week (before the term, spring recess, or a course that isn't running)
   const wn = sylWeekNow(sc);
   if (!fresh && (!sc?.weeks?.length || !wn || wn.before || wn.after)) return null;
   const weekNo = fresh ? now.week : wn.n;
@@ -1637,7 +1638,7 @@ function weekCard(cid) {
         chk.ch?.length ? h('a', {class: 'btn small secondary', href: `#/check/${cid}/custom?ch=${chk.ch.join(',')}`}, 'Build my plan →') : null) : null,
       nx ? h('div', {class: 'wkitem'}, h('small', {}, ...(nx.id === 'final' ? [ic('finish'), ' Coming up'] : [ic('note'), ' Next exam'])), h('span', {}, `${exInfo ? exInfo.title : 'Exam ' + nx.id}${nx.w?.date ? ' · ' + nx.w.date : ''}`),
         exInfo ? h('a', {class: 'btn small secondary', href: `#/exam/${cid}/${nx.id}`}, 'Exam guide →') : null) : null),
-    fresh ? h('p', {class: 'wknote'}, `Updated by Dr. Dan on ${new Date(now.updated + 'T12:00:00').toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}. The schedule can shift; Canvas has the final word.`) : null,
+    fresh && now.auto ? h('p', {class: 'wknote'}, 'From the tentative class schedule. It can shift; Canvas has the final word.') : fresh ? h('p', {class: 'wknote'}, `Updated by Dr. Dan on ${new Date(now.updated + 'T12:00:00').toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}. The schedule can shift; Canvas has the final word.`) : null,
     classNote());
 }
 

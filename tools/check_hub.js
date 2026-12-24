@@ -113,7 +113,8 @@ for (const [cid, E] of Object.entries(EXAMS)) for (const ex of E.exams || []) {
 for (const [cid, n] of Object.entries(NOW)) {
   if (!COURSES.includes(cid)) { err(`data/now.js: unknown course "${cid}"`); continue; }
   const age = (Date.now() - new Date(n.updated + 'T12:00:00').getTime()) / 864e5;
-  if (!(age >= 0)) err(`data/now.js: ${cid} "updated" is not a past date: ${n.updated}`);
+  if (n.auto) { /* made from the date by data/now.js; tools/sync-3a-weeks.js checks it */ }
+  else if (!(age >= 0)) err(`data/now.js: ${cid} "updated" is not a past date: ${n.updated}`);
   else if (age > 21) warn(`data/now.js: ${cid} was last updated ${Math.floor(age)} days ago, so the hub has stopped showing it (it expires after 21 days)`);
   else if (age > 14) warn(`data/now.js: ${cid} "this week" expires in ${21 - Math.floor(age)} day(s)`);
   if (n.lecture && n.lecture.ch && !chOf(cid, n.lecture.ch)) err(`data/now.js: ${cid} lecture chapter "${n.lecture.ch}" does not exist`);
