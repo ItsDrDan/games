@@ -45,6 +45,17 @@ if (out.organicreactions) try {
   const page = fs.readFileSync(path.join(ROOT, 'textbook/anim.html'), 'utf8');
   out.organicreactions.push('/textbook/anim.html', ...[...page.matchAll(/src="(js\/[^"]+)"/g)].map(m => '/textbook/' + m[1]));
 } catch { console.warn('no textbook/anim.html, animations skipped'); }
+/* games with a Watch It Happen button (brand/watch.v1.js, data-watch="..."): the animation page of each book they show, and its scripts */
+const WATCH_BOOK = {};
+for (const m of fs.readFileSync(path.join(GAMES, 'brand/watch.v1.js'), 'utf8').matchAll(/\['(\w+)', '[^']*', '[^']*', ([AB])\]/g)) WATCH_BOOK[m[1]] = m[2] === 'A' ? 'CHEM3Atextbook' : 'textbook';
+for (const repo of Object.keys(out)) {
+  let ids = null; try { ids = /watch\.v1\.js" data-watch="([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, repo, 'index.html'), 'utf8')); } catch { continue; }
+  if (!ids) continue;
+  for (const book of new Set(ids[1].split(/\s+/).map(id => { if (!WATCH_BOOK[id]) throw new Error(repo + ': unknown animation ' + id); return WATCH_BOOK[id]; }))) {
+    const page = fs.readFileSync(path.join(ROOT, book, 'anim.html'), 'utf8');
+    out[repo].push('/' + book + '/anim.html', ...[...page.matchAll(/<script src="([^"]+)"/g)].map(m => new URL(m[1], 'https://itsdrdan.github.io/' + book + '/')).map(u => u.pathname + u.search));
+  }
+}
 /* saved with every course: the shared brand files, Study Hub tally, question bank loader and its small tables */
 const ls = (dir, re) => execFileSync('git', ['-C', dir, 'ls-files'], {encoding: 'utf8'}).split('\n').filter(f => f && re.test(f) && !SKIP.test(f));
 const shared = [

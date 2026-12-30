@@ -85,6 +85,11 @@
       "use": "Rerun ~/.local/node/bin/node games/tools/build_offline_list.js after adding a game or new art, then push games."
     },
     {
+      "what": "Watch It Happen: the CHEM 3A and 3B textbooks' 29 step-by-step animations inside any game (ddWatch)",
+      "where": "brand/watch.v1.js",
+      "use": "One line: <script src=\"https://itsdrdan.github.io/games/brand/watch.v1.js\" data-watch=\"glycolysis cac etc\" defer></script>. Adds a button after #tourSlot; add a tour step for '#ddWatchBtn'; rerun tools/build_offline_list.js. Ids are in the file."
+    },
+    {
       "what": "Lab practical benches inside any game (ddBench)",
       "where": "brand/labbench.v1.js",
       "use": "<script src=\"https://itsdrdan.github.io/games/brand/labbench.v1.js\" defer> then ddBench.mount(el,'mix',{onStep,onDone,note}); auto-height iframe of labpractical/?bench=<id>"
