@@ -305,7 +305,7 @@ window.HUB_DATA = {
    "logo": "assets/games/organicreactions.webp",
    "title": "Bond Voyage! Organic Reactions",
    "icon": "reaction",
-   "blurb": "Identify reactions, pick reagents and products, solve two-step roadmaps, and draw structures for the 3B organic chapters, plus real body-chemistry reactions.", "topics": ["organic reactions", "hydrogenation, hydration, and halogenation of alkenes", "oxidation and reduction of alcohols, aldehydes, and ketones", "dehydration", "esterification and ester hydrolysis", "amide formation and hydrolysis", "acetals and hemiacetals", "reagents and products"],
+   "blurb": "Watch step-by-step reaction animations, identify reactions, pick reagents and products, solve two-step roadmaps, and draw structures for the 3B organic chapters, plus real body-chemistry reactions.", "topics": ["organic reactions", "hydrogenation, hydration, and halogenation of alkenes", "oxidation and reduction of alcohols, aldehydes, and ketones", "dehydration", "esterification and ester hydrolysis", "amide formation and hydrolysis", "acetals and hemiacetals", "reagents and products"],
    "courses": [
     "3B"
    ],

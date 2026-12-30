@@ -40,6 +40,11 @@ for (const repo of Object.keys(out)) {
   }
   for (const b of names) if (fs.existsSync(path.join(QB, 'bank', b + '.json'))) out[repo].push('/questionbank/bank/' + b + '.json');
 }
+/* Bond Voyage! plays the textbook's reaction animations (Watch It Happen); the page and the scripts it loads, stamps included */
+if (out.organicreactions) try {
+  const page = fs.readFileSync(path.join(ROOT, 'textbook/anim.html'), 'utf8');
+  out.organicreactions.push('/textbook/anim.html', ...[...page.matchAll(/src="(js\/[^"]+)"/g)].map(m => '/textbook/' + m[1]));
+} catch { console.warn('no textbook/anim.html, animations skipped'); }
 /* saved with every course: the shared brand files, Study Hub tally, question bank loader and its small tables */
 const ls = (dir, re) => execFileSync('git', ['-C', dir, 'ls-files'], {encoding: 'utf8'}).split('\n').filter(f => f && re.test(f) && !SKIP.test(f));
 const shared = [
