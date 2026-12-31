@@ -29,6 +29,8 @@
     ['protein', 'DNA to Protein', 'Transcription and translation', B], ['glycolysis', 'Spend, Cut, Earn', 'Glycolysis', B],
     ['cac', 'Two In, Two Out', 'Citric acid cycle', B], ['etc', 'Pump, Then Spin', 'Electron transport and ATP synthase', B],
     /* CHEM 3A */
+    ['ray', 'Thomson\u2019s Cathode Ray Tube', 'How we found the electron', A], ['drop', 'Millikan\u2019s Oil Drops', 'The charge of one electron', A],
+    ['lines', 'Bohr and Hydrogen\u2019s Colored Lines', 'Energy levels', A], ['neutron', 'Chadwick Finds the Neutron', 'The particle with no charge', A],
     ['foil', 'The Gold Foil Experiment', 'How we found the nucleus', A], ['give', 'Give and Take', 'Ionic bonding', A],
     ['boil', 'Vapor Pressure and Boiling', 'Why liquids boil', A], ['dissolve', 'Surround and Conquer', 'Dissolving', A],
     ['metal', 'LEO Goes GER', 'Electrons change hands', A], ['kw', 'Water Meets Water', 'Kw', A]
