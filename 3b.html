@@ -20,6 +20,7 @@
   --org:#227861;--org-bg:#d9f4ea;      /* Organic section */
   --bio:#b73e27;--bio-bg:#ffe5dc;      /* Biochemistry section */
   --exam:#465bd0;--exam-bg:#e3e8ff;    /* Exam prep */
+  --watch:#2f6f9f;--watch-bg:#dcedfa;  /* Watch It Happen */
   --shadow:0 8px 28px #5a4d9614;
 }
 *{box-sizing:border-box}
@@ -63,9 +64,10 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;strok
 
 /* sections */
 main{padding:28px 0 50px;display:grid;gap:34px}
-section[data-sec]{--sc:var(--c);--sb:var(--cb)}
+section[data-sec]{--sc:var(--c);--sb:var(--cb);scroll-margin-top:80px}
 section[data-sec=organic]{--sc:var(--org);--sb:var(--org-bg)}
 section[data-sec=bio]{--sc:var(--bio);--sb:var(--bio-bg)}
+section[data-sec=watch]{--sc:var(--watch);--sb:var(--watch-bg)}
 section[data-sec=exam]{--sc:var(--exam);--sb:var(--exam-bg)}
 .sechead{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .secicon{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:var(--sb);color:var(--sc);border:2px solid #fff;box-shadow:0 4px 0 var(--sc)}
@@ -123,6 +125,7 @@ section[data-sec=arcade]{--sc:#3a2b8f;--sb:#e6e1ff}
 .daily5[open] summary .count{background:#fff;color:var(--sc);border:2px solid var(--sc)}
 .daily5 .body{padding:6px 8px 8px}
 .daily5 iframe{display:block;width:100%;border:0;min-height:420px;border-radius:18px;background:transparent}
+.wrows{display:grid;gap:14px}.daily5 .wbody{padding:12px 14px 14px}
 .daily5 .fallback{margin:0;padding:8px 10px;color:var(--muted)}
 
 /* feedback button */
@@ -235,6 +238,8 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 </div></footer>
 
 <script src="data/hub.js?v=20261230a"></script>
+<script src="data/watch.js?v=20261230a"></script>
+<script src="brand/watch.v1.js"></script>
 <script>
 (function () {
   const D = window.HUB_DATA || {games: [], courses: []};
@@ -248,6 +253,8 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
      games: ['lewisstructures', 'functionalgroups', 'organicreactions', 'stereochemistry', 'phcharge']},
     {id: 'bio', icon: 'dna', title: 'Biochemistry', blurb: 'Carbohydrates, amino acids, proteins, and the biomolecules behind them (Units 9–17).',
      games: ['carbohydrates', 'lipids', 'aminoacids', 'enzymes', 'nucleicacids', 'metabolism']},
+    /* the textbook's step-by-step animations, by half of the course (data/watch.js); not games, so no game count */
+    {id: 'watch', icon: 'film', title: 'Watch It Happen', blurb: 'See the reactions and pathways happen, one step at a time. No score here.', anims: true, games: []},
     {id: 'exam', icon: 'exam', title: 'Final Exam Prep', blurb: 'Timed practice and weak-spot review for the standardized final.',
      games: ['finalexam']}
   ];
@@ -301,9 +308,29 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
       h('span', {class: 'arcadego'}, '▶ Play'));
   }
 
+  /* Watch It Happen: one row for each half of the course; a row's animations are drawn the first time it opens */
+  function watchSection(grp) {
+    const W = (window.HUB_WATCH || {})['3B']; if (!W || !window.ddWatch || !ddWatch.mount) return;
+    const pick = (a, b) => { const seen = new Set(); for (let u = a; u <= b; u++) for (const s of (W[u] || '').split(' ')) if (s) seen.add(s.split(':')[0]); return [...seen]; };
+    const org = pick(1, 8), bio = pick(9, 17).filter(x => !org.includes(x));
+    const row = (name, units, ids, c, icon) => {
+      const body = h('div', {class: 'body wbody'}), go = h('span', {class: 'count'}, 'Open →');
+      const d = h('details', {class: 'daily5 wrow', style: `--sc:var(--${c});--sb:var(--${c}-bg)`},
+        h('summary', {}, h('span', {class: 'secicon', 'aria-hidden': 'true'}, ic(icon)),
+          h('span', {class: 't'}, h('b', {}, name), h('small', {}, `${ids.length} animations from ${units}.`)), go), body);
+      d.addEventListener('toggle', () => { go.textContent = d.open ? 'Hide' : 'Open →'; if (d.open && !body.firstChild) ddWatch.mount(body, ids.join(' ')); });
+      return d;
+    };
+    jump.append(h('a', {class: 'chip', href: '#watch', style: '--sc:var(--watch);--sb:var(--watch-bg)'}, ic(grp.icon), grp.title));
+    app.append(h('section', {'data-sec': grp.id, id: grp.id},
+      h('div', {class: 'sechead'}, h('span', {class: 'secicon', 'aria-hidden': 'true'}, ic(grp.icon)), h('div', {}, h('h2', {}, grp.title), h('p', {}, grp.blurb))),
+      h('div', {class: 'wrows'}, row('Organic Chemistry', 'Units 1–8', org, 'org', 'benzene'), row('Biochemistry', 'Units 9–17', bio, 'bio', 'dna'))));
+  }
+
   const app = document.getElementById('app'), jump = document.getElementById('jump');
   jump.append(h('a', {class: 'chip', href: '#daily', style: '--sc:#b73e27;--sb:#ffe3ec'}, ic('calendar'), 'Daily 5'));
   for (const grp of GROUPS) {
+    if (grp.anims) { watchSection(grp); continue; }
     const list = grp.games.map(id => games.get(id)).filter(Boolean);
     if (!list.length) continue;
     jump.append(h('a', {class: 'chip', href: '#' + grp.id, style: grp.arcade ? '--sc:#3a2b8f;--sb:#e6e1ff' : `--sc:var(--${grp.id === 'organic' ? 'org' : grp.id});--sb:var(--${grp.id === 'organic' ? 'org' : grp.id}-bg)`}, ic(grp.icon), grp.title, h('span', {class: 'n'}, list.length)));
@@ -318,7 +345,7 @@ html{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   /* Daily 5 panels: load each frame the first time it's opened, then grow it to fit */
   const frames = new Set(), loaded = new WeakSet();
   addEventListener('message', e => { const hgt = e.data && e.data.ddEmbedHeight; if (!(hgt > 0)) return; for (const fr of frames) if (e.source === fr.contentWindow) fr.style.height = Math.ceil(hgt) + 'px'; });
-  for (const d of document.querySelectorAll('.daily5')) {
+  for (const d of document.querySelectorAll('.daily5[data-ch]')) {
     const label = d.dataset.label, src = './?embed=1#/daily/3B?ch=' + d.dataset.ch + '&label=' + encodeURIComponent(label) + '&back=' + encodeURIComponent(location.href.split('#')[0]) + '&backname=' + encodeURIComponent('CHEM 3B games');
     d.addEventListener('toggle', () => {
       const btn = d.querySelector('.count'); btn.textContent = d.open ? 'Hide' : 'Start →';

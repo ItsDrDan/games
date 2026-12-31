@@ -14,7 +14,7 @@ const errors = [], warns = [];
 const err = m => errors.push(m), warn = m => warns.push(m);
 
 global.window = {};
-for (const f of ['hub', 'guides', 'exams', 'now', 'checks']) {
+for (const f of ['hub', 'watch', 'guides', 'exams', 'now', 'checks']) {
   try { eval(fs.readFileSync(path.join(ROOT, 'data', f + '.js'), 'utf8')); }
   catch (e) { err(`data/${f}.js does not load: ${e.message}`); }
 }
@@ -153,6 +153,23 @@ async function online() {
       if (!(code >= 200 && code < 400)) (soft || code === 403 || code === 429 ? warn : err)(`${what}: ${code || 'no answer'} ${url}`);
       if (++done % 100 === 0) process.stderr.write(`  ${done}/${list.length}\n`); } };
   await Promise.all(Array.from({length: 8}, one));
+}
+
+/* ---- Watch It Happen (data/watch.js): real chapters, real animation ids ---- */
+{
+  const W = window.HUB_WATCH || {}, known = new Set([...fs.readFileSync(path.join(ROOT, 'brand/watch.v1.js'), 'utf8').matchAll(/\['(\w+)', '[^']*', '[^']*', [AB]\]/g)].map(m => m[1]));
+  if (!Object.keys(W).length) err('data/watch.js: no animations listed');
+  for (const [cid, chs] of Object.entries(W)) {
+    const c = D.courses.find(x => x.id === cid); if (!c) { err(`data/watch.js: unknown course "${cid}"`); continue; }
+    for (const [ch, ids] of Object.entries(chs)) {
+      if (!c.chapters.some(x => x.id === ch)) err(`data/watch.js: ${cid} has no chapter "${ch}"`);
+      const list = String(ids).split(' ');
+      for (const s of list) if (!/^\w+(:\d)?$/.test(s) || !known.has(s.split(':')[0])) err(`data/watch.js: ${cid} ${ch} names unknown animation "${s}"`);
+      for (const d of dups(list.map(s => s.split(':')[0]))) err(`data/watch.js: ${cid} ${ch} lists "${d}" twice`);
+    }
+  }
+  const st = ['index.html', '3b.html'].map(f => (fs.readFileSync(path.join(ROOT, f), 'utf8').match(/data\/watch\.js\?v=([\w.-]+)/) || [])[1]);
+  if (!st[0] || st[0] !== st[1]) err('index.html and 3b.html must load data/watch.js with the same ?v= stamp');
 }
 
 /* ---- the hub.js?v= stamp ----

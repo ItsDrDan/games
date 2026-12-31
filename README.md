@@ -33,6 +33,7 @@ mistake-catcher recognizes the first wrong answer, a `slip` label (x1000, sign, 
 - **Add a new game to a chapter:** add the game to the `games` list (`id` = repo name), then put that id in the chapter’s `"games": [...]`.
   New repos that have GitHub Pages and a `meta.json` also appear on **All games** automatically, even before you add them to a chapter.
   - **Game logos:** card logos live in `assets/games/<game id>.webp` (set as `"logo"` in `data/hub.js`). A brand-new game can show its logo automatically by adding `"logo": "logo.png"` to its `meta.json` (a file in that game's repo).
+- **Add a Watch It Happen animation to a chapter:** put its id in that chapter’s line in `data/watch.js` (ids are in `brand/watch.v1.js`), then change the `data/watch.js?v=` stamp in `index.html` and `3b.html`. Chapter pages and `3b.html` pick it up. Animations never go in `data/hub.js`.
 - **Add a video to a chapter:** add it to `videos` (`id` = the part after `watch?v=`), then put the id in the chapter’s `"videos": [...]`.
   Add `"moments": [[seconds, "label"], ...]` to give it jump-to buttons.
 - **Link a whole playlist to a chapter:** put the playlist id in the chapter’s `"playlists": [...]`. Once `youtube.json` exists, every video in that playlist shows up on the chapter automatically.

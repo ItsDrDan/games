@@ -51,7 +51,7 @@ for (const m of fs.readFileSync(path.join(GAMES, 'brand/watch.v1.js'), 'utf8').m
 for (const repo of Object.keys(out)) {
   let ids = null; try { ids = /watch\.v1\.js" data-watch="([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, repo, 'index.html'), 'utf8')); } catch { continue; }
   if (!ids) continue;
-  for (const book of new Set(ids[1].split(/\s+/).map(id => { if (!WATCH_BOOK[id]) throw new Error(repo + ': unknown animation ' + id); return WATCH_BOOK[id]; }))) {
+  for (const book of new Set(ids[1].split(/\s+/).map(s => s.split(':')[0]).map(id => { if (!WATCH_BOOK[id]) throw new Error(repo + ': unknown animation ' + id); return WATCH_BOOK[id]; }))) {
     const page = fs.readFileSync(path.join(ROOT, book, 'anim.html'), 'utf8');
     out[repo].push('/' + book + '/anim.html', ...[...page.matchAll(/<script src="([^"]+)"/g)].map(m => new URL(m[1], 'https://itsdrdan.github.io/' + book + '/')).map(u => u.pathname + u.search));
   }

@@ -833,6 +833,8 @@ dialog.vmodal{width:min(960px,94vw,calc((100vh - 140px)*16/9));width:min(960px,9
 </dialog>
 
 <script src="data/hub.js?v=20261230a"></script>
+<script src="data/watch.js?v=20261230a"></script>
+<script src="brand/watch.v1.js"></script>
 <script src="data/guides.js"></script>
 <script src="data/exams.js"></script>
 <script src="data/now.js"></script>
@@ -1325,6 +1327,13 @@ function theater(vs) {
   return box;
 }
 
+/* Watch It Happen: the textbook's step-by-step animations for this chapter (data/watch.js); nothing when a chapter has none */
+function animPanel(c, ch) {
+  const ids = window.HUB_WATCH?.[c.id]?.[ch.id]; if (!ids || !window.ddWatch?.mount) return null;
+  const n = ids.split(' ').length, body = h('div');
+  ddWatch.mount(body, ids);
+  return h('div', {class: 'panel', id: 'sec-anim'}, h('h3', {}, ic('film'), ' Watch It Happen', h('span', {class: 'count'}, n + (n === 1 ? ' animation' : ' animations'))), body);
+}
 function chapterBody(c, ch) {
   const idx = c.chapters.indexOf(ch), prev = c.chapters[idx - 1], next = c.chapters[idx + 1];
   const gs = ch.games.map(id => games.get(id)).filter(Boolean);
@@ -1341,6 +1350,7 @@ function chapterBody(c, ch) {
       h('p', {style: 'margin:14px 0 0'}, h('a', {class: 'btn small secondary', href: `#/check/${c.id}/custom?ch=${ch.id}`}, ic('list'), ' Turn these into a checklist →'))),
     h('div', {class: 'panel', id: 'sec-practice'}, h('h3', {}, ic('game'), ' Practice', h('span', {class: 'count'}, gs.length ? gs.length + (gs.length === 1 ? ' game' : ' games') : '')),
       gs.length ? h('div', {class: 'grid'}, gs.map(g => gameCard(g, c.id, false, ch.id))) : h('p', {class: 'empty-note'}, 'No game for this one yet. Use the reading and videos, and check back: new games are added often.')),
+    animPanel(c, ch),
     h('div', {class: 'panel', id: 'sec-watch'}, h('h3', {}, ic('video'), ' Watch', h('span', {class: 'count'}, vs.length ? vs.length + ' lessons' : '')),
       vs.length ? theater(vs) : null,
       ch.playlists.length ? h('div', {class: 'playlists'}, ch.playlists.map(p => h('a', {class: 'btn small secondary', href: plUrl(p), target: '_blank', rel: 'noopener'}, ic('video'), ' ' + (playlistTitles[p] || 'Playlist') + ' ↗'))) : null,
